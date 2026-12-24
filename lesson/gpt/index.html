@@ -9,7 +9,7 @@ header{border-bottom:1px solid var(--line)}header div{display:flex;align-items:c
 h1,h2{font-weight:600;line-height:1.2;letter-spacing:-.018em;text-wrap:balance}h1{font-size:clamp(28px,6vw,42px);margin:0 0 12px}h2{font-size:1.45rem;margin:40px 0 10px}p{margin:0 0 14px}a{color:inherit;text-underline-offset:.18em}.m{color:var(--mute)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.5}
 .b{display:inline-flex;align-items:center;min-height:44px;padding:9px 20px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;margin:6px 0 14px}.c{background:var(--soft);border-radius:12px;padding:14px 18px 14px 38px;margin:0 0 16px}.c li{margin:4px 0}table{border-collapse:collapse;width:100%;margin:0 0 16px;font-size:1rem}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
 nav{display:flex;justify-content:space-between;gap:20px;margin-top:44px;border-top:1px solid var(--line);padding-top:18px}dt{font-weight:600}dd{margin:0 0 10px}footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:20px}</style></head><body><header><div><a href="../../"><img src="../../logo.svg" alt="">TinyHops</a></div></header>
-<main><p class="m">Lesson 19 of 55</p><h1>Inside a GPT: how words look at each other</h1><p>The T in GPT stands for one clever idea. We work it out by hand, with three words and two numbers.</p><a class="b" href="../../#learn-gpt-1">Open the lesson with pictures and exercises</a><p class="m">Below is the text to read. The numbered lists tell what the moving pictures show.</p><h2>What is a port?</h2><p>Read these two sentences.</p>
+<main><p class="m">Lesson 19 of 56</p><h1>Inside a GPT: how words look at each other</h1><p>The T in GPT stands for one clever idea. We work it out by hand, with three words and two numbers.</p><a class="b" href="../../#learn-gpt-1">Open the lesson with pictures and exercises</a><p class="m">Below is the text to read. The numbered lists tell what the moving pictures show.</p><h2>What is a port?</h2><p>Read these two sentences.</p>
 <p>The port is down.</p>
 <p>The ship has left the port.</p>
 <p>You had no trouble with that. The first one is a socket on a switch and the second one is full of boats. But think back to the map of words: every word gets one place on the map of meaning. So where do we put <em>port</em>? Next to <em>cable</em>, or next to <em>ship</em>?</p>
@@ -17,32 +17,10 @@ nav{display:flex;justify-content:space-between;gap:20px;margin-top:44px;border-t
 <p>This looking around is called <strong>attention</strong>. It is the idea that made ChatGPT, Claude and Gemini possible, and you can calculate it with a pencil.</p><h2>Three words at a table</h2><p>Take this line from one of Tom's reports:</p>
 <p>Checked modem. Cable loose. Replaced it.</p>
 <p>What did he replace? You know that <em>it</em> is the cable. How could a network find out?</p>
-<p>Imagine the words sitting at a table. Each word wears a badge that says what it is. And each word may ask the table one question. <em>It</em> asks: "I stand for some thing, and probably one with a problem. Who fits?"</p><h2>Now with numbers</h2><p>A network has no badges with text on them, only numbers. So we use two numbers for each word: how much is it a <em>thing</em>, and how much is it a <em>problem</em>?</p>
-<ul><li>badge of modem: thing 1, problem 0</li><li>badge of cable: thing 1, problem 2 (it sits right next to "loose")</li><li>badge of loose: thing 0, problem 1</li><li>question of "it": thing 2, problem 1</li></ul>
-<p>To see how well a badge fits the question, multiply the matching numbers and add them up. For <em>cable</em> that is 2 x 1 for the thing, plus 1 x 2 for the problem. Together 4. You have done this sum before, with the first neuron. It is the same multiply-and-add that a neuron does.</p>
-<p>How do 2, 4 and 1 become 11%, 84% and 4%? You might expect 4 out of 7, which is 57%. Real models use a sharper way of sharing: one extra point makes a word count about 2.7 times as much. So the winner gets a clear lead. This way of sharing is called <strong>softmax</strong>. (The three don't quite add up to 100 because I rounded them.)</p>
-<p><b>Python</b>The attention sum from this lesson, done by a computer.</p>
-<pre>from math import exp
-
-# What "it" is looking for, and what the earlier words offer.
-question = [2, 1]                  # a thing: 2 points, a problem: 1 point
-labels = {"modem": [1, 0], "cable": [1, 2], "loose": [0, 1]}</pre>
-<p>The question that "it" asks, and the badges of the three words, as numbers.</p>
-<pre>scores = {}
-for word, label in labels.items():
-    scores[word] = question[0] * label[0] + question[1] * label[1]
-print("scores:", scores)</pre>
-<p>For each word: multiply the matching numbers and add them up. That gives the points.</p>
-<pre>total = sum(exp(s) for s in scores.values())
-for word, s in scores.items():
-    print(f"{word}: {100 * exp(s) / total:.0f}%")</pre>
-<p>Softmax: it turns the points into percentages, with a clear lead for the winner.</p>
-<pre>scores: {'modem': 2, 'cable': 4, 'loose': 1}
-modem: 11%
-cable: 84%
-loose: 4%</pre>
+<p>Imagine the words sitting at a table. Each word wears a badge that says what it is. And each word may ask the table one question. <em>It</em> asks: "I stand for some thing, and probably one with a problem. Who fits?"</p><h2>Which word fits best?</h2><p>A network has no badges with words on them, only numbers. So every word gets points: how well does its badge fit the question?</p>
+<p>The best one gets a clear lead, much more than its points alone would give. That sharper way of sharing is called <strong>softmax</strong>.</p>
 <p>Last step. <em>It</em> collects something from each word, in those proportions: a lot from <em>cable</em>, a little from <em>modem</em>, nearly nothing from <em>loose</em>. After that, the numbers of <em>it</em> look a lot like those of a cable. Now it knows what it stands for.</p>
-<p>In books you will find the names <strong>query</strong>, <strong>key</strong> and <strong>value</strong>. The query is the question. The key is the badge. The value is what a word hands over when somebody picks it.</p><h2>Who comes up with the questions?</h2><p>I made these up. In a real model, nobody does. The numbers that produce the questions and the badges are knobs, just like all the others, and training turns them. If looking at <em>cable</em> helps to guess the next word, that habit gets stronger.</p>
+<p>In books you will find the names <strong>query</strong>, <strong>key</strong> and <strong>value</strong>. The query is the question. The key is the badge. The value is what a word hands over when somebody picks it.</p><ol class="c"><li>&quot;It&quot; asks: which thing here had a problem?</li><li>Each word shows its badge. Some fit a little, one fits very well.</li><li>The best one gets nearly all the attention. &quot;It&quot; is the cable.</li></ol><h2>Who comes up with the questions?</h2><p>I made these up. In a real model, nobody does. The numbers that produce the questions and the badges are knobs, just like all the others, and training turns them. If looking at <em>cable</em> helps to guess the next word, that habit gets stronger.</p>
 <p>So don't expect questions that you can read, like "a thing with a problem". Some habits do make sense to us, for instance words that look back at the subject of the sentence. Many others don't.</p>
 <p>A model also doesn't ask one question per word, but many at the same time. Each set of questions is called a <strong>head</strong>. GPT-2 small, an old model that is completely open, asks 12 at once in every layer. One head may look for what <em>it</em> refers to, while another one checks if a bracket is still open.</p><h2>No peeking</h2><p>There is one house rule. A word may look back, never ahead.</p>
 <p>Why so strict? Remember how these models learn: they guess the next word. If a word could look ahead, it would simply see the answer. That's an exam with the solutions printed next to the questions, and you learn nothing from it.</p>

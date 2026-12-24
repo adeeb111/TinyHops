@@ -9,7 +9,7 @@ header{border-bottom:1px solid var(--line)}header div{display:flex;align-items:c
 h1,h2{font-weight:600;line-height:1.2;letter-spacing:-.018em;text-wrap:balance}h1{font-size:clamp(28px,6vw,42px);margin:0 0 12px}h2{font-size:1.45rem;margin:40px 0 10px}p{margin:0 0 14px}a{color:inherit;text-underline-offset:.18em}.m{color:var(--mute)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.5}
 .b{display:inline-flex;align-items:center;min-height:44px;padding:9px 20px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;margin:6px 0 14px}.c{background:var(--soft);border-radius:12px;padding:14px 18px 14px 38px;margin:0 0 16px}.c li{margin:4px 0}table{border-collapse:collapse;width:100%;margin:0 0 16px;font-size:1rem}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
 nav{display:flex;justify-content:space-between;gap:20px;margin-top:44px;border-top:1px solid var(--line);padding-top:18px}dt{font-weight:600}dd{margin:0 0 10px}footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:20px}</style></head><body><header><div><a href="../../"><img src="../../logo.svg" alt="">TinyHops</a></div></header>
-<main><p class="m">Lesson 16 of 55</p><h1>Prompts: saying what you want</h1><p>The same model gives a useless answer or a perfect one, depending on the note you leave on its desk.</p><a class="b" href="../../#learn-prompts-1">Open the lesson with pictures and exercises</a><p class="m">Below is the text to read. The numbered lists tell what the moving pictures show.</p><h2>A note on the desk</h2><p>In the first lesson we built a mail sorter that counts words. It can't deal with an email it has never seen anything like. A language model has read a great deal of email, so let's give the job to that.</p>
+<main><p class="m">Lesson 16 of 56</p><h1>Prompts: saying what you want</h1><p>The same model gives a useless answer or a perfect one, depending on the note you leave on its desk.</p><a class="b" href="../../#learn-prompts-1">Open the lesson with pictures and exercises</a><p class="m">Below is the text to read. The numbered lists tell what the moving pictures show.</p><h2>A note on the desk</h2><p>In the first lesson we built a mail sorter that counts words. It can't deal with an email it has never seen anything like. A language model has read a great deal of email, so let's give the job to that.</p>
 <p>Hi, I paid the bill twice and since Monday my internet is down. Regards, Nadia</p>
 <p>You write a note for the model, "Sort this email", and paste Nadia's mail under it. That note is called a <strong>prompt</strong>. It is everything you send to the model: your instructions and the material to work on.</p>
 <p>This email is about a double payment and an outage. I hope it gets solved soon!</p>
@@ -43,39 +43,6 @@ Why: no move, so finance closes the account.</pre>
 <p>You can ask for this in the prompt and it will work most of the time. You can also hand over the empty form separately, as a list of fields with the allowed values. That list is called a <strong>schema</strong>, and then something clever happens. Remember that a model writes one token at a time, and gives every possible next token a chance? Whatever doesn't fit the form is taken out before it picks.</p>
 <p>This goes by the name <strong>structured output</strong>. It means you will never again get a broken form. It does not mean that what is written in the form is true.</p><h2>Two traps in a form</h2><p>What if you make the customer number a required field? Then the model has to put something there, also for Nadia, and it will. You get a neat, believable number that belongs to nobody. So let a field be empty when the information may be missing, and add a pile called Unclear for mail that fits nowhere.</p>
 <p>The second trap is the order of the fields. The model writes from top to bottom and can't go back. If <code>pile</code> comes first, it has to decide on the spot, and the quote after it is only there to defend the choice. Put the quote first, and it decides with the evidence already written down.</p><h2>Try it</h2><p>Three emails and four lines you can switch on or off. The first email is Nadia's. Try to get all three right.</p><h2>Check it yourself, in code</h2><p>The form is always neat, so it looks trustworthy. That is exactly why you should check what is in it. For many mistakes you don't need a person or a second model. A few lines of Python will do.</p>
-<p><b>Python</b>A guard that checks what a model wrote before your program believes it.</p>
-<pre>import json
-
-email = "Hi, I paid the bill twice and since Monday my internet is down. Regards, Nadia"
-PILES = ["Faults", "Billing", "Moving", "Unclear"]</pre>
-<p>It fetches the tool for reading JSON, and sets out the email and the allowed piles.</p>
-<pre># Four answers, the way a model could send them back.
-answers = [
-    '{"quote": "my internet is down", "pile": "Faults", "customer_number": null}',
-    '{"quote": "my internet is down", "pile": "Outages", "customer_number": null}',
-    '{"quote": "my modem is broken", "pile": "Faults", "customer_number": null}',
-    '{"quote": "my internet is down", "pile": "Faults", "customer_number": "10000"}',
-]</pre>
-<p>Four example answers, typed in by hand. The first is good, and the other three each have a mistake in them.</p>
-<pre>def check(text):
-    answer = json.loads(text)
-    if answer["pile"] not in PILES:
-        return "no such pile: " + answer["pile"]
-    if answer["quote"] not in email:
-        return "the email never says: " + answer["quote"]
-    number = answer["customer_number"]
-    if number is not None and number not in email:
-        return "made-up customer number: " + number
-    return "ok, goes to " + answer["pile"]</pre>
-<p>The check. Is the pile on the list? Is the quote really in the email? Is the customer number in the email? It stops at the first problem and says what it is.</p>
-<pre>for text in answers:
-    print(check(text))</pre>
-<p>It runs the check on all four and prints the result.</p>
-<p>The four answers in there are examples I typed in, so you can run this without paying for a model. It prints:</p>
-<pre>ok, goes to Faults
-no such pile: Outages
-the email never says: my modem is broken
-made-up customer number: 10000</pre>
-<p>The first one is fine. In the second, the model invented a pile. The third quotes a sentence that isn't in the email, which is a good sign that something else is made up as well. In the fourth, the customer number came out of thin air.</p>
-<p>What do you do with an answer that fails? Send it back once, together with the message that your check printed. "The email never says: my modem is broken" is something a model can work with. If it fails again, give the email to Sam.</p><h2>What you know now</h2><p>Give the model the choices, tell it what to do when it is close, and say what the answer should look like. Use examples for what you can't explain. Keep other people's text between markers, let fields be empty, and check the result in code. Our prompt now handles one email well. But customers write back, and then it turns out that the model has a very poor memory.</p>
+<ul><li><strong>The first answer</strong> is fine.</li><li><strong>The second</strong> invents a pile that doesn't exist.</li><li><strong>The third</strong> quotes a sentence that isn't in the email. So something else is probably made up as well.</li><li><strong>The fourth</strong> has a customer number out of thin air.</li></ul>
+<p>What do you do with an answer that fails? Send it back once, and say what is wrong with it. If it fails again, give the email to Sam.</p><h2>What you know now</h2><p>Give the model the choices, tell it what to do when it is close, and say what the answer should look like. Use examples for what you can't explain. Keep other people's text between markers, let fields be empty, and check the result in code. Our prompt now handles one email well. But customers write back, and then it turns out that the model has a very poor memory.</p>
 <dl><div><dt>Prompt</dt><dd>everything you send to the model</dd></div><div><dt>System prompt</dt><dd>your fixed instructions, kept apart from the message</dd></div><div><dt>Few-shot</dt><dd>putting a few examples in the prompt</dd></div><div><dt>Prompt injection</dt><dd>text that tries to take over your model</dd></div><div><dt>JSON</dt><dd>a common way to write a filled-in form</dd></div><div><dt>Schema</dt><dd>the empty form: which fields, which values</dd></div><div><dt>Structured output</dt><dd>tokens that don't fit the form are blocked</dd></div></dl><p style="margin-top:36px"><a class="b" href="../../#learn-prompts-1">Open the lesson with pictures and exercises</a></p><nav><a href="../rag/">Before: RAG: teaching a model to look things up</a><a href="../context/">Next: Context: what the model can see right now</a></nav></main><footer><div>TinyHops by Adeeb Khan. Text and pictures: CC BY 4.0.</div></footer></body></html>

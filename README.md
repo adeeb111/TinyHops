@@ -6,11 +6,13 @@ Learn AI one small hop at a time, from "what is AI?" to building your own model.
 
 **Open the site: https://adeeb111.github.io/TinyHops/**
 
-- 55 lessons in four tracks: understand AI, use it well, look inside, and build with it.
+- 56 lessons on one path, from the basics to building your own model. The next stop is lit up, and nothing is locked.
 - Memory cards, quizzes and games, and the concepts and practice exams for the five Claude exams.
 - Fix the AI: twelve broken systems. Find the cause, repair it, and watch it run again.
 - Follow a question across the world map, through a model and back.
 - Laboratories: RAG (with your own text too), an agent builder, a small network you train yourself, a model lab and design challenges.
+- Four final projects without steps: your own search, rules for an agent, a hunt for faults, and understanding people without a language model.
+- Practice chosen from your own mistakes.
 - Four papers that changed AI, each as a picture you can change.
 - Short ways through the lessons, for everyday use, IT and networking, apps, agents and more.
 - Small Python programs that run in the page.
@@ -24,7 +26,16 @@ There is nothing to build or install. Download the folder and start a small web 
 
 Then open http://localhost:8000. Your progress stays in your own browser, and you can save it to a file.
 
-## The apps in the course
+## Tests
+
+`tests/` checks the logic, uses the laboratories and projects in a real browser, and opens every page. It runs on every push.
+
+    node tests/logic.js
+    pip install playwright && playwright install chromium
+    python tests/learning.py http://localhost:8000/
+    python tests/pages.py http://localhost:8000/
+
+## The projects in the course
 
 I build these apps myself, and the course uses them as examples: [AdeeboMeter](https://github.com/adeeb111/AdeeboMeter), [PDFBrick](https://github.com/adeeb111/PDFBrick), [VeraXfer](https://github.com/adeeb111/VeraXfer), [SceneBrick](https://github.com/adeeb111/SceneBrick), [LifeThrift](https://github.com/adeeb111/LifeThrift), MindBot, Topogram and Project ONE.
 

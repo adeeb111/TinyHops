@@ -1,0 +1,21 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node tests/logic.js
+      - run: pip install playwright && playwright install --with-deps chromium
+      - name: Use the site in a browser
+        run: |
+          python -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          python tests/learning.py http://localhost:8765/
+          python tests/pages.py http://localhost:8765/
