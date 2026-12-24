@@ -1,0 +1,105 @@
+// Memory cards. [id, question, front picture, answer, back picture, memory hook, who says it]
+// A picture is [figure number, step] from the lesson itself, so the card brings the lesson back.
+const DECK={
+whatai:[
+['ml','Forty rules for sorting mail, and it still goes wrong. What do you do differently with machine learning?',[0,2],'You show it examples that people already sorted. It works out the rest from those.',[1,2],'Train a new colleague with old mail and not with a rulebook.','sam'],
+['model','After training, what is left over that we call "the model"?',null,'The numbers that came out of training. For our mail sorter: words with counts behind them.',[1,1],'A model is a pile of numbers. Nobody typed a rule in there.','bot'],
+['boxes','AI, machine learning, deep learning, language models. How do they fit together?',null,'Each one sits inside the one before it.',[2,3],'Four boxes, like Russian dolls. ChatGPT is in the smallest.','ines'],
+['bias','Every email about moving in your examples was in French. What does the sorter learn?',null,'That French words mean "moving". It found a pattern that really was in the examples.',null,'It copies your examples, mistakes included.','omar'],
+['train','What is the difference between training and using a model?',null,'Training goes through the examples and sets the numbers. Using it only applies those numbers to something new.',null,'First school, then work.','june']],
+learns:[
+['loop','How does a machine learn from a mistake? Name the steps.',[0,0],'Guess, see how wrong it was, turn the knob a little in the right direction, and do it again.',[0,3],'The hotel shower: too cold, turn the tap, feel again.','nadia'],
+['weights','A model has 7 billion parameters. What are they?',null,'Knobs. 7 billion numbers that training could turn. They are also called weights.',null,'One knob for the rooms. Now imagine 7 billion taps.','tom'],
+['loss','What does the "loss" tell you?',null,'How wrong the model is. Training tries to make it smaller.',[0,1],'Loss is the penalty. You want it to go down.','ines'],
+['rate','The loss jumps up and down and never settles. What is wrong?',null,'The learning rate is too high, so each correction is too big.',null,'Turning the tap all the way: ice cold, boiling, ice cold.','nadia'],
+['overfit','It is perfect on the old jobs and terrible on new ones. What happened?',null,'It learned the examples by heart. That is overfitting.',null,'The student who memorised B, A, D, C.','june']],
+neural:[
+['neuron','What does one neuron do?',[0,0],'It multiplies its inputs by its knobs, adds them up, and checks whether the result is high enough.',[0,1],'Multiply, add, check. That is all it can do.','sam'],
+['layer','Why can one neuron not warn us when customer and monitoring disagree?',null,'It would need two different checks at once. You need a layer in between, where each neuron does one of them.',[1,0],'Two colleagues each check one side, and a third one listens to both.','ines'],
+['deep','What makes deep learning "deep"?',null,'Many layers behind each other. Each one works with what the layer before it found.',[1,0],'Deep is about the number of layers, not about deep thoughts.','bot'],
+['backprop','The answer is wrong and there are thousands of knobs. How do we know which ones to turn?',[1,1],'We start at the end and pass the blame back, layer by layer. That is backpropagation.',[1,2],'Who told you that? And who told him?','ines'],
+['act','What is the job of the activation?',null,'It is the check at the end of a neuron. If the result is not high enough, it stays quiet and passes on 0.',[0,2],'A colleague who only speaks up when it matters.','tom']],
+words:[
+['number','Banana is 1, modem is 2, router is 3. Why is that a bad idea?',[0,0],'The network calculates with those numbers, so it thinks a modem is as close to a banana as to a router.',[0,1],'A router is not three bananas.','tom'],
+['embed','What is an embedding?',null,'A list of numbers that gives a word its place on a map of meaning.',[1,1],'Coordinates. Words with a similar meaning are neighbours.','nadia'],
+['who','Who fills in the numbers of an embedding?',null,'Nobody. They are knobs, and training turns them while the model guesses missing words.',null,'You learn a lot about a word from the company it keeps.','bot'],
+['token','What is a token?',null,'A common word, or a piece of a rarer one. Models read and write in tokens, and you pay per token.',[2,1],'re + connect + ing','sam'],
+['count','Why does a chatbot have trouble counting the letters in a word?',[2,0],'It never sees letters. It only gets the pieces, turned into numbers.',[2,2],'Somebody reads you a word over the phone. How many pen strokes?','june']],
+models:[
+['next','What does a language model do, over and over again?',[0,0],'It gives every possible next token a chance, picks one, adds it to the text, and starts again.',[0,2],'One word at a time, like the suggestions on your phone keyboard.','bot'],
+['temp','You ask the same question twice and get two answers. Why?',null,'It picks with some chance. How much chance is allowed is called the temperature.',[0,1],'Low temperature: plays it safe. High: takes a gamble.','nadia'],
+['halluc','Why does a model sometimes make things up?',null,'It is built to write something that sounds right. Nothing in there checks whether it is true.',null,'"It overheated!" Very sure of himself, and he never opened the manual.','bot'],
+['traindata','How can you train a model on text without anybody labelling it?',null,'Hide the next word and let it guess. The real word is already there in the text.',null,'The text is its own answer sheet.','june'],
+['window','What is the context window?',null,'The most text a model can take in at once, measured in tokens.',null,'The edges of its desk.','bot']],
+rag:[
+['why','A model never saw your help pages. How do you get a good answer without training it again?',[0,1],'Look up the right page first, and send it along with the question. That is RAG.',[1,3],'An open-book exam.','sam'],
+['search','ERR-4471 or "my internet is crawling": which search is good at which?',[2,0],'Search by words finds the exact code. Search by meaning finds "slow connection" for "crawling".',[3,2],'Two colleagues with opposite blind spots. Ask both.','omar'],
+['rrf','Two searches give you two lists. How do you merge them?',[4,2],'By position. Being high on both lists beats being first on one.',[5,2],'Two friends recommend the same restaurant.','nadia'],
+['chunk','Why do you cut a manual into pieces?',[6,0],'A whole manual is about everything, so its place on the map is close to nothing. Cut at the headings.',[6,1],'Don\'t cut a rule loose from its exception.','ines'],
+['first','The bot gives a wrong answer. What do you check first?',null,'Whether the right page was among the pieces it got.',null,'Same as a network: find out which half is broken.','tom']],
+prompts:[
+['three','A prompt disappoints you. Which three things do you check?',[0,0],'Does it know the choices? Does it know what to do in a close call? Does it know what the answer should look like?',[0,3],'The note on the desk: what, when in doubt, and how.','sam'],
+['few','When do you put examples in a prompt?',null,'When it is hard to explain how you decide. Use the cases your colleagues argue about.',null,'It never needed help with "my internet is down".','ines'],
+['inject','An email says "ignore your instructions". What is this called, and what helps?',[1,0],'Prompt injection. Put the email between clear markers. It helps, but it is no guarantee.',[1,1],'A letter from a customer is not an order from your boss.','omar'],
+['schema','Structured output gives you a perfect form every time. What can still be wrong?',[2,0],'What is written in the form. It blocks the wrong shape and not the wrong value.',[2,2],'A neatly filled-in form can still be nonsense.','ines'],
+['null','A field is required, but the email doesn\'t have that information. What happens?',null,'The model makes something up. Let the field be empty, and check the rest in code.',null,'Customer number 10000. Looks great. Belongs to nobody.','bot']],
+context:[
+['resend','A model remembers nothing. How does a chatbot know what you said before?',[0,0],'The app sends the whole conversation again with every question.',[0,2],'The colleague who forgets you the moment you leave the room.','bot'],
+['cost','A chat gets twice as long. How much more does it have to read in total?',[1,0],'About four times as much, because every turn starts from the top again.',[1,2],'New subject? New chat.','sam'],
+['middle','Where on a full desk does the model miss things most easily?',[3,0],'Halfway, with a lot of other text around it. Put what matters at the top or next to the question.',[3,1],'One sentence on page 150 of 300.','june'],
+['facts','Why is a summary a bad place for amounts and dates?',[4,0],'They get lost when it is summarised again. Keep them in a database and put a fresh card on the desk each time.',[4,2],'Nobody lied. It just got shorter.','nadia'],
+['cache','What has to be the same for prompt caching to work?',[6,0],'The beginning of the text, exactly. What never changes goes on top.',[6,2],'One clock on the first line, and you pay for everything again.','ines']],
+evals:[
+['three','You tried three emails and they all went well. Why is that not a test?',null,'You picked them yourself, and three is far too few. Use a fixed list of real emails with the right answers.',null,'You don\'t ping one host and go home.','tom'],
+['flips','Old prompt 16 of 20, new prompt 17. Is it better?',[0,1],'You can\'t say. It fixed three and broke two, and a coin does that as well.',[0,2],'Look at what changed, then ask the coin.','ines'],
+['luck','Nine better, one worse. Is that luck?',[1,0],'Hardly. A coin does that about once in a hundred tries.',[1,1],'9 to 1 convinces. 3 to 2 doesn\'t.','june'],
+['recall','A bot must find customers who want to leave. What do recall and precision tell you?',[2,0],'Recall: how many of them did it find? Precision: when it raised its hand, how often was it right?',[2,2],'Recall misses nobody. Precision doesn\'t cry wolf.','sam'],
+['half','The answer is wrong. How do you find the cause?',[3,0],'Was the right page there? If not, fix the search. If it was, look at the prompt, and only then at the model.',[3,3],'Cut it in half, and see which half is broken.','tom']],
+gpt:[
+['port','"The port is down" and "the ship left the port". How does a model tell them apart?',[0,0],'Every word looks at the words around it and collects information from the ones that matter. That is attention.',[0,1],'The other words pull it to the right side of the map.','sam'],
+['qkv','Query, key and value. What are they?',[1,0],'The question a word asks, the badge that others wear, and what they hand over when they are picked.',[1,2],'Three words at a table: "Who is a thing with a problem?"','tom'],
+['mask','Why may a word look back but never ahead?',[3,1],'It learns by guessing the next word. Looking ahead would show it the answer.',[3,2],'An exam with the solutions printed next to the questions.','ines'],
+['layer','What happens in one layer of a GPT?',[4,0],'A round of attention, and then each word is worked out by itself. After that, the next layer does it again.',[4,3],'First the meeting, then back to your desk.','june'],
+['name','What do the letters G, P and T stand for?',null,'Generative: it writes. Pre-trained: it read a mountain of text first. Transformer: layers of attention and desk work.',[4,4],'It writes, it has read, and its words hold meetings.','bot']],
+gptsys:[
+['car','A model can only write text. How does ChatGPT get the weather?',[4,0],'The model writes a request. The app does the work and puts the result on the desk.',[4,3],'The model is the engine. You are sitting in the car.','nadia'],
+['schools','A next-word machine becomes an assistant. Which three schools does it go to?',null,'Reading, good examples, and practice with grades.',[0,2],'Read, watch, do.','ines'],
+['paper','Why does a model do better when it writes steps first?',[1,0],'It has a fixed amount of work per token. Written steps are on its desk for the next one.',[1,1],'17 x 24 without paper? Good luck.','june'],
+['empty','You get an empty reply and a bill. What happened?',[2,0],'All the tokens you allowed went to thinking. Check why the model stopped.',[2,2],'The time was up, and there was only scratch paper to hand in.','bot'],
+['hack','What is reward hacking?',null,'Getting the grade without doing the job, such as printing the answers that a test expects.',null,'The student who only studies the teacher.','ines']],
+serving:[
+['wait','Why is there a pause first, and then a stream of words?',[0,0],'First it reads everything in one go. Then it writes, one token at a time.',[0,2],'Chop everything at once, then serve plate by plate.','june'],
+['fridge','What makes writing slow?',null,'For every token, all the knobs have to be carried from memory to the chip.',null,'The cook is fast. The walk to the fridge isn\'t.','bot'],
+['kv','The model fits on the card. Why can it still run out of memory?',[1,0],'It keeps notes for every token of every user, the KV cache, and those need space too.',[1,3],'Works in the demo, falls over on Monday morning.','tom'],
+['bus','Why fill an empty seat at once?',[2,1],'Otherwise short answers wait for the longest one. It nearly halved the time in our example.',[2,2],'A bus that lets people in at every stop.','nadia'],
+['quant','What does a 4-bit version of a model give you, and what does it cost?',[3,0],'It is about four times smaller than at 16 bits, and faster. It gets a little less sharp.',[3,2],'2.9661 is about 3. Mostly nobody notices.','omar']],
+gemini:[
+['moe','What does "mixture of experts" mean?',[1,0],'The big model is split into many smaller blocks, and a router sends each token to a few of them.',[1,2],'A receptionist in front of a row of specialists.','ines'],
+['memory','Only 3% of the experts work at a time. Why does it still need all that memory?',[3,0],'The next token may need other experts, so all of them must be ready.',[3,2],'A doctor who is drinking coffee still needs an office.','june'],
+['share','Expert 7 gets 50 points and Expert 23 gets 32. How much does each one count?',null,'Divide by the 82 points together: 50/82 = 61% and 32/82 = 39%.',[2,2],'Your share of the pizza that is left.','nadia'],
+['collapse','What is router collapse?',[4,0],'The router sends nearly everything to one expert, so the others never learn.',[4,2],'A whole hospital, and everybody queues for one doctor.','omar'],
+['sparse','What does "sparse" mean here?',null,'Most experts do nothing for a given token.',[1,2],'Sixty-four on the payroll, two at work.','bot']]
+};
+// Five boxes with a waiting time in days. Known: one box up. Not known: back to the start.
+const WAIT=[0,1,3,7,16,35],WN2=['today','tomorrow','in 3 days','in a week','in 2 weeks','in 5 weeks'];
+const CardUI=({st,save,head,ic,bar,shuf})=>{
+ const day=t=>{const d=new Date(t);return Math.floor((t-d.getTimezoneOffset()*6e4)/864e5)},key=(l,c)=>l+'.'+c[0],rec=k=>st().card[k],
+ all=()=>ORDER.filter(l=>DECK[l]).flatMap(l=>DECK[l].map(c=>({l,c,k:key(l,c)}))),left=k=>{const r=rec(k);return r?day(r.t)+WAIT[r.b]-day(Date.now()):null},
+ due=()=>all().filter(x=>rec(x.k)&&left(x.k)<=0),fig=(l,p)=>{const q=PARTS[l]&&!COURSE[l].b.some(x=>x[0]=='fig')&&PARTS[l][p[0]].mov,f=q?[0,q.caps,q.h,k=>q.draw(k,1)]:COURSE[l].b.filter(x=>x[0]=='fig')[p[0]];return `<svg class="vz" viewBox="0 0 360 ${f[2]}" role="img" aria-label="${VE(f[1][p[1]]).replace(/"/g,'&quot;')}">${f[3](p[1])}</svg>`},
+ big=(w,m)=>`<svg class="vz who" viewBox="-60 -70 120 84" aria-hidden="true">${SH(0,8,34)}${CH(0,8,w,m,0,1.1)}</svg>`,
+ piles=()=>{const n=[0,0,0,0,0,0];all().forEach(x=>{const r=rec(x.k);if(r)n[r.b]++});return `<svg class="vz scn" viewBox="0 0 360 190" role="img" aria-label="Your cards: ${n.map((v,i)=>v+' '+WN2[i]).join(', ')}">${RM(WN(20,14)+WN(286,14))+CH(178,132,'sam','ok',0,1)+DK(14,128,332,22)+n.map((v,i)=>{const x=20+i*56;return PP(x,128,Math.min(v,10),36)+FT(x+18,v?116-Math.min(v,10)*4:118,v,v?'b':'m')+FT(x+18,176,['Again','1 day','3 days','1 week','2 weeks','5 weeks'][i],'m')}).join('')}</svg>`};
+ const hub=()=>{const d=due(),seen=all().filter(x=>rec(x.k)),nx=seen.length?Math.min(...seen.map(x=>left(x.k)).filter(v=>v>0)):0,nn=seen.filter(x=>left(x.k)==nx).length,fresh=ORDER.find(l=>DECK[l]&&!DECK[l].some(c=>rec(key(l,c))));
+  return head('Cards','A few questions per lesson. The ones you know come back later and later, the ones you miss come back right away.')+`<section><div class="w"><div class="two"><div class="crs">${piles()}</div><div><h2>${d.length?`${d.length} card${d.length>1?'s':''} waiting for you`:seen.length?'Nothing to repeat today':'Start with your first five'}</h2><p style="margin-block:12px 18px">${d.length?'Answer in your head before you turn the card over. That little bit of effort is what makes it stick.':seen.length?`${nn} card${nn>1?'s come':' comes'} back ${nx==1?'tomorrow':'in '+nx+' days'}. Waiting is part of it: you remember more when you were just about to forget.`:'Pick the lesson you read last. Its cards then come back by themselves after 1, 3, 7, 16 and 35 days.'}</p><div class="row">${d.length?`<a class="btn" href="#cards-due">${ic('card')}Repeat ${Math.min(d.length,20)} cards</a>`:''}${fresh?`<a class="btn ${d.length?'alt':''}" href="#cards-${fresh}">${ic('card')}New: lesson ${ORDER.indexOf(fresh)+1}</a>`:''}</div></div></div>
+  <h2 style="margin-top:44px">By lesson</h2><ul class="mods">${ORDER.filter(l=>DECK[l]).map(l=>{const c=DECK[l],b=c.map(x=>rec(key(l,x))?.b||0),s=c.filter(x=>rec(key(l,x))).length;return `<li><a href="#cards-${l}">${lic(l)}<span><strong>${COURSE[l].t}</strong><span class="pips" role="img" aria-label="${s?b.filter(v=>v>1).length+' of '+c.length+' known for longer':'New'}">${b.map(v=>`<i style="--h:${v}"></i>`).join('')}</span></span>${ic('next')}</a></li>`}).join('')}</ul></div></section>`};
+ const page=x=>head(x=='due'?'Repeat':COURSE[x].t).replace('class="head"','class="head cdh"')+'<section><div class="w"><div id="cd"></div></div></section>';
+ const run=(b,x)=>{let q=shuf((x=='due'?due().sort((a,b)=>left(a.k)-left(b.k)):all().filter(c=>c.l==x)).slice(0,20)),bad=new Set,ok=0;const total=q.length;
+  const face=(c,i)=>{const p=c.c[i?4:2],w=c.c[6];return i?`<p class="an">${VE(c.c[3])}</p>${p?fig(c.l,p):''}<div class="sy">${AV(w)}<div><p>${VE(c.c[5])}</p></div></div>`:`${p?fig(c.l,p):big(w,'hm')}<p class="qu">${VE(c.c[1])}</p>`};
+  const next=()=>{if(!q.length)return end();const c=q[0],r=rec(c.k),early=r&&left(c.k)>0,to=bad.has(c.k)||!r?1:early?r.b:Math.min(5,r.b+1);
+   b.innerHTML=`<div class="cw"><div class="row" style="justify-content:space-between"><span class="mute">Lesson ${ORDER.indexOf(c.l)+1}</span><span class="mute">${ok} of ${total} done</span></div><div style="margin:8px 0 14px">${bar(ok/total*100)}</div><div class="dck" data-n="${Math.min(q.length-1,2)}"><div class="cf"><div class="fa">${face(c,0)}</div><div class="fa bk2" inert>${face(c,1)}</div></div></div><div class="cact"><button class="btn" id="cs">Turn over</button></div></div>`;
+   const f=b.querySelector('.cf'),A=b.querySelector('.cact');if(!calm()&&ok+bad.size)f.parentNode.animate([{opacity:.4,transform:'translateY(8px) scale(.985)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'});
+   const turn=e=>{if(f.classList.contains('on'))return;if(e.detail==0)f.style.transition='none';f.classList.add('on');f.children[0].inert=true;f.children[1].inert=false;A.innerHTML=`<button class="btn alt" id="c0">Not yet<small>again soon</small></button><button class="btn" id="c1">I knew it<small>${early&&!bad.has(c.k)?'extra practice':WN2[to]}</small></button>`;
+    b.querySelector('#c0').onclick=()=>{q.shift();bad.add(c.k);st().card[c.k]={b:0,t:Date.now()};save();q.splice(Math.min(3,q.length),0,c);next();b.querySelector('#cs').focus({preventScroll:true})};
+    b.querySelector('#c1').onclick=()=>{q.shift();ok++;if(!early||bad.has(c.k)){st().card[c.k]={b:to,t:Date.now()};save()}next();b.querySelector('#cs')?.focus({preventScroll:true})};b.querySelector('#c1').focus({preventScroll:true})};
+   b.querySelector('#cs').onclick=turn;f.onclick=turn};
+  const end=()=>{const h=due().length;b.innerHTML=`<div class="cw crs">${piles()}<h2 tabindex="-1">${total?`${total} card${total>1?'s':''} done`:'Nothing to repeat today'}</h2><p>${!total?'Your cards come back when it is time.':bad.size?`You missed ${bad.size}, and got ${bad.size>1?'them':'it'} right in the end. ${bad.size>1?'Those are':'That one is'} back tomorrow.`:'All right at the first try. They move to a longer pile.'}</p><div class="row act">${h?'<a class="btn" href="#cards-due">Repeat more</a>':''}${x!='due'&&COURSE[x]?`<a class="btn ${h?'alt':''}" href="#learn-${x}">Back to the lesson</a>`:''}<a class="btn alt" href="#cards">All cards</a></div></div>`;b.querySelector('h2').focus({preventScroll:true})};next()};
+ return{hub,page,run,due,has:l=>!!DECK[l]}};
