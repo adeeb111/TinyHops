@@ -15,7 +15,8 @@ const TRACKS=[
 ['Build with it','For builders','blocks','From one call to a model to a whole system.',[
  ['Code and the first call','You don\'t have to write code to understand it.',['langs','api'],'code-xml'],
  ['Models that do things','Tools, agents, MCP, and what keeps them on the road.',['agentic','tools','agents','skills','memory','mcpwire','higgs','code','frames'],'bot'],
- ['Think like an architect','Design a whole system, and defend it.',['studio'],'building-2']]],
+ ['Think like an architect','Design a whole system, and defend it.',['studio'],'building-2'],
+ ['How do they do that?','Cool apps, opened up. One trick at a time.',['clip'],'lightbulb']]],
 ['Real projects','Made and maintained with AI','hammer','Six apps, an assistant and a team of agents. What they are for, how they think, what was hard, and who looks after them.',[
  ['How it is done','From an idea to an app that people download.',['made','anatomy'],'sprout'],
  ['Six apps','Each one solves a problem that somebody has every week.',['adeebometer','pdfbrick','veraxfer','scenebrick','lifethrift','topogram'],'blocks'],
