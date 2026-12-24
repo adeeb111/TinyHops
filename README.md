@@ -4,8 +4,8 @@
 
 Learn AI one small hop at a time, from "what is AI?" to building your own model. Plain language, moving pictures, and something to try on every page.
 
-- Lessons in 12 stages: the basics, prompts and RAG, what happens inside a GPT, code, real apps from the inside, building your own model, agents, security, and more. The later stages are still being written, and those lessons say so.
-- Memory cards, quizzes, games and a practice exam.
+- 55 lessons in four tracks: understand AI, use it well, look inside, and build with it.
+- Memory cards, quizzes and games, and the concepts and practice exams for the five Claude exams.
 - Small Python programs that run in the page.
 - Works on a phone, in light and dark.
 
