@@ -43,7 +43,7 @@ async def main():
         for i,w in enumerate(['dead no nothing offline gone lost red connection down','slow speed freeze lag load forever stop wait','pay bill invoice price charge money cost expensive cheap']): await g.fill(f'#rl{i}',w)
         await g.click('[data-go]'); ck('reader solved',await part('preader'))
         # mistakes: a quiz with all wrong, an exercise, a case
-        d=await g.evaluate("(()=>{for(const k in PARTS)for(let i=0;i<PARTS[k].length;i++){const d=PARTS[k][i].do;if(d&&JSON.stringify(d).includes('\"pick\"'))return [k,i+1,Object.keys(d)]}})()")
+        d=await g.evaluate("(()=>{for(const k in PARTS)for(let i=0;i<PARTS[k].length;i++){const d=PARTS[k][i].do;if(d&&!LATE(k,i)&&JSON.stringify(d).includes('\"pick\"'))return [k,i+1,Object.keys(d)]}})()")
         await go(f'learn-{d[0]}-{d[1]}'); n=await g.locator('.do [data-o1]').count()
         for i in range(n):
             x=g.locator('.do [data-o1]').nth(i)
