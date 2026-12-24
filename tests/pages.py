@@ -48,6 +48,8 @@ async def main():
         ck('Next goes on, Back goes back','-2' in g.url and await g.inner_text('#pn')=='Next'); await g.click('.pnav .alt'); await g.wait_for_timeout(150); ck('back on part 1',g.url.endswith('-1'))
         await g.goto(B+'?path#home-studio'); await g.wait_for_timeout(300); ck('every stop is there',await g.locator('[data-hop]').count()==await g.evaluate('ORDER.length') and await g.evaluate("ORDER.every(x=>HOOK[x]&&MINS[x])"))
         await g.locator('.tk').nth(3).locator('[data-hop="mcpwire"]').click(); await g.click('#hop-mcpwire .btn'); await g.wait_for_timeout(200); ck('a late stop opens at once',"#learn-mcpwire" in g.url)
+        await g.goto(B+'?x#learn'); await g.get_by_text('Claude exam prep').click(); await g.locator('.tk[open] a[href="#exam-0"]').click(); await g.wait_for_timeout(200)
+        ck('exam prep is the last step in Learn',g.url.endswith('#exam-0') and await g.locator('#mk').count()==1 and 'Learn' in await g.inner_text('#bar'))
         await g.goto(B+'?s#learn'); await g.fill('#lf','bank'); ck('search finds a lesson',await g.locator('.fds li[data-f]:visible').count()>=1)
         # with motion on: the square of the logo stays in the logo, and no two animations share a name
         m=await b.new_page(viewport={'width':390,'height':800}); await m.goto(B); await m.wait_for_timeout(2500)
