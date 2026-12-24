@@ -8,6 +8,9 @@ Learn AI one small hop at a time, from "what is AI?" to building your own model.
 
 - 55 lessons in four tracks: understand AI, use it well, look inside, and build with it.
 - Memory cards, quizzes and games, and the concepts and practice exams for the five Claude exams.
+- Fix the AI: twelve broken systems. Find the cause, repair it, and watch it run again.
+- A search lab and an agent lab, where you change the settings and see what breaks.
+- Short ways through the lessons, for everyday use, IT and networking, apps, agents and more.
 - Small Python programs that run in the page.
 - Works on a phone, in light and dark.
 
@@ -17,7 +20,7 @@ There is nothing to build or install. Download the folder and start a small web 
 
     python -m http.server 8000
 
-Then open http://localhost:8000. Your progress stays in your own browser.
+Then open http://localhost:8000. Your progress stays in your own browser, and you can save it to a file.
 
 ## The apps in the course
 

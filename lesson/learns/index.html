@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>How a machine learns from its mistakes | TinyHops</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="One knob, one guess and one correction. If you follow this lesson, you know how every large AI model was trained."><link rel="canonical" href="https://adeeb111.github.io/TinyHops/lesson/learns/"><link rel="icon" href="../../logo.svg" type="image/svg+xml">
+<meta property="og:site_name" content="TinyHops"><meta property="og:type" content="article"><meta property="og:title" content="How a machine learns from its mistakes | TinyHops"><meta property="og:description" content="One knob, one guess and one correction. If you follow this lesson, you know how every large AI model was trained."><meta property="og:url" content="https://adeeb111.github.io/TinyHops/lesson/learns/"><meta property="og:image" content="https://adeeb111.github.io/TinyHops/share.png"><meta name="twitter:card" content="summary_large_image">
+<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5e5e5e,#a6a6a6);--line:light-dark(#dadada,#383838);--soft:light-dark(#f4f4f4,#1b1b1b)}
+@font-face{font-family:Plex;src:url(../../fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:Plex;src:url(../../fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.65 Plex,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}main,header div,footer div{max-width:720px;margin:auto;padding-inline:max(16px,4vw)}
+header{border-bottom:1px solid var(--line)}header div{display:flex;align-items:center;gap:10px;min-height:60px}header a{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-weight:600;color:inherit;text-decoration:none}header img{width:30px;height:30px}main{padding-block:28px 48px}
+h1,h2{font-weight:600;line-height:1.2;letter-spacing:-.018em;text-wrap:balance}h1{font-size:clamp(28px,6vw,42px);margin:0 0 12px}h2{font-size:1.45rem;margin:40px 0 10px}p{margin:0 0 14px}a{color:inherit;text-underline-offset:.18em}.m{color:var(--mute)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.5}
+.b{display:inline-flex;align-items:center;min-height:44px;padding:9px 20px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;margin:6px 0 14px}.c{background:var(--soft);border-radius:12px;padding:14px 18px 14px 38px;margin:0 0 16px}.c li{margin:4px 0}table{border-collapse:collapse;width:100%;margin:0 0 16px;font-size:1rem}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+nav{display:flex;justify-content:space-between;gap:20px;margin-top:44px;border-top:1px solid var(--line);padding-top:18px}dt{font-weight:600}dd{margin:0 0 10px}footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:20px}</style></head><body><header><div><a href="../../"><img src="../../logo.svg" alt="">TinyHops</a></div></header>
+<main><p class="m">Lesson 2 of 55</p><h1>How a machine learns from its mistakes</h1><p>One knob, one guess and one correction. If you follow this lesson, you know how every large AI model was trained.</p><a class="b" href="../../#learn-learns-1">Open the lesson with pictures and exercises</a><p class="m">Below is the text to read. The numbered lists tell what the moving pictures show.</p><h2>How long will the job take?</h2><p>The helpdesk sends technicians to customers to put a network socket in each room. People always ask how long it will take, so we want a program that predicts it.</p>
+<p>We keep it as simple as possible. The prediction is the number of rooms times some number of hours per room:</p>
+<pre>hours = rooms x knob</pre>
+<p>I call that number the knob, because it is the only thing we can turn. We don't know yet where it should be. That is what the program has to find out.</p>
+<p>From our records we have one finished job: 2 rooms took 6 hours. You can see right away that the knob should be 3. The program can't. Let's watch it get there.</p><h2>Guess, compare, turn the knob</h2><p>You already know how to do this. You step into a shower in a hotel. The water is too cold, so you turn the tap. Still a bit cold, so you turn a bit more. You never calculate the right position. You feel how wrong it is and correct it.</p>
+<p>Our program does the same. It starts with the knob at 1, which is just a wild guess.</p><h2>How far do we turn it?</h2><p>Let's look at the first step closely, because there is a small sum behind it. We were 4 hours short, for a job with 2 rooms. We turn the knob by:</p>
+<pre>0.1 x 4 x 2 = 0.8
+      |   |
+      |   the rooms
+      how far off we were
+
+new knob = 1 + 0.8 = 1.8</pre>
+<p>It makes sense if you say it out loud. The further off we are, the more we turn. That is the 4. And in a job with many rooms, the knob had a bigger part in the mistake, so it takes more of the blame. That is the 2.</p>
+<p>The 0.1 is there to keep us calm. We only correct a small part each time. It is called the <strong>learning rate</strong>, and you choose it yourself.</p>
+<p>Why not simply correct everything at once? Go back to the hotel shower. The water is cold, you turn the tap all the way, and you burn yourself. You turn it all the way back, and you freeze. Try it here. Set the rate to 0.5 and watch what happens. Then try 0.6.</p>
+<p>At 0.5 it jumps between 1 and 5 forever and never gets there. Above that, each correction is worse than the mistake it was meant to fix.</p><h2>The same thing in Python</h2><p><b>Python</b>A model with a single knob that learns how many hours a job takes.</p>
+<pre>rooms, real_hours = 2, 6      # one job from the past
+knob = 1.0                    # our first guess: 1 hour per room
+rate = 0.1                    # how boldly we turn the knob</pre>
+<p>The starting point: one job from the past, a first guess for the knob, and how big each correction may be.</p>
+<pre>for step in range(1, 9):
+    guess = knob * rooms
+    error = real_hours - guess
+    knob = knob + rate * error * rooms
+    print(f"step {step}: guessed {guess:.2f} hours, off by {error:.2f}, knob is now {knob:.2f}")</pre>
+<p>The training, eight times in a row: guess, see how far off it was, turn the knob a little, and print what happened.</p>
+<pre>step 1: guessed 2.00 hours, off by 4.00, knob is now 1.80
+step 2: guessed 3.60 hours, off by 2.40, knob is now 2.28
+step 3: guessed 4.56 hours, off by 1.44, knob is now 2.57
+step 4: guessed 5.14 hours, off by 0.86, knob is now 2.74
+step 5: guessed 5.48 hours, off by 0.52, knob is now 2.84
+step 6: guessed 5.69 hours, off by 0.31, knob is now 2.91
+step 7: guessed 5.81 hours, off by 0.19, knob is now 2.94
+step 8: guessed 5.89 hours, off by 0.11, knob is now 2.97</pre>
+<p>Look at the "off by" column. It gets smaller every time, and the steps get smaller too, because we are nearly there. When somebody says that a model is training, this is what the screen looks like: a number that shows how wrong it is, going down.</p>
+<p>That number is called the <strong>loss</strong>. The knobs are called <strong>parameters</strong>, and you will also hear <strong>weights</strong>. When you read that a model has 70 billion parameters, it has 70 billion knobs. Training turns every one of them a tiny bit, over and over again.</p>
+<p>With that many knobs, you need to know for each one which way to turn it and how strongly. That piece of information is called the <strong>gradient</strong>. In our example it was the "4 x 2" part.</p><h2>The student who learned the answers by heart</h2><p>One warning. Imagine a student who gets last year's exam to practise with. He memorises that the answers are B, A, D, C. He scores 100% on the practice exam and fails the real one, because he never understood the subject.</p>
+<p>A model with many knobs and few examples does the same. It can remember every job in our records and still be useless for the next customer. This is called <strong>overfitting</strong>.</p>
+<p>The way to catch it is simple. You keep some examples apart and never train on them. At the end you test the model on those. If it does well in training and badly here, it learned the answers by heart.</p><h2>What you know now</h2><p>The program guesses, we measure how wrong it is, and we turn the knob a little in the right direction. Then we do it again. A model like Claude or Gemini is trained with this same loop, with billions of knobs and a mountain of text. But one knob can only draw a straight line: more rooms, more hours. Real problems aren't that simple, and that is what the next lesson is about.</p>
+<dl><div><dt>Parameter, weight</dt><dd>a knob that training can turn</dd></div><div><dt>Loss</dt><dd>the number that says how wrong the model is</dd></div><div><dt>Gradient</dt><dd>which way to turn each knob, and how strongly</dd></div><div><dt>Learning rate</dt><dd>how much you correct each time</dd></div><div><dt>Overfitting</dt><dd>learning the examples by heart</dd></div></dl><p style="margin-top:36px"><a class="b" href="../../#learn-learns-1">Open the lesson with pictures and exercises</a></p><nav><a href="../whatai/">Before: What AI actually is</a><a href="../neural/">Next: Neural networks: many knobs working together</a></nav></main><footer><div>TinyHops by Adeeb Khan. Text and pictures: CC BY 4.0.</div></footer></body></html>
