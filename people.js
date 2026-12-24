@@ -8,7 +8,7 @@ const CH=(x,y,who,mood='ok',look=0,z=1)=>{const l=look,eye=`<circle cx="${l-4.5}
  ines:`${body('k')}<circle cx="0" cy="-59" r="6" class="g"/>${head}${top('g')}${eye}${mo}<circle cx="${l-5}" cy="-41" r="4.6" class="l"/><circle cx="${l+5}" cy="-41" r="4.6" class="l"/>`,
  tom:`${body('g')}<path class="f" d="M-9 0V-16H9V0M-9 -16L-12 -26M9 -16L12 -26"/>${head}<path class="k" d="M-14 -44C-14 -61 14 -61 14 -44Z"/><rect x="${l>=0?-8:-20}" y="-47" width="28" height="4.5" rx="2" class="k"/>${eye}${mo}`,
  bot:`<rect x="-15" y="-27" width="30" height="27" rx="6" class="f"/><path class="l" d="M-7 -17H7M-7 -10H3"/><rect x="-5" y="-33" width="10" height="7" class="g"/><rect x="-20" y="-50" width="5" height="10" rx="2" class="k"/><rect x="15" y="-50" width="5" height="10" rx="2" class="k"/><rect x="-16" y="-60" width="32" height="28" rx="8" class="f"/><rect x="${l-12}" y="-54" width="24" height="16" rx="5" class="ey"/><circle cx="${l-5}" cy="-47" r="2" class="e"/><circle cx="${l+5}" cy="-47" r="2" class="e"/><path class="le" d="${{ok:`M${l-4} -43Q${l} -40 ${l+4} -43`,sad:`M${l-4} -41Q${l} -44 ${l+4} -41`,hm:`M${l-3} -42H${l+3}`}[mood]}"/>`};
- return `<g class="ch" transform="translate(${x} ${y}) scale(${z})">${D[who]}</g>`};
+ return `<g class="ch p-${who}" transform="translate(${x} ${y}) scale(${z})">${D[who]}</g>`};
 const SH=(x,y,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="5" class="shd"/>`,
 // a desk stands in front of whoever is behind it
 DK=(x,y,w,h=34)=>SH(x+w/2,y+h+7,w/2+6)+`<rect x="${x-6}" y="${y}" width="${w+12}" height="8" rx="3" class="dkt"/><rect x="${x}" y="${y+8}" width="${w}" height="${h}" class="dkf"/>`,

@@ -14,5 +14,5 @@ const DRAG=(e,o)=>{if(!e.isPrimary||e.pointerType=='mouse')return;const x0=e.cli
  no=z=>{if(z.pointerId!=id)return;off();if(lock)back()};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',no)};
 // Every picture with steps: swipe left for the next step, right for the one before.
-document.addEventListener('pointerdown',e=>{const f=e.target.closest?.('.mv1,.fg,.typ,.stage');if(!f||e.target.closest('button,input,textarea,a,.mapd'))return;const b=d=>f.querySelector(d<0?'button[data-n],button[data-c=n]':'button[data-b],button[data-c=b]');
- DRAG(e,{els:()=>f.classList.contains('stage')?[f.querySelector('.sg')]:[f.querySelector('svg.vz'),f.querySelector('.mc,figcaption,.tc')].filter(Boolean),can:d=>{const x=b(d);return !!x&&!x.disabled&&x.textContent!='Again'},go:d=>b(d).click()})});
+document.addEventListener('pointerdown',e=>{const f=e.target.closest?.('.mv1,.fg,.typ,.stage,.wyp');if(!f||e.target.closest('button,input,textarea,a,select,canvas,.mapd'))return;const b=d=>f.querySelector(d<0?'button[data-n],button[data-c=n]':'button[data-b],button[data-c=b]');
+ DRAG(e,{els:()=>f.classList.contains('stage')?[f.querySelector('.sg')]:[f.querySelector('svg.vz,svg.wyv'),f.querySelector('.mc,figcaption,.tc')].filter(Boolean),can:d=>{const x=b(d);return !!x&&!x.disabled&&x.textContent!='Again'},go:d=>b(d).click()})});

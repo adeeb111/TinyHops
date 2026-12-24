@@ -9,7 +9,9 @@ Learn AI one small hop at a time, from "what is AI?" to building your own model.
 - 55 lessons in four tracks: understand AI, use it well, look inside, and build with it.
 - Memory cards, quizzes and games, and the concepts and practice exams for the five Claude exams.
 - Fix the AI: twelve broken systems. Find the cause, repair it, and watch it run again.
-- A search lab and an agent lab, where you change the settings and see what breaks.
+- Follow a question across the world map, through a model and back.
+- Laboratories: RAG (with your own text too), an agent builder, a small network you train yourself, a model lab and design challenges.
+- Four papers that changed AI, each as a picture you can change.
 - Short ways through the lessons, for everyday use, IT and networking, apps, agents and more.
 - Small Python programs that run in the page.
 - Works on a phone, in light and dark.
@@ -34,6 +36,6 @@ Plain HTML, CSS and JavaScript. Fonts: IBM Plex. Icons: Lucide. Python in the br
 
 - The code: MIT, see `LICENSE`.
 - The lessons, questions and pictures: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see `LICENSE-CONTENT.txt`. You may share and change them, also for money, if you name "TinyHops by Adeeb Khan" and link to this page.
-- The name TinyHops, the logo, and the apps shown in the course are not covered by this. The apps have licences of their own. So do the fonts, the icons and Skulpt.
+- The name TinyHops, the logo, and the apps shown in the course are not covered by this. The apps have licences of their own. So do the fonts, the icons and Skulpt. The coastlines come from Natural Earth (public domain) by way of world-atlas (ISC licence).
 
 Unofficial. Not made or endorsed by Anthropic. Every practice question is original, and none comes from a real exam.
