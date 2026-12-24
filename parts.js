@@ -11,19 +11,17 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-term]');
 const wordsPage=head=>head('Word list','Every term from the lessons so far, in plain words.')+`<section><div class="w crs"><label for="wq">Find a word</label><input type="search" id="wq" autocomplete="off" placeholder="softmax, vector, recall"><div id="wl" aria-live="polite"></div></div></section>`,
  wordsRun=b=>{const q=b.querySelector('#wq'),d=()=>{const s=q.value.trim().toLowerCase(),r=TERMS.filter(x=>!s||(x.t+' '+x.d).toLowerCase().includes(s)).sort((a,c)=>(c.t.toLowerCase().startsWith(s)-a.t.toLowerCase().startsWith(s))||a.t.localeCompare(c.t));b.querySelector('#wl').innerHTML=r.length?`<dl class="wd">${r.map(x=>`<div><dt>${VE(x.t)}</dt><dd>${VE(x.d)} <a class="sm" href="#learn-${x.l}">Lesson ${ORDER.indexOf(x.l)+1}</a></dd></div>`).join('')}</dl>`:'<p>Not in the finished lessons. Try a shorter piece of the word.</p>'};q.oninput=d;d()};
 
-// ---- moving pictures. draw(k,u): scene k, u runs 0 to 1. Plays twice, then rests. Dots jump to a scene.
+// ---- moving pictures. draw(k,u): scene k, u runs 0 to 1. Each step moves once and then waits. The reader decides when it goes on.
 const EZ=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,SPAN=(u,a,b)=>Math.max(0,Math.min(1,(u-a)/(b-a))),MIX=(a,b,u)=>a+(b-a)*EZ(u),
  PKT=(x1,y1,x2,y2,u,t,c='')=>{const w=Math.max(28,t.replace(/[^\x00-\xff]/g,'xx').length*7.2+16),x=MIX(x1,x2,u),y=MIX(y1,y2,u);return `<g class="pkt ${c}"><rect x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="6"/>`+FT(x,y+5,t,'')+'</g>'},
  PGE=(x,y,t,c='',w=78)=>`<g class="pge ${c}"><rect x="${x-w/2}" y="${y-22}" width="${w}" height="44" rx="4"/><path d="M${x-w/2+8} ${y+8}H${x+w/2-8}M${x-w/2+8} ${y+15}H${x+w/2-22}"/></g>`+FT(x,y-4,t,'s');
-function Movie(el,m){const M=1500,D=m.caps.map(c=>M+900+c.split(' ').length*260),n=D.length;let k=0,t=0,last=0,raf=0,loops=0,on=false,html='',vis=false;
- el.innerHTML=`<svg class="vz" viewBox="0 0 360 ${m.h}" role="img"></svg><p class="mc" aria-live="off"></p><div class="mb"><button type="button" class="pp0" data-pp></button><span class="md">${m.caps.map((_,i)=>`<button type="button" data-k="${i}" aria-label="Step ${i+1} of ${n}"><i></i></button>`).join('')}</span></div>`;
- const s=el.querySelector('svg'),c=el.querySelector('.mc'),pp=el.querySelector('[data-pp]'),dr=()=>{const h=m.draw(k,Math.min(1,t/M));if(h!=html)s.innerHTML=html=h},cap=()=>{c.textContent=m.caps[k];s.setAttribute('aria-label',m.caps[k]);el.querySelectorAll('[data-k]').forEach((b,i)=>b.setAttribute('aria-current',i==k?'step':'false'))},
- lab=()=>{pp.innerHTML=on?'<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>Pause':'<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>Play'},
- step=now=>{if(!on||!el.isConnected)return;t+=Math.min(50,now-last);last=now;if(t>=D[k]){t=0;k++;if(k==n){k=0;if(++loops>1){k=n-1;t=M;stop();cap();dr();return}}cap()}dr();raf=requestAnimationFrame(step)},
- play=()=>{if(on)return;on=true;last=performance.now();lab();raf=requestAnimationFrame(step)},stop=()=>{on=false;cancelAnimationFrame(raf);lab()};
- pp.onclick=()=>{if(on)stop();else{if(loops>1){loops=0;k=0;t=0;cap()}play()}};el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{k=+b.dataset.k;t=calm()?M:0;loops=0;cap();dr();if(!calm()){last=performance.now();stop();on=true;raf=requestAnimationFrame(function one(now){if(!on||!el.isConnected)return;t+=Math.min(50,now-last);last=now;dr();t<M?raf=requestAnimationFrame(one):stop()});lab()}});
- cap();if(calm())t=M;dr();lab();
- if(!calm()){const io=new IntersectionObserver(r=>{const v=r[0].isIntersecting;if(v&&!vis&&loops<2&&t==0&&k==0)play();else if(!v&&on)stop();vis=v},{threshold:.5});io.observe(el);stages.push(()=>{stop();io.disconnect()})}}
+function Movie(el,m){const M=1500,n=m.caps.length;let k=0,t=0,last=0,raf=0,html='',seen=false;
+ el.innerHTML=`<svg class="vz" viewBox="0 0 360 ${m.h}" role="img"></svg><p class="mc" aria-live="polite"></p><div class="fc"><button type="button" class="btn alt" data-b>Back</button><span></span><button type="button" class="btn" data-n>Next</button></div>`;
+ const s=el.querySelector('svg'),B=el.querySelector('[data-b]'),N=el.querySelector('[data-n]'),dr=()=>{const h=m.draw(k,Math.min(1,t/M));if(h!=html)s.innerHTML=html=h},
+ stop=()=>cancelAnimationFrame(raf),step=now=>{if(!el.isConnected)return;t+=Math.min(50,now-last);last=now;dr();if(t<M)raf=requestAnimationFrame(step)},
+ go=(i,mv=1)=>{stop();k=i;t=calm()?M:0;el.querySelector('.mc').textContent=m.caps[k];s.setAttribute('aria-label',m.caps[k]);el.querySelector('.fc span').textContent=`${k+1} of ${n}`;B.disabled=!k;N.textContent=k==n-1?'Again':'Next';dr();if(mv&&!calm()){last=performance.now();raf=requestAnimationFrame(step)}};
+ N.onclick=()=>{seen=true;go((k+1)%n)};B.onclick=()=>go(k-1);go(0,0);
+ if(!calm()){const io=new IntersectionObserver(r=>{if(r[0].isIntersecting&&!seen){seen=true;io.disconnect();go(0)}},{threshold:.5});io.observe(el);stages.push(()=>{stop();io.disconnect()})}}
 
 // ---- things to do. Each calls ok(text) when it is solved.
 const SAYR=(b,good,t)=>{let e=b.querySelector('.res');if(!e){e=document.createElement('div');e.className='res';e.setAttribute('aria-live','polite');b.append(e)}e.innerHTML=t?`<p class="${good?'':'nk'}"><svg class="i" aria-hidden="true"><use href="#${good?'ok':'no'}"/></svg>${cmd(t)}</p>`:''};
