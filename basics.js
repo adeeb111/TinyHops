@@ -183,7 +183,7 @@ models:{t:'How a chatbot writes its answer',s:'It guesses the next word. That is
 ['h','Always the most likely word?'],
 ['p','If the model always takes the most likely token, the text gets dull and starts to repeat itself. So usually there is a bit of chance involved, as if it throws a dice where the likely words have more sides. How much chance you allow is a setting called **temperature**. Low means safe and predictable. High means more surprising, and at some point plain silly.'],
 ['p','A second setting is called **top-p**. It cuts off the tail: with 0.9, only the likeliest words that together make up 90% may take part, and "banana" never gets a chance. Many models let you set both. The newest Claude models no longer do, and choose for themselves.'],
-['p','This is also why you can ask the same question twice and get two different answers. You can play with it in the box below this lesson.'],
+['p','This is also why you can ask the same question twice and get two different answers. You can play with it right here.'],
 ['h','From guessing machine to assistant'],
 ['p','A model that has only done this training isn\'t a chatbot yet. Ask it "How do I restart my modem?" and it might continue with "How do I change my password? How do I contact support?", because it has seen many lists of questions.'],
 ['p','So there is a second round. People write good example conversations, and the model trains on those. Then it writes several answers, the better ones are rewarded, and its knobs are turned that way. After that it behaves like an assistant. It is still guessing the next word, but now it guesses what a helpful assistant would say next.'],

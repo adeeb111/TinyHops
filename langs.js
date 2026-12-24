@@ -1,4 +1,4 @@
-// Stage 4, lesson 16: programming languages, without any syntax.
+// programming languages, without any syntax.
 MODS.push({id:'langs',g:'sys',ic:'brace',t:'Programming languages',s:'What they are, how they differ, and which one to pick for a job.'});
 PATH.splice(3,0,['Code and languages','You don\'t have to write code to understand it. What each language is for, and what is inside a real app.',['langs']]);
 ORDER.splice(ORDER.indexOf('small')+1,0,'langs');MODS.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));

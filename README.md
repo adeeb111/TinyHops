@@ -25,4 +25,10 @@ I build these apps myself, and the course uses them as examples: [AdeeboMeter](h
 
 Plain HTML, CSS and JavaScript. Fonts: IBM Plex. Icons: Lucide. Python in the browser: Skulpt. Their licences are in `fonts/`, `icons-LICENSE.txt` and `py/`.
 
+## Licence
+
+- The code: MIT, see `LICENSE`.
+- The lessons, questions and pictures: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see `LICENSE-CONTENT.txt`. You may share and change them, also for money, if you name "TinyHops by Adeeb Khan" and link to this page.
+- The name TinyHops, the logo, and the apps shown in the course are not covered by this. The apps have licences of their own. So do the fonts, the icons and Skulpt.
+
 Unofficial. Not made or endorsed by Anthropic. Every practice question is original, and none comes from a real exam.
