@@ -4,6 +4,8 @@
 
 Learn AI one small hop at a time, from "what is AI?" to building your own model. Plain language, moving pictures, and something to try on every page.
 
+**Open the site: https://adeeb111.github.io/TinyHops/**
+
 - 55 lessons in four tracks: understand AI, use it well, look inside, and build with it.
 - Memory cards, quizzes and games, and the concepts and practice exams for the five Claude exams.
 - Small Python programs that run in the page.
