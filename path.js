@@ -1,6 +1,25 @@
 // The way through the course: one stop per lesson. Every stop is open.
 // Each lesson starts with a question that you may have had yourself, and one line about what you will do.
 const HOOK={
+onto:['How does it know what nobody told it?','Teach a machine what things are.'],
+rules:['Can a machine tell you why?','Build a small reasoning engine from seven rules.'],
+cause:['Did it help, or does it only look like it?','Find the cause that hides in the data.'],
+rl:['How do you learn without a teacher?','Train a little learner in a maze.'],
+easy:['Why does it never arrive?','Three students, one maze, three schools.'],
+worldm:['Can a machine try things in its head?','Let it dream, and count the steps it saves.'],
+cogarch:['Which parts does a mind need?','Take one out, and see what goes wrong.'],
+neurosym:['How do you read a number under a stain?','Let a net and a rule work together.'],
+squeeze:['What has guessing to do with understanding?','Press a text together until only the surprises are left.'],
+reflect:['How do you open a lock in six tries?','Use what every failure tells you.'],
+swarm:['How do ants manage without a boss?','Send out a swarm of little robots.'],
+trust:['Does cheating pay?','Let a small society live for fifty generations.'],
+shrink:['How much can you cut away?','Take scissors to a trained network.'],
+interp:['What is a neuron looking at?','Open the black box, and switch one off.'],
+fool:['Can you fool it without anybody noticing?','Push a picture until the machine is wrong.'],
+evolve:['Can a solution grow by itself?','Breed a pilot that flies around walls.'],
+selfimp:['What if it improves itself?','Two sliders, and very different futures.'],
+agi:['What would "general" mean?','Draw the border yourself, and see who passes.'],
+limits:['Is there something no computer can know?','Four lines of program that nobody understands.'],
 whatai:['Can a computer think?','Try to sort 200 emails a day with rules. See where it breaks.'],
 learns:['How does it learn without a teacher?','Turn a knob, look at the mistake, and turn it back a little.'],
 neural:['What is inside the "brain"?','A few simple dots, each with its own opinion.'],
@@ -58,7 +77,7 @@ topogram:['How do you turn a thousand lines into one picture?','Find the cable t
 mindbot:['Can it think without a language model?','Take a sentence apart, and knock on the right doors.'],
 doors:['Can AI agents look after your apps?','Give each one a job, and keep the last yes.'],
 studio:['Could you design all of it?','You choose the parts, and defend them.']},
-MINS={clip:420,whatai:680,learns:625,neural:707,words:573,models:899,delegate:355,verify:336,safety:353,career:355,breakin:535,banks:540,aisec:713,mind:454,values:455,rag:628,prompts:1252,context:946,evals:1021,gpt:846,gptsys:879,gemini:873,serving:851,open:677,small:470,paper:770,tinyown:577,bigown:618,yours:972,diffusion:374,voice:183,search:311,stream:237,forget:270,belief:250,langs:956,api:382,agentic:743,tools:292,agents:280,skills:839,memory:572,mcpwire:311,higgs:238,code:387,frames:294,studio:242,made:232,anatomy:408,adeebometer:205,pdfbrick:206,veraxfer:219,scenebrick:250,lifethrift:211,topogram:224,mindbot:340,doors:299},
+MINS={onto:324,rules:331,cause:263,rl:435,easy:270,worldm:354,cogarch:322,neurosym:333,squeeze:361,reflect:281,swarm:298,trust:356,shrink:322,interp:351,fool:346,evolve:325,selfimp:377,agi:306,limits:304,clip:420,whatai:680,learns:625,neural:707,words:573,models:899,delegate:355,verify:336,safety:353,career:355,breakin:535,banks:540,aisec:713,mind:454,values:455,rag:628,prompts:1252,context:946,evals:1021,gpt:846,gptsys:879,gemini:873,serving:851,open:677,small:470,paper:770,tinyown:577,bigown:618,yours:972,diffusion:374,voice:183,search:311,stream:237,forget:270,belief:250,langs:956,api:382,agentic:743,tools:292,agents:280,skills:839,memory:572,mcpwire:311,higgs:238,code:387,frames:294,studio:242,made:232,anatomy:408,adeebometer:205,pdfbrick:206,veraxfer:219,scenebrick:250,lifethrift:211,topogram:224,mindbot:340,doors:299},
 // words read at 180 a minute, and a little time for each exercise
 minOf=id=>Math.max(2,Math.round((MINS[id]||400)/180+.35*(PARTS[id]?.length||5))),
 PWHO=['nadia','omar','bot','june','tom','ines'],POFF=[0,46,66,46,0,-46,-66,-46],
@@ -78,7 +97,7 @@ TRAIL=({st,done,ic,bar,HP,goal})=>{
  exams=()=>fold(ic('exam'),'Claude exam prep','The last step, if you want the certificate',`<ul class="mods">${EXAMS.map((e,i)=>row('#exam-'+i,ic(S().best['exam-'+e[1]]>=70?'ok':'exam'),e[0].replace(', ',': '),'For '+e[4].toLowerCase())).join('')}</ul>`),
  path=(op)=>{const c=cur(),ct=c?trackOf(c):0,ot=op?trackOf(op):ct;return `<div class="trl">${TRACKS.map((t,i)=>{const L=t[4].flatMap(u=>u[2]),k=L.filter(done).length;if(i==ct)return `<div class="tk now">${t[4].map((u,k)=>unit(i,u,k,c,op===undefined?c:op)).join('')}</div>`;return `<details class="tk" data-t="${i}" ${i==ct||i==ot?'open':''}><summary>${IC(t[2])}<span><strong>${t[0]}</strong><span class="sm mute">${k?`${k} of ${L.length} lessons done`:L.length+' lessons'}</span></span></summary>${t[4].map((u,k)=>unit(i,u,k,c,op===undefined?c:op)).join('')}</details>`}).join('')}${exams()}</div>`},
  // under the welcome: what a lesson is like, what you get out of it, and how hard it is
- LEVEL=[['Easy',1],['Easy',1],['Some thinking',2],['The hardest part',3],['Easy',1]],
+ LEVEL=[['Easy',1],['Easy',1],['Some thinking',2],['The hardest part',3],['Deep, but playful',2],['Easy',1]],
  more=()=>{const M=ORDER.map(minOf),st=[[`${CH(30,84,'june','hm',3,1.1)}<rect x="56" y="22" width="52" height="30" rx="9" class="bub"/><path d="M66 32h32M66 41h20" class="dl t"/>`,'A small problem','Somebody is stuck at work.'],[`<path d="M22 60H98" class="dl"/><circle cx="66" cy="60" r="12" class="c1"/><rect x="22" y="22" width="22" height="16" rx="4" class="c3"/><rect x="50" y="22" width="22" height="16" rx="4" class="c3"/><rect x="78" y="22" width="20" height="16" rx="4" class="mc0"/>`,'You try it','Move something and see what happens.'],[`${[0,1,2].map(i=>`<rect x="22" y="${16+i*24}" width="76" height="18" rx="6" class="${i==1?'c4':'mc0'}"/>`).join('')}<path d="M54 49l5 5 9-10" class="ckw"/>`,'You check yourself','A few quick questions at the end.']];
   return `<div class="inf"><h2>How a lesson works</h2><ol class="stp">${st.map(s=>`<li><svg class="vz" viewBox="0 0 120 92" aria-hidden="true">${s[0]}</svg><p><strong>${s[1]}</strong><span class="sm mute">${s[2]}</span></p></li>`).join('')}</ol>
   <h2>What you can do afterwards</h2><ul class="tick">${['Explain to a friend how a chatbot writes its answers','Spot an answer that is made up','Let an AI answer from your own documents','Build a tiny model, and an agent that stays in line'].map(t=>`<li class="ok">${IC('circle-check')}<span>${t}</span></li>`).join('')}</ul>

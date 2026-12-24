@@ -1,4 +1,4 @@
-// The five tracks, and the stages in them. This file has the last word on the order of all lessons.
+// The six tracks, and the stages in them. This file has the last word on the order of all lessons.
 const TRACKS=[
 ['Understand AI','For everyone','lightbulb','What it is, how it learns, how to live with it, and the old questions behind it.',[
  ['The basics','No background needed. Start here even if you have used AI for years.',['whatai','learns','neural','words','models'],'sprout'],
@@ -10,13 +10,19 @@ const TRACKS=[
 ['Look inside','For curious people','cpu','What happens between your question and the answer. And build a small model yourself.',[
  ['Inside the big models','From one word looking at another to a data centre full of cards.',['gpt','gptsys','gemini','serving','open','small','paper'],'cpu'],
  ['Build your own model','First a tiny one that you understand completely. Then the big ones, and how to fit one to your own job.',['tinyown','bigown','yours'],'hammer'],
- ['Pictures and voice','The same ideas, for the eye and the ear.',['diffusion','voice'],'image'],
- ['Other ways to learn and reason','Not everything is a language model.',['search','stream','forget','belief'],'compass']]],
+ ['Pictures and voice','The same ideas, for the eye and the ear.',['diffusion','voice'],'image']]],
 ['Build with it','For builders','blocks','From one call to a model to a whole system.',[
  ['Code and the first call','You don\'t have to write code to understand it.',['langs','api'],'code-xml'],
  ['Models that do things','Tools, agents, MCP, and what keeps them on the road.',['agentic','tools','agents','skills','memory','mcpwire','higgs','code','frames'],'bot'],
  ['Think like an architect','Design a whole system, and defend it.',['studio'],'building-2'],
  ['How do they do that?','Cool apps, opened up. One trick at a time.',['clip'],'lightbulb']]],
+['Beyond the basics','For the curious','brain','How intelligence works beyond today\'s language models. Move something, and watch what happens.',[
+ ['Knowledge and reasoning','Can a machine understand how things belong together?',['onto','rules','cause','belief'],'network'],
+ ['Learning from experience','Can it get better without a teacher?',['rl','easy','stream','forget'],'sprout'],
+ ['Minds that are built differently','Is there intelligence without a language model?',['worldm','cogarch','neurosym','squeeze'],'brain'],
+ ['Planning and cooperating','How do machines plan, look back and get along?',['search','reflect','swarm','trust'],'users'],
+ ['Small, open and honest','Can you shrink it, look inside, and fool it?',['shrink','interp','fool'],'eye'],
+ ['The frontier','Where could this go, and what is out of reach?',['evolve','selfimp','agi','limits'],'compass']]],
 ['Real projects','Made and maintained with AI','hammer','Six apps, an assistant and a team of agents. What they are for, how they think, what was hard, and who looks after them.',[
  ['How it is done','From an idea to an app that people download.',['made','anatomy'],'sprout'],
  ['Six apps','Each one solves a problem that somebody has every week.',['adeebometer','pdfbrick','veraxfer','scenebrick','lifethrift','topogram'],'blocks'],

@@ -6,7 +6,7 @@ Learn AI one small hop at a time, from "what is AI?" to building your own model.
 
 **Open the site: https://adeeb111.github.io/TinyHops/**
 
-- 57 lessons on one path, from the basics to building your own model. The next stop is lit up, and nothing is locked.
+- 76 lessons on one path, from the basics to building your own model. The next stop is lit up, and nothing is locked.
 - Memory cards, quizzes and games, and the concepts and practice exams for the five Claude exams.
 - Fix the AI: twelve broken systems. Find the cause, repair it, and watch it run again.
 - Follow a question across the world map, through a model and back.
