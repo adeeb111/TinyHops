@@ -155,5 +155,7 @@ async def main():
         await tab.wait_for_selector('.segs [aria-current][href="#learn-whatai-3"]')
         ck('undo survives stale tab save',(await progress())['part']['a2a.fin']==0)
         await h.context.close()
+        from islands import check_islands
+        await check_islands(b,B,ck,E)
         ck('no page errors',not E); print(*E[:4]); await b.close()
 asyncio.run(main()); sys.exit(any(not x for _,x in OUT))

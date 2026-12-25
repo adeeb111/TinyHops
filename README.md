@@ -8,6 +8,7 @@ Learn AI one small hop at a time, from "what is AI?" to building your own model.
 
 - 82 lessons on one path, from the basics to building your own model. The next stop is lit up, and nothing is locked.
 - Memory cards, quizzes and games, and the concepts and practice exams for the five Claude exams.
+- Hop Islands in Play. Three games with five levels each, 45 stars to earn and optional music.
 - Fix the AI: twelve broken systems. Find the cause, repair it, and watch it run again.
 - Follow a question across the world map, through a model and back.
 - Laboratories: RAG (with your own text too), an agent builder, a small network you train yourself, a model lab and design challenges.
@@ -27,6 +28,16 @@ There is nothing to build or install. Download the folder and start a small web 
 Then open http://localhost:8000. Your progress stays in your own browser. Open **Your skill tree** and use **Keep a copy** to save your progress and reading positions. Select **Include project drafts** to take all four projects with you. The backup contains readable text, including anything you pasted into the projects if you selected that option. Keep it private.
 
 **Bring it back** accepts older progress files too. It combines scores and practice records while keeping existing bookmarks and project drafts on the destination device.
+
+## Hop Islands
+
+Choose **Play** to open the island map. Tap an island to start, or tap the title of a game to choose a level. Your best stars are included in progress backups. The speaker and music controls are independent and start muted.
+
+- **Switchyard** — Tap the junction or press Space to change tracks. Match the symbol on each crate, especially after the paint starts changing. The lightning button slows a train. Each reroute costs a star, down to one.
+- **Logic Island** — Tap an adjacent stone or use the arrow keys. Rescue the bots, pick up the key if there is one and reach the portal. Stones sink behind you. Undo a hop with Backspace. A clean crossing earns three stars.
+- **Robot Factory** — Turn the arrows to send the robot through the numbered machines in order, then run the line. Fix any snags and try again. One successful run on the first try earns three stars.
+
+**Labs & games** on the map opens the original games, labs and challenges. The lessons behind each island are optional after a win. The game art and music load locally. The shared rules live in `islands/engine.js` and the browser handles rendering, animation and input in `islands/play.js`.
 
 ## Tests
 
@@ -52,3 +63,7 @@ Plain HTML, CSS and JavaScript. Fonts: IBM Plex. Icons: Lucide. Python in the br
 - The name TinyHops, the logo, and the apps shown in the course are not covered by this. The apps have licences of their own. So do the fonts, the icons and Skulpt. The coastlines come from Natural Earth (public domain) by way of world-atlas (ISC licence).
 
 Unofficial. Not made or endorsed by Anthropic. Every practice question is original, and none comes from a real exam.
+
+## Single-file edition
+
+Run `python tools/offline.py ../TinyHops-Play.html` to build a standalone HTML file with the games, lessons, art, audio, fonts and Python runtime. Open it in a browser. Links to outside resources and the online plain text edition still need a connection. The standalone file and website may have separate browser storage. Use a backup to move progress between them.

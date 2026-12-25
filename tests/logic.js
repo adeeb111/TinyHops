@@ -1,4 +1,5 @@
 // Checks the logic of the course without a browser: node tests/logic.js
+require('./islands.js');
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),rd=f=>fs.readFileSync(path.join(R,f),'utf8');
 let bad=0;const ck=(n,x)=>{if(!x)bad++;console.log(x?'ok  ':'BAD ',n)};
 const b=rd('bench.js'),h=b.slice(b.indexOf('const HB=['),b.indexOf('DV.slot=')).replace(/,\s*$/,';');
