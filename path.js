@@ -1,6 +1,12 @@
 // The way through the course: one stop per lesson. Every stop is open.
 // Each lesson starts with a question that you may have had yourself, and one line about what you will do.
 const HOOK={
+singular:['When will the machine overtake us?','Draw the curve on, and see why nobody agrees.'],
+hire:['Would you hire an agent?','Staff a small company without going broke.'],
+a2a:['Can one agent hire another?','Take a job, ask a question, and bring it to an end.'],
+ap2:['May your agent pay while you sleep?','Write a slip that survives a week of traps.'],
+agui:['How does an agent show you a picture?','Pack a box of bricks, and keep one thing out.'],
+protos:['Which protocol do you need?','Six languages for one concert ticket.'],
 onto:['How does it know what nobody told it?','Teach a machine what things are.'],
 rules:['Can a machine tell you why?','Build a small reasoning engine from seven rules.'],
 cause:['Did it help, or does it only look like it?','Find the cause that hides in the data.'],
@@ -77,7 +83,7 @@ topogram:['How do you turn a thousand lines into one picture?','Find the cable t
 mindbot:['Can it think without a language model?','Take a sentence apart, and knock on the right doors.'],
 doors:['Can AI agents look after your apps?','Give each one a job, and keep the last yes.'],
 studio:['Could you design all of it?','You choose the parts, and defend them.']},
-MINS={onto:324,rules:331,cause:263,rl:435,easy:270,worldm:354,cogarch:322,neurosym:333,squeeze:361,reflect:281,swarm:298,trust:356,shrink:322,interp:351,fool:346,evolve:325,selfimp:377,agi:306,limits:304,clip:420,whatai:680,learns:625,neural:707,words:573,models:899,delegate:355,verify:336,safety:353,career:355,breakin:535,banks:540,aisec:713,mind:454,values:455,rag:628,prompts:1252,context:946,evals:1021,gpt:846,gptsys:879,gemini:873,serving:851,open:677,small:470,paper:770,tinyown:577,bigown:618,yours:972,diffusion:374,voice:183,search:311,stream:237,forget:270,belief:250,langs:956,api:382,agentic:743,tools:292,agents:280,skills:839,memory:572,mcpwire:311,higgs:238,code:387,frames:294,studio:242,made:232,anatomy:408,adeebometer:205,pdfbrick:206,veraxfer:219,scenebrick:250,lifethrift:211,topogram:224,mindbot:340,doors:299},
+MINS={singular:519,hire:504,a2a:370,ap2:357,agui:327,protos:392,onto:324,rules:331,cause:263,rl:435,easy:270,worldm:354,cogarch:322,neurosym:333,squeeze:361,reflect:281,swarm:298,trust:356,shrink:322,interp:351,fool:346,evolve:325,selfimp:377,agi:306,limits:304,clip:420,whatai:680,learns:625,neural:707,words:573,models:899,delegate:355,verify:336,safety:353,career:355,breakin:535,banks:540,aisec:713,mind:454,values:455,rag:628,prompts:1252,context:946,evals:1021,gpt:846,gptsys:879,gemini:873,serving:851,open:677,small:470,paper:770,tinyown:577,bigown:618,yours:972,diffusion:374,voice:183,search:311,stream:237,forget:270,belief:250,langs:956,api:382,agentic:743,tools:292,agents:280,skills:839,memory:572,mcpwire:411,higgs:238,code:387,frames:294,studio:242,made:232,anatomy:408,adeebometer:205,pdfbrick:206,veraxfer:219,scenebrick:250,lifethrift:211,topogram:224,mindbot:340,doors:299},
 // words read at 180 a minute, and a little time for each exercise
 minOf=id=>Math.max(2,Math.round((MINS[id]||400)/180+.35*(PARTS[id]?.length||5))),
 PWHO=['nadia','omar','bot','june','tom','ines'],POFF=[0,46,66,46,0,-46,-66,-46],
