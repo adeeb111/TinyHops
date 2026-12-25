@@ -1,6 +1,39 @@
 // Fix the AI, the labs, the ways through the course, and what you can do so far.
 // An exercise that went wrong is remembered, until it goes well from start to end.
-const SLIPS=slip=>{let page='',bad=false;document.addEventListener('click',e=>{const d=e.target.closest?.('.do'),m=location.hash.match(/^#learn-(\w+?)(?:-(\d+))?(?:-x\d+)?$/),b=e.target.closest?.('button');if(!d||!m||!b||!PARTS[m[1]])return;const cur=document.querySelector('.segs [aria-current]')?.getAttribute('href')||location.hash,k='p.'+m[1]+'.'+(d.dataset.p??(+cur.match(/-(\d+)$/)?.[1]||1)-1);if(page!=cur+d.dataset.v){page=cur+(d.dataset.v=d.dataset.v||Date.now());bad=false}if(b.classList.contains('wrong')){bad=true;slip(k,true)}else{const L=[...d.querySelectorAll('[data-o1],[data-j1],[data-r]')];if(L.length&&L.every(x=>x.disabled)&&!bad)slip(k,false)}})};
+const SLIPS=slip=>document.addEventListener('exercise-result',e=>{
+ const {key,wrong}=e.detail;
+ slip(key,wrong);
+});
+const BOOKMARKS=()=>{
+ const at={};
+ for(const id of ORDER){
+   const n=Number(localStorage.getItem('at-'+id));
+   if(Number.isInteger(n)&&n>0&&n<=PARTS[id].length)at[id]=n;
+ }
+ return {at,last:localStorage.getItem('at-last'),path:localStorage.getItem('path-now'),exam:localStorage.getItem('exam-now')};
+};
+const restoreExtras=({reading,projects})=>{
+ let kept=0;
+ if(reading){
+   for(const id of ORDER){
+     const n=reading.at?.[id];
+     if(Number.isInteger(n)&&n>0&&n<=PARTS[id].length&&!localStorage.getItem('at-'+id))
+       localStorage.setItem('at-'+id,n);
+   }
+   if(ORDER.includes(reading.last)&&!localStorage.getItem('at-last'))localStorage.setItem('at-last',reading.last);
+   for(const [k,v,max] of [['path-now',reading.path,PATHS.length],['exam-now',reading.exam,EXAMS.length-1]])
+     if(typeof v==='string'&&/^\d+$/.test(v)&&+v<=max&&localStorage.getItem(k)==null)localStorage.setItem(k,v);
+ }
+ if(projects){
+   const local=JSON.parse(localStorage.getItem(PJK)||'{}');
+   for(const [key,v] of Object.entries(projects)){
+     if(local[key])kept++;
+     else local[key]=v;
+   }
+   localStorage.setItem(PJK,JSON.stringify(local));
+ }
+ return kept;
+};
 const HOPS=({st,save,merge,head,ic,bar,shuf,done,qk,slip,start,pick})=>{
  const S=st,q=s=>document.querySelector(s),num=id=>ORDER.indexOf(id)+1,T=id=>COURSE[id]?.t||MODS.find(m=>m.id==id).t,
  // Three levels: you finished it (you say so, or the quiz), you can use it (every exercise), you can fix it (its broken system).
@@ -57,7 +90,7 @@ const HOPS=({st,save,merge,head,ic,bar,shuf,done,qk,slip,start,pick})=>{
  pathPage=n=>{const p=PATHS[n-1];setNow(n);const nx=p[4].find(x=>!done(x));return head(p[0],p[3])+sec(`${nx?`<div class="row" style="margin-bottom:22px"><a class="btn" href="#learn-${nx}">${p[4].some(done)?'Go on':'Start'}: ${T(nx)}</a></div>`:''}<ol class="mods">${p[4].map((l,i)=>row('#learn-'+l,lic(l),T(l),`Step ${i+1}`,pips(l))).join('')}</ol><h2 style="margin-top:34px">And then fix these</h2>${clist(p[5].map(x=>CASES.find(c=>c.id==x)))}`)},
  // what you can do so far, and a copy of it for yourself
  progPage=()=>{const L=ORDER.map(lv),c=[0,1,2].map(i=>[L.filter(l=>l[i]).length,L.filter(l=>l.length>i).length]);return head('Your skill tree','Reading is enough to finish a lesson. The rest is there if you want more.')+sec(`<div id="tree">${TREE(lv,Math.max(300,Math.min(860,innerWidth-32)))}</div><p class="sm mute" style="margin:6px 0 28px">Each leaf is a lesson, and the ring shows a good next one. A leaf starts to turn green when you finish the lesson, and gets greener if you do more. Tap one to open it.</p><div class="two"><div>${c.map((x,i)=>`<div class="pr" style="grid-template-columns:76px minmax(0,1fr) 76px"><span>${LV[i]}</span>${bar(x[0]/x[1]*100)}<b>${x[0]} of ${x[1]}</b></div>`).join('')}<ul class="lvx"><li>${pipx(1)}<span><strong>Finished.</strong> You read it and marked it, or passed the quiz.</span></li><li>${pipx(2)}<span><strong>Use it.</strong> You did every exercise in the lesson.</span></li><li>${pipx(3)}<span><strong>Fix it.</strong> You repaired a broken system that is about it, with at most one wrong guess. ${c[2][1]} lessons have one.</span></li></ul></div>
- <div><h2>Keep a copy</h2><p style="margin:12px 0 16px">Your progress is stored in this browser. If you clear it, it is gone. With a file you can bring it back, or take it to another device.</p><div class="row"><button class="btn" id="bs">${IC(XI.save)}Save to a file</button><button class="btn alt" id="bc">Copy as text</button></div><details class="mr" style="margin-top:12px"><summary>Bring it back</summary><p style="margin-bottom:10px">Choose the file, or paste the text. What you did here in the meantime stays.</p><label for="bf" class="btn alt" style="display:inline-flex;margin:0 0 10px">${IC(XI.load)}Choose the file</label><input type="file" id="bf" accept=".json,application/json,text/plain" class="vh"><label for="bt">Or paste the text here</label><textarea id="bt" class="ed" rows="3"></textarea><button class="btn alt" id="bl" style="margin-top:10px">Bring it back</button></details><p class="out" id="bm" aria-live="polite"></p></div></div>
+ <div><h2>Keep a copy</h2><p style="margin:12px 0 16px">Your progress is stored in this browser. If you clear it, it is gone. With a file you can bring it back, or take it to another device.</p><p class="sm mute">Includes reading positions. Existing bookmarks and drafts on this device take priority when restoring.</p><label class="chk" style="margin:12px 0"><input type="checkbox" id="with-projects"><span>Include project drafts. Your text and questions will be readable in the file or clipboard.</span></label><div class="row"><button class="btn" id="bs">${IC(XI.save)}Save to a file</button><button class="btn alt" id="bc">Copy as text</button></div><details class="mr" style="margin-top:12px"><summary>Bring it back</summary><p style="margin-bottom:10px">Choose the file, or paste the text. What you did here in the meantime stays.</p><label for="bf" class="btn alt" style="display:inline-flex;margin:0 0 10px">${IC(XI.load)}Choose the file</label><input type="file" id="bf" accept=".json,application/json,text/plain" class="vh"><label for="bt">Or paste the text here</label><textarea id="bt" class="ed" rows="3"></textarea><button class="btn alt" id="bl" style="margin-top:10px">Bring it back</button></details><p class="out" id="bm" aria-live="polite"></p></div></div>
  ${slips().length?`<p style="margin-top:26px"><a class="btn alt" href="#again">${IC(XI.turn)}Practise your mistakes</a></p>`:''}${TRACKS.map((t,i)=>`<h2 style="margin-top:38px">${t[0]}</h2><ul class="mods">${t[4].flatMap(p=>p[2]).map(l=>row('#learn-'+l,lic(l),T(l),'Lesson '+num(l),pips(l))).join('')}</ul>`).join('')}`)},
  // what went wrong: questions, exercises and broken systems. It decides what you practise next.
  slips=()=>weak().flatMap(w=>[...w.q,...w.p,...w.c]),NL=l=>l=='cert'?'Exam questions':T(l),
@@ -66,13 +99,44 @@ const HOPS=({st,save,merge,head,ic,bar,shuf,done,qk,slip,start,pick})=>{
   return head('Practise your mistakes',n?'Chosen from what you got wrong, and not from what you have read.':'')+sec(n?`${W.some(w=>w.q.length)?`<div class="row" style="margin-bottom:26px"><button class="btn" id="ga">${ic('exam')}Start a round of questions</button></div>`:''}<h2>Your weak spots</h2><div style="max-width:640px;margin:14px 0 30px">${W.slice(0,6).map(w=>`<div class="wk"><p><a href="${w.l=='cert'?'#exam':'#learn-'+w.l}">${NL(w.l)}</a><span class="sm mute">${[pl(w.q.length,'question'),pl(w.p.length,'exercise'),pl(w.c.length,'system')].filter(Boolean).join(', ')}</span></p>${bar((w.q.length+w.p.length+w.c.length)/mx*100)}</div>`).join('')}</div><h2>Do these next</h2><ul class="mods">${W.slice(0,4).map(w=>{const d=do1(w);return row(d[0],IC(d[2]),VE(d[1]),NL(w.l))}).join('')}</ul><p class="sm mute" style="margin-top:14px">Something leaves this list when you get it right.</p>`:`<p>Nothing here. When you get a question, an exercise or a broken system wrong, it is kept on this page until you get it right.</p><div class="row act"><a class="btn" href="#learn">To the lessons</a><a class="btn alt" href="#fix">${IC(XI.bug)}Fix the AI</a></div>`)},
  againRun=()=>{const g=q('#ga');if(g)g.onclick=()=>{const W=weak(),I=W.flatMap(w=>w.q).slice(0,8);for(const w of W){if(I.length>=6)break;for(const x of pick(w.l,5))if(I.length<6&&!I.includes(x))I.push(x)}start('again',shuf(I))}},
  pipx=n=>`<span class="lvs">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`,
- pack=()=>JSON.stringify({app:'TinyHops',v:1,saved:new Date().toISOString().slice(0,10),data:S()}),
+ pack=()=>{
+   const file={app:'TinyHops',v:2,saved:new Date().toISOString().slice(0,10),data:S()};
+   try{
+     file.reading=BOOKMARKS();
+     if(q('#with-projects').checked)file.projects=projectDrafts(JSON.parse(localStorage.getItem(PJK)||'{}'));
+   }catch(e){
+     if(q('#with-projects').checked){q('#bm').textContent='Could not read project drafts. Uncheck the box to save progress alone.';return null}
+     // A browser blocking storage can still export the in-memory score.
+   }
+   const text=JSON.stringify(file);
+   if(new Blob([text]).size>2e6){q('#bm').textContent='Backup too large. Save progress without drafts or shorten the project text.';return null}
+   return text;
+ },
  // Only known fields and plain numbers get in, whatever the file says.
- unpack=t=>{let o;try{o=JSON.parse(t)}catch(e){return null}if(o?.app!='TinyHops'||typeof o.data!='object'||!o.data)return null;const d=o.data,N=(v,m)=>Math.max(0,Math.min(m,Math.round(+v)||0)),E=x=>Object.entries(x&&typeof x=='object'?x:{}).filter(([k])=>/^[a-z0-9][\w.-]{0,59}$/i.test(k)&&k!='constructor').slice(0,5000),R=(x,f)=>Object.fromEntries(E(x).map(([k,v])=>[k,f(v)])),tm=v=>N(v?.t,Date.now());
-  return{part:Object.fromEntries(E(d.part).filter(x=>x[1]).map(([k])=>[k,1])),best:R(d.best,v=>N(v,100)),game:R(d.game,v=>N(v,1000)),fix:R(d.fix,v=>N(v,2)),card:R(d.card,v=>({b:N(v?.b,5),t:tm(v)})),plan:R(d.plan,v=>({v:v?.v?1:0,t:tm(v)})),miss:R(d.miss,v=>({n:N(v?.n,9),t:tm(v)})),exam:N(d.exam,100)}},
- progRun=re=>{const m=t=>q('#bm').textContent=t,load=t=>{const d=unpack(t);if(!d)return m('That isn\'t a TinyHops file. Nothing was changed.');merge(d);re();q('#bm').textContent='Your progress is back.'};
-  q('#bs').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pack()],{type:'application/json'}));a.download='tinyhops-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);m('If no file appears, use "Copy as text" and keep the text in a note.')};
-  q('#bc').onclick=()=>{const f=()=>{q('#bt').value=pack();q('#bt').closest('details').open=true;q('#bt').select();m('Copy the text from the field below "Bring it back".')};navigator.clipboard?navigator.clipboard.writeText(pack()).then(()=>m('Copied. Keep it in a note.'),f):f()};
+ unpack=t=>{let o;try{o=JSON.parse(t)}catch(e){return null}if(o?.app!=='TinyHops'||![1,2].includes(o.v)||typeof o.data!='object'||!o.data||Array.isArray(o.data))return null;const d=o.data,N=(v,m)=>Math.max(0,Math.min(m,Math.round(+v)||0)),E=x=>Object.entries(x&&typeof x=='object'?x:{}).filter(([k])=>/^[a-z0-9][\w.-]{0,59}$/i.test(k)&&k!='constructor').slice(0,5000),R=(x,f)=>Object.fromEntries(E(x).map(([k,v])=>[k,f(v)])),tm=v=>N(v?.t,Date.now());
+  const projects=o.v===2&&o.projects?projectDrafts(o.projects):null;
+  const marked=Object.fromEntries(E(d.marked).filter(([id])=>ORDER.includes(id)).map(([id,m])=>[id,{v:m?.v?1:0,t:tm(m)}]));
+  return {reading:o.v===2?o.reading:null,projects,data:{marked,part:Object.fromEntries(E(d.part).filter(x=>x[1]).map(([k])=>[k,1])),best:R(d.best,v=>N(v,100)),game:R(d.game,v=>N(v,1000)),fix:R(d.fix,v=>N(v,2)),card:R(d.card,v=>({b:N(v?.b,5),t:tm(v)})),plan:R(d.plan,v=>({v:v?.v?1:0,t:tm(v)})),miss:R(d.miss,v=>({n:N(v?.n,9),t:tm(v)})),exam:N(d.exam,100)}}},
+ progRun=re=>{
+  const m=t=>q('#bm').textContent=t,load=t=>{
+    let d;
+    try{if(t.length<=2e6&&new Blob([t]).size<=2e6)d=unpack(t)}catch(e){}
+    if(!d)return m("That isn't a valid TinyHops backup. Nothing was changed.");
+    merge(d.data);
+    let msg='Your progress is back.';
+    try{if(restoreExtras(d))msg+=' Kept existing drafts on this device.'}
+    catch(e){msg+=' Could not restore all bookmarks or drafts. Keep your backup.'}
+    re();m(msg);
+  };
+  q('#bs').onclick=()=>{
+    const text=pack();if(!text)return;
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download='tinyhops-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);m('If no file appears, use "Copy as text" and keep the text in a note.')
+  };
+  q('#bc').onclick=()=>{
+    const text=pack();if(!text)return;
+    const f=()=>{q('#bt').value=text;q('#bt').closest('details').open=true;q('#bt').select();m('Copy the text from the field below "Bring it back".')};
+    navigator.clipboard?navigator.clipboard.writeText(text).then(()=>m('Copied. Keep it in a note.'),f):f()
+  };
   q('#bf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>2e6)return m('That file is too big to be a TinyHops file.');f.text().then(load,()=>m('The file could not be read.'))};q('#bl').onclick=()=>load(q('#bt').value.trim())},
  warn=()=>{if(q('#nosave')||!document.body)return;const e=document.createElement('div');e.id='nosave';e.className='sheet';e.setAttribute('role','status');e.innerHTML='<div><strong>Your progress isn\'t being saved</strong><p>This browser blocks it, or is full. <a href="#progress">Keep a copy yourself</a></p></div><button class="btn alt">Close</button>';e.querySelector('button').onclick=()=>e.remove();e.querySelector('a').onclick=()=>e.remove();document.body.append(e)};
  SLIPS((k,x)=>{const o=S().miss[k];slip(k,x);if(x||o?.n)save()});

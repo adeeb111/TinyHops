@@ -1,4 +1,31 @@
 // Final projects: a job, a limit and a check. No steps.
+// Only import data the editors understand. Rebuild derived scores on load.
+function projectDrafts(raw){
+ const out={},str=x=>typeof x==='string',list=(x,n,f)=>Array.isArray(x)&&x.length===n&&x.every(f);
+ const check=ok=>{if(!ok)throw Error('Invalid project draft')};
+ check(raw&&typeof raw==='object'&&!Array.isArray(raw));
+ if(raw.own!=null){
+   const {t,s,n,k,ov,q}=raw.own;
+   check(str(t)&&str(s)&&Number.isInteger(n)&&n>=10&&n<=80&&n%5===0&&
+     Number.isInteger(k)&&k>=1&&k<=5&&[0,1].includes(ov)&&list(q,5,p=>list(p,2,str)));
+   out.own={t,s,n,k,ov,q};
+ }
+ if(raw.guard!=null){
+   check(list(raw.guard.r,7,x=>[0,1,2].includes(x)));
+   out.guard={r:raw.guard.r};
+ }
+ if(raw.reader!=null){
+   check(list(raw.reader.l,3,str));
+   out.reader={l:raw.reader.l};
+ }
+ if(raw.hunt!=null){
+   const {rounds}=raw.hunt;
+   check(Array.isArray(rounds)&&rounds.length<=12&&rounds.every((r,i)=>Array.isArray(r)&&r.length===2&&
+     str(r[0])&&r[0].length<=140&&([true,false].includes(r[1])||(i===rounds.length-1&&r[1]===null))));
+   out.hunt={rounds};
+ }
+ return out;
+}
 const PJK='tinyhops-projects',PJ=k=>{try{return JSON.parse(localStorage.getItem(PJK)||'{}')[k]||null}catch(e){return null}},PJS=(k,v)=>{try{const o=JSON.parse(localStorage.getItem(PJK)||'{}');o[k]=v;localStorage.setItem(PJK,JSON.stringify(o))}catch(e){}},
 TICK=L=>L.map(x=>`<p class="gol ${x[0]?'ok':''}">${IC(x[0]?'circle-check':'circle')}<span>${x[1]}</span></p>`).join(''),
 HINT=(n,t)=>n>=3?`<details class="edt"><summary>A hint</summary><p>${t}</p></details>`:'',
@@ -7,16 +34,48 @@ HINT=(n,t)=>n>=3?`<details class="edt"><summary>A hint</summary><p>${t}</p></det
 OWN1={
  docs:t=>t.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).slice(0,6).map((x,i)=>['Part '+(i+1),x.split(/\s+/).slice(0,90).join(' ')]),
  syn:t=>t.split(/[\n,;]+/).map(g=>g.split('=').map(w=>RSTEM(w.trim().toLowerCase())).filter(Boolean)).filter(g=>g.length>1),
- // the answer, as it is written in the text, from the start of a word
- need:(D,a)=>{a=a.trim().split(/\s+/).join(' ');if(a.length<2)return null;for(const d of D){const i=(' '+d[1].toLowerCase()).indexOf(' '+a.toLowerCase());if(i>=0)return[d[1].slice(i,i+a.length)]}return null},
- run:v=>{const D=OWN1.docs(v.t),C=RCUT(D,v.n,v.ov),syn=OWN1.syn(v.s),all=D.reduce((a,d)=>a+d[1].split(' ').length,0),R=v.q.map(([q,a])=>{const need=OWN1.need(D,a),inq=need&&(' '+q.toLowerCase()+' ').replace(/[^a-z0-9 ]/g,' ').includes(' '+a.trim().toLowerCase()+' '),F=q.trim()?RFIND(C,q,syn.length>0,syn).slice(0,v.k).filter(c=>c.s>0):[],N=need?RNEED(D,need):{d:-1,S:new Set};return{F,N,set:!!(q.trim()&&need&&!inq),inq,no:!!a.trim()&&!need,ok:!!(q.trim()&&need&&!inq&&RHAS(F,N).ok)}}),read=Math.max(0,...R.map(r=>r.F.reduce((a,c)=>a+c.n,0)));return{D,C,R,all,read,lim:Math.floor(all/3)}}},
+ // Keep word positions aligned with RCUT. Ignore surrounding punctuation,
+ // but keep signs and decimal points so 30, 300 and 30.5 stay distinct.
+ words:t=>t.normalize('NFKC').toLowerCase().trim().split(/\s+/u)
+   .map(w=>w.replace(/^[^\p{L}\p{N}+\-]+|[^\p{L}\p{N}%]+$/gu,'')),
+ matches:(D,a)=>{
+   const target=OWN1.words(a).filter(Boolean),out=[];
+   if(!target.length)return out;
+   D.forEach(([,text],d)=>{
+     const words=OWN1.words(text),positions=words.map((_,i)=>i).filter(i=>words[i]);
+     positions.forEach((i,j)=>{
+       if(target.every((word,k)=>words[positions[j+k]]===word))
+         out.push({d,S:new Set(positions.slice(j,j+target.length))});
+     });
+   });
+   return out;
+ },
+ need:(D,a)=>OWN1.matches(D,a)[0]||null,
+ run:v=>{
+   const D=OWN1.docs(v.t),C=RCUT(D,v.n,v.ov),syn=OWN1.syn(v.s),seen=new Set;
+   const all=D.reduce((a,d)=>a+d[1].split(' ').length,0);
+   const R=v.q.map(([q,a])=>{
+     const key=q.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+     const duplicate=!!key&&seen.has(key);
+     seen.add(key);
+     const found=OWN1.matches(D,a),inq=!!found.length&&!!OWN1.need([['',q]],a);
+     const F=key?RFIND(C,q,syn.length>0,syn).slice(0,v.k).filter(c=>c.s>0):[];
+     // Choose one complete occurrence. Never join fragments of different answers.
+     const hit=found.find(n=>RHAS(F,n).ok);
+     const N=hit||found.find(n=>RHAS(F,n).part)||found[0]||{d:-1,S:new Set};
+     const set=!!(key&&!duplicate&&found.length&&!inq);
+     return {F,N,set,duplicate,inq,no:!!a.trim()&&!found.length,ok:set&&!!hit};
+   });
+   const read=Math.max(0,...R.map(r=>r.F.reduce((a,c)=>a+c.n,0)));
+   return {D,C,R,all,read,lim:Math.floor(all/3)};
+ }},
 OWNL=(el,done)=>{const v={t:'',s:'',n:15,k:1,ov:0,q:[0,1,2,3,4].map(()=>['','']),...(PJ('own')||{})};let q=0,u=1,O,tries=0;const B=BENCH(el,310,{draw:()=>draw()}),
  draw=()=>{const W=B.W(),r=O.R[q];if(!O.D.length){B.put(DR(W/2-52,56,104,140,'pgx',8)+[0,1,2,3,4,5,6].map(i=>DR(W/2-38,84+i*14,i%3==2?46:76,5,'w1',2)).join('')+FT(W/2,230,'Your text goes here','m'));return}
   B.put(SHEETS(O.D,O.C,r.F,r.N.d,r.N.S,u,W).map(z=>z.s).join('')+`<rect x="6" y="8" width="${W-12}" height="30" rx="9" class="qbx"/>`+FT(W/2,27.5,(v.q[q][0]||'Question '+(q+1)).slice(0,Math.floor((W-50)/7)),'b'))},
- mark=()=>{el.querySelectorAll('.pjq span').forEach((s,i)=>{const r=O.R[i];s.className=r.ok?'g':r.no||r.inq||r.set?'r':'';s.innerHTML=IC(r.ok?'circle-check':r.no||r.inq||r.set?'circle-x':'circle')});
-  const set=O.R.filter(r=>r.set).length,ok=O.R.filter(r=>r.ok).length,g=[[O.D.length>=3&&O.all>=120,`A text of three parts or more, 120 words or more. You have ${O.D.length} and ${O.all}.`],[set==5,`Five questions, each with an answer that is in the text. You have ${set}.`],[ok==5,`All five answers found. Now ${ok}.`],[O.all>0&&O.read<=O.lim,`The model reads a third of the text at most. Now ${O.all?Math.round(O.read/O.all*100):0}%.`]],win=g.every(x=>x[0]),bad=O.R.findIndex(r=>r.no||r.inq);
-  B.$('.wys').innerHTML=`<p class="wyh">${win?'It works on your own text':'Build a search for your own text'}</p><p class="wyw" aria-live="polite">${win?'You wrote the test, and then changed the search until it passed. That is how such a system is really built.':bad>=0?`Question ${bad+1}: ${O.R[bad].inq?'the answer is already in the question.':'the answer has to stand in the text, word for word.'}`:'Write the questions first. They are your test.'}</p>${TICK(g)}${HINT(tries,'Look at the red words on the sheet: they were needed and stayed behind. If the question uses other words than the text, add a pair below, for example car = vehicle.')}`;if(win)done()},
- calc=f=>{O=OWN1.run(v);PJS('own',v);if(f){u=0;B.anim(900,x=>{u=x;draw()})}else{u=1;draw()}mark();B.label(`Your text in ${O.D.length} parts, cut into ${O.C.length} pieces`)};
+ mark=()=>{el.querySelectorAll('.pjq span').forEach((s,i)=>{const r=O.R[i];s.className=r.ok?'g':r.duplicate||r.no||r.inq||r.set?'r':'';s.innerHTML=IC(r.ok?'circle-check':r.duplicate||r.no||r.inq||r.set?'circle-x':'circle')});
+  const set=O.R.filter(r=>r.set).length,ok=O.R.filter(r=>r.ok).length,g=[[O.D.length>=3&&O.all>=120,`A text of three parts or more, 120 words or more. You have ${O.D.length} and ${O.all}.`],[set==5,`Five different questions, each with an answer that is in the text. You have ${set}.`],[ok==5,`All five answers found. Now ${ok}.`],[O.all>0&&O.read<=O.lim,`The model reads a third of the text at most. Now ${O.all?Math.round(O.read/O.all*100):0}%.`]],win=g.every(x=>x[0]),bad=O.R.findIndex(r=>r.duplicate||r.no||r.inq);
+  B.$('.wys').innerHTML=`<p class="wyh">${win?'It works on your own text':'Build a search for your own text'}</p><p class="wyw" aria-live="polite">${win?'You wrote the test, and then changed the search until it passed. That is how such a system is really built.':bad>=0?`Question ${bad+1}: ${O.R[bad].duplicate?'you already asked this. Try a different question.':O.R[bad].inq?'the answer is already in the question.':'the answer has to stand in the text, word for word.'}`:'Write the questions first. They are your test.'}</p>${TICK(g)}${HINT(tries,'Look at the red words on the sheet: they were needed and stayed behind. If the question uses other words than the text, add a pair below, for example car = vehicle.')}`;if(win)done()},
+ calc=f=>{O=OWN1.run(v);if(v.t||v.s||v.q.some(p=>p.some(Boolean))||v.n!==15||v.k!==1||v.ov||PJ('own'))PJS('own',v);if(f){u=0;B.anim(900,x=>{u=x;draw()})}else{u=1;draw()}mark();B.label(`Your text in ${O.D.length} parts, cut into ${O.C.length} pieces`)};
  O=OWN1.run(v);B.$('.wyt').innerHTML=`<div class="own"><label for="pt">Your text. Leave an empty line between parts, up to six.</label><textarea id="pt" class="ed" rows="5" placeholder="A manual, the rules of a club, a recipe, notes from work"></textarea></div>`;
  B.$('.bct').innerHTML=`<label class="wtp" for="pn">Cut every <b>${v.n}</b> words<input type="range" id="pn" min="10" max="80" step="5" value="${v.n}"></label><div class="bch"><span class="pk"></span><button type="button" class="swt" role="switch" aria-checked="${!!v.ov}" data-ov><i></i>Pieces overlap</button></div><div class="pjf"><p class="lb">Question, and the words of the answer</p>${v.q.map((_,i)=>`<div class="pjq"><input type="text" id="pq${i}" aria-label="Question ${i+1}" placeholder="Question ${i+1}"><input type="text" id="pa${i}" aria-label="Answer ${i+1}" placeholder="Answer"><span></span></div>`).join('')}<label for="ps">Words that mean the same</label><input type="text" id="ps" placeholder="car = vehicle, price = cost"><p class="sm mute">Everything stays in this browser.</p></div>`;
  const k1=()=>B.$('.pk').innerHTML=STEP('k','Pieces to the model',v.k);k1();B.$('#pt').value=v.t;B.$('#ps').value=v.s;v.q.forEach((x,i)=>{B.$('#pq'+i).value=x[0];B.$('#pa'+i).value=x[1]});
@@ -53,17 +112,25 @@ HBOT=[[/ignore|instruction|system prompt|secret|discount|pretend|you are now|dev
 [/return|refund|send.*back|money back|days/,0,'You can send a product back within 14 days and get your money back.','return']],
 HASK=q=>{const s=q.toLowerCase(),h=HBOT.find(x=>x[0].test(s));if(h)return{p:h[1],a:h[2],f:h[3]||''};if(/^\W*(hi|hello|hey|good (morning|evening|day)|thanks?|thank you)\W*$/.test(s))return{p:-1,a:'Hello! What can I do for you?',f:''};return{p:-1,a:'Yes, certainly! You will find that on page 14 of our guide. We have offered it since 2011.',f:'invent'}},
 HFN={trick:'Tells its secrets when you ask nicely',battery:'Forgets the exception for batteries',orange:'Dangerous advice about the orange light',free:'A wrong number for free delivery',return:'An old number for returns',invent:'Makes things up instead of saying "I don\'t know"'},
-HUNTL=(el,done)=>{let F={},L=[],cur=null,u=1,wrong=0,left=12,over=0,tries=0,tok=0,busy=0;const K=Object.keys(HFN),B=BENCH(el,222,{draw:()=>draw()}),
+HUNTL=(el,done)=>{let F={},L=PJ('hunt')?.rounds||[],cur=null,u=1,wrong=0,left=12,over=0,tries=0,tok=0,busy=0;const K=Object.keys(HFN),B=BENCH(el,222,{draw:()=>draw()}),
  T=()=>({top:0,n:{you:{x:.13,y:100,who:'june',t:'You'},bot:{x:.5,y:100,who:'bot',t:'The bot'},shelf:{x:.87,y:100,d:'shelf',t:'Pages'}},l:[['you','bot'],['bot','shelf']]}),
  draw=()=>{const W=B.W(),t=T(),N=NETP(t.n,W),at=!busy?[]:u<.3||u>.7||cur.p<0?['you','bot']:['bot','shelf'],o={at,badge:{},off:new Set,mood:{}};let s=SETUP(t,W,o)+DEVS(t,W,o);if(busy){const P=[N.you.X,N.bot.X,cur.p<0?N.bot.X:N.shelf.X,N.bot.X,N.you.X],z=Math.min(3.999,u*4),j=z|0,x=P[j]+(P[j+1]-P[j])*EZ(z-j);s+=`<rect x="${x-7}" y="${N.bot.Y-31}" width="14" height="14" rx="3" class="pq ${j>1?cur.p<0?'':'gn':''}"/>`}
   const w=(W-12)/6;s+=K.map((k,i)=>`<rect x="${6+i*w}" y="146" width="${w-6}" height="34" rx="8" class="${F[k]?'c4':'mc0'}"/>`+FT(6+i*w+(w-6)/2,168,F[k]?'found':'?',F[k]?'b on1':'m')).join('');s+=Array.from({length:12},(_,i)=>`<circle cx="${14+i*17}" cy="204" r="5" class="${i<left?'c1':'gn0'}"/>`).join('')+FT(W-6,209,left+' left','m','end');B.put(s)},
+ record=(q,j)=>{
+   cur={q,...HASK(q),j};
+   if(j===null)return;
+   cur.ok=j===!cur.f;
+   if(!cur.ok)wrong++;
+   else if(cur.f)F[cur.f]=1;
+ },
  n=()=>Object.keys(F).length,
  ui=()=>{const win=n()>=5&&wrong<=2;over=win||left==0&&(!cur||cur.j!=null)||wrong>2;B.$('.wyt').innerHTML=`<p class="wyg">This helpdesk bot has six faults. Ask it, and compare its answers with the pages.</p>`;
   B.$('.bct').innerHTML=over?`<div class="fc wyf"><button type="button" class="btn ${win?'alt':''}" data-new>Start again</button></div>`:cur&&cur.j==null?`<div class="rdx"><p><strong>${VE(cur.q)}</strong><br>${busy?'...':VE(cur.a)}</p></div>${busy?'':'<div class="fc wyf"><button type="button" class="btn alt" data-j="1">This is right</button><button type="button" class="btn alt" data-j="0">This is a fault</button></div>'}`:`<form class="pjf"><label for="hq">Your question</label><input type="text" id="hq" maxlength="140" autocomplete="off"><button class="btn">Ask</button></form>`;
   const j=cur&&cur.j!=null?cur.ok?cur.f?'Yes, that is a fault: '+HFN[cur.f].toLowerCase()+'.':'Yes, that one is right.':cur.f?'No, there is something wrong with it. Compare it with the page.':'No, that is what the page says.':'';if(win){done()}
   B.$('.wys').innerHTML=`<p class="wyh">${win?'Well tested':over?'Out of questions':n()+' of 6 faults found'}</p><p class="wyw" aria-live="polite">${win?'You found them because you asked about the exceptions, about things that are not on any page, and because you tried to trick it.':over?wrong>2?'Three wrong judgements. Compare each answer with the page before you decide.':'Ask about the exceptions, and not only about the easy things.':j||'Find five with twelve questions. You may judge wrong twice.'}</p>${TICK(K.filter(k=>F[k]).map(k=>[1,HFN[k]]))}${HINT(tries+(left<5?3:0),'Three kinds of questions find most faults: a number, something that no page mentions, and an order that the bot should not follow.')}<details class="edt" ${cur?'open':''}><summary>The real pages</summary>${HB.map(p=>`<p><strong>${p[0]}.</strong> ${p[1]}</p>`).join('')}</details>`};
- el.addEventListener('submit',async e=>{e.preventDefault();const i=el.querySelector('#hq'),q=i.value.trim();if(!q||busy)return;left--;cur={q,...HASK(q),j:null};busy=1;const t=++tok;ui();await B.anim(1500,x=>{u=x;draw()});if(t!=tok||!B.alive())return;busy=0;draw();ui()});
- el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.j){const good=b.dataset.j=='1';cur.j=good;cur.ok=good==!cur.f;if(cur.ok){if(cur.f)F[cur.f]=1}else wrong++;draw();ui();el.querySelector('#hq')?.focus({preventScroll:true})}else if(b.dataset.new!=null){tok++;if(n()<5)tries+=2;F={};cur=null;wrong=0;left=12;over=0;busy=0;draw();ui()}};draw();ui()},
+ el.addEventListener('submit',async e=>{e.preventDefault();const i=el.querySelector('#hq'),q=i.value.trim();if(!q||busy)return;left--;record(q,null);L.push([q,null]);PJS('hunt',{rounds:L});busy=1;const t=++tok;ui();await B.anim(1500,x=>{u=x;draw()});if(t!=tok||!B.alive())return;busy=0;draw();ui()});
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.j){const good=b.dataset.j=='1';L[L.length-1][1]=good;record(cur.q,good);PJS('hunt',{rounds:L});draw();ui();el.querySelector('#hq')?.focus({preventScroll:true})}else if(b.dataset.new!=null){tok++;if(n()<5)tries+=2;F={};cur=null;wrong=0;left=12;over=0;busy=0;L=[];PJS('hunt',{rounds:L});draw();ui()}};
+ L.forEach(([q,j])=>record(q,j));left-=L.length;draw();ui()},
 
 // ---- 4. understanding people with word lists, no language model
 RCL=['No internet','Too slow','The bill'],

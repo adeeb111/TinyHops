@@ -24,7 +24,16 @@ function Movie(el,m){const M=1500,n=m.caps.length;let k=0,t=0,last=0,raf=0,html=
  if(!calm()){const io=new IntersectionObserver(r=>{if(r[0].isIntersecting&&!seen){seen=true;io.disconnect();go(0)}},{threshold:.5});io.observe(el);stages.push(()=>{stop();io.disconnect()})}}
 
 // ---- things to do. Each calls ok(text) when it is solved.
-const SAYR=(b,good,t)=>{let e=b.querySelector('.res');if(!e){e=document.createElement('div');e.className='res';e.setAttribute('aria-live','polite');b.append(e)}e.innerHTML=t?`<p class="${good?'':'nk'}"><svg class="i" aria-hidden="true"><use href="#${good?'ok':'no'}"/></svg>${cmd(t)}</p>`:''};
+// One attempt lasts until the exercise is reopened. A correction in the
+// same attempt earns credit, but a clean replay clears the practice item.
+const exerciseAttempt=(box,id,i,complete)=>{
+ const key='p.'+id+'.'+i;
+ let missed=false;
+ const report=wrong=>box.dispatchEvent(new CustomEvent('exercise-result',{bubbles:true,detail:{key,wrong}}));
+ box.onMistake=()=>{missed=true;report(true)};
+ return ()=>{if(!missed)report(false);complete()};
+};
+const SAYR=(b,good,t)=>{if(!good&&b.trackAnswers)b.onMistake?.();let e=b.querySelector('.res');if(!e){e=document.createElement('div');e.className='res';e.setAttribute('aria-live','polite');b.append(e)}e.innerHTML=t?`<p class="${good?'':'nk'}"><svg class="i" aria-hidden="true"><use href="#${good?'ok':'no'}"/></svg>${cmd(t)}</p>`:''};
 const DO={
 pick(b,a,ok){b.innerHTML+=`<div class="pk1">${a.o.map((o,i)=>`<button class="chip" data-o1="${i}">${VE(o[0])}</button>`).join('')}</div>`;b.querySelectorAll('[data-o1]').forEach(e=>e.onclick=()=>{const o=a.o[e.dataset.o1];e.classList.add(o[1]?'good':'wrong');if(o[1])b.querySelectorAll('[data-o1]').forEach(x=>x.disabled=true);SAYR(b,o[1],o[2]);if(o[1])ok()})},
 sort(b,a,ok){let n=0;b.innerHTML+=a.items.map((x,i)=>`<div class="srt" data-i="${i}"><p>${VE(x[0])}</p><div>${a.bins.map((t,j)=>`<button class="chip" data-j1="${j}">${t}</button>`).join('')}</div></div>`).join('');b.querySelectorAll('.srt').forEach(r=>{const x=a.items[r.dataset.i];r.querySelectorAll('button').forEach(e=>e.onclick=()=>{const g=+e.dataset.j1==x[1];e.classList.add(g?'good':'wrong');SAYR(b,g,x[2]);if(g){r.querySelectorAll('button').forEach(z=>z.disabled=true);if(++n==a.items.length)ok()}})})},
@@ -47,7 +56,7 @@ const LTXT=x=>typeof x=='string'?x:Array.isArray(x)?x.map(LTXT).join(' '):'',LTC
 LATE=(id,i)=>LTC[id+i]??=(p=>{const d=p.do;if(!d||d.now||typeof d.k!='string'||d.k=='run')return 0;return p.mov||p.html||p.top||p.b.some(x=>!/^(p|ul|words)$/.test(x[0]))||LTXT(p.b.concat(p.b2||[])).split(/\s+/).length>=75?1:0})(PARTS[id][i]),
 LATES=id=>PARTS[id].map((_,i)=>i).filter(i=>LATE(id,i)),XKEY=(id,i)=>id+(LATE(id,i)?'.x':'.')+i,
 PRAC=(v,id,S,save,at)=>{const L=LATES(id),d=v.querySelector('.prc'),b=d?.querySelector('.prb');if(!b)return;let k=Math.max(0,at>=0?L.indexOf(at):L.findIndex(i=>!S.part[XKEY(id,i)]));
- const go=()=>{const i=L[k],p=PARTS[id][i];b.innerHTML=`<p class="sm mute">${k+1} of ${L.length} · from: ${VE(p.t)}</p><div class="do" data-p="${i}"><p>${cmd(p.do.q)}</p></div><div class="row act">${k?`<button type="button" class="btn alt" data-pv aria-label="The one before">${IC('arrow-left')}</button>`:''}${k<L.length-1?'<button type="button" class="btn alt" data-nx>Next one</button>':''}</div>`;DO[p.do.k](b.querySelector('.do'),p.do,()=>{const q=XKEY(id,i);if(!S.part[q]){S.part[q]=1;save()}});b.querySelectorAll('[data-pv],[data-nx]').forEach(e=>e.onclick=()=>{k+='nx'in e.dataset?1:-1;go();d.scrollIntoView({block:'start',behavior:'instant'});b.querySelector('.do button')?.focus({preventScroll:true})})};
+ const go=()=>{const i=L[k],p=PARTS[id][i];b.innerHTML=`<p class="sm mute">${k+1} of ${L.length} · from: ${VE(p.t)}</p><div class="do" data-p="${i}"><p>${cmd(p.do.q)}</p></div><div class="row act">${k?`<button type="button" class="btn alt" data-pv aria-label="The one before">${IC('arrow-left')}</button>`:''}${k<L.length-1?'<button type="button" class="btn alt" data-nx>Next one</button>':''}</div>`;const box=b.querySelector('.do');box.trackAnswers=true;DO[p.do.k](box,p.do,exerciseAttempt(box,id,i,()=>{const q=XKEY(id,i);if(!S.part[q]){S.part[q]=1;save()}}));b.querySelectorAll('[data-pv],[data-nx]').forEach(e=>e.onclick=()=>{k+='nx'in e.dataset?1:-1;go();d.scrollIntoView({block:'start',behavior:'instant'});b.querySelector('.do button')?.focus({preventScroll:true})})};
  d.addEventListener('toggle',()=>{if(d.open&&!b.firstChild)go()});if(at>=0){d.open=true;requestAnimationFrame(()=>d.scrollIntoView({block:'start',behavior:'instant'}))}};
 // A lesson is finished when the reader says so, or when the quiz is passed. A page counts as read when it was open.
 const FIN=(id,S)=>(S.best?.[id]||0)>=66||!!S.part[id+'.fin'],PSEEN=(id,i,S)=>S.part[id+'.'+i]||S.part[id+'.v'+i];
@@ -55,7 +64,7 @@ const partPage=(id,n,S)=>{const L=PARTS[id],p=L[n],N=L.length;return `<section c
 const partRun=(v,id,n,S,save,at)=>{const p=PARTS[id][n],key=id+'.'+n,ok=()=>{if(!S.part[key]){S.part[key]=1;save();v.querySelector('.segs [aria-current]').classList.add('dn1')}};
  try{localStorage.setItem('at-'+id,n+1);localStorage.setItem('at-last',id)}catch(e){}
  if(!PSEEN(id,n,S)){S.part[id+'.v'+n]=1;save()}v.querySelector('.segs [aria-current]').classList.add('dn1');
- if(p.b.some(x=>/^(fig|try|code|fold)$/.test(x[0])))courseMount(v,{b:p.b},{$:s=>document.querySelector(s),$$:(s,r=document)=>[...r.querySelectorAll(s)]});if(p.mov)Movie(v.querySelector('.mv1'),p.mov);seeRun(v,id,n);hoodRun(v,id,n);PRAC(v,id,S,save,at);if(p.do&&!LATE(id,n)){const b=v.querySelector('.do');(typeof p.do.k=='string'?DO[p.do.k]:p.do.k)(b,p.do,ok)}else ok();
+ if(p.b.some(x=>/^(fig|try|code|fold)$/.test(x[0])))courseMount(v,{b:p.b},{$:s=>document.querySelector(s),$$:(s,r=document)=>[...r.querySelectorAll(s)]});if(p.mov)Movie(v.querySelector('.mv1'),p.mov);seeRun(v,id,n);hoodRun(v,id,n);PRAC(v,id,S,save,at);if(p.do&&!LATE(id,n)){const b=v.querySelector('.do');b.trackAnswers=typeof p.do.k=='string';(b.trackAnswers?DO[p.do.k]:p.do.k)(b,p.do,exerciseAttempt(b,id,n,ok))}else ok();
  CARDS1(v);const me=ORDER.indexOf(id),mine=PARTS[id].slice(0,n).flatMap(x=>x.w||[]).map(x=>x.toLowerCase());linkTerms(v.querySelector('.crs'),x=>ORDER.indexOf(x.l)<me||x.l==id&&mine.includes(x.t.toLowerCase()))};
 const NEXTL=id=>{const x=ORDER[ORDER.indexOf(id)+1];return x?'#learn-'+x+'-1':'#you'};
 const partAt=id=>{try{return Math.max(1,Math.min(PARTS[id].length,+localStorage.getItem('at-'+id)||1))}catch(e){return 1}};
@@ -67,7 +76,7 @@ const TRS=S=>({h:14+S.length*44,caps:S.map(s=>s[3]),draw:(k,u)=>S.map((s,i)=>{co
 const TA=(H,R)=>`<table class="stack mt"><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${H[i]}">${i?c:'<strong>'+c+'</strong>'}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
 BR=(t,p,v,bad)=>`<div class="pr" style="grid-template-columns:118px minmax(0,1fr) 52px"><span>${t}</span><span class="bar ${bad?'bad':''}"><i style="width:${p}%"></i></span><b>${v}</b></div>`,
 // Tap the lines that are wrong. L = [html, is it a sign?, why]
-SPOT=(q,L,end)=>({q,k:(b,a,ok)=>{let n=0;const N=L.filter(x=>x[1]).length;b.insertAdjacentHTML('beforeend',`<div class="spt">${L.map((x,i)=>`<button data-s1="${i}">${x[0]}</button>`).join('')}</div>`);b.querySelectorAll('[data-s1]').forEach(e=>e.onclick=()=>{const x=L[e.dataset.s1];if(!e.disabled){e.classList.add(x[1]?'hit':'fine');e.disabled=true;if(x[1])n++}SAYR(b,x[1],n==N&&x[1]?`${x[2]} ${end}`:x[2]);if(n==N)ok()})}}),
+SPOT=(q,L,end)=>({q,k:(b,a,ok)=>{b.trackAnswers=true;let n=0;const N=L.filter(x=>x[1]).length;b.insertAdjacentHTML('beforeend',`<div class="spt">${L.map((x,i)=>`<button data-s1="${i}">${x[0]}</button>`).join('')}</div>`);b.querySelectorAll('[data-s1]').forEach(e=>e.onclick=()=>{const x=L[e.dataset.s1];if(!e.disabled){e.classList.add(x[1]?'hit':'fine');e.disabled=true;if(x[1])n++}SAYR(b,x[1],n==N&&x[1]?`${x[2]} ${end}`:x[2]);if(n==N)ok()})}}),
 END=t=>({t:'What you know now',b:[...t.map(x=>['p',x]),['words','@W']],end:'@END'});
 
 // Packets between people and boxes. N = {id:[x, y, label, character or nothing]}, S = [from, to, text on the packet, caption, 'bad'?]

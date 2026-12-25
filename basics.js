@@ -42,7 +42,7 @@ bill: 0 3
 ],q:[
 ['Which of these is machine learning?',['A filter that worked out from old mail which words mean spam','A filter with 600 rules that an expert wrote over ten years','A filter that sends all of the mail to a person to check it','A filter that blocks a fixed list of senders that you typed'],'It got its behaviour from examples.'],
 ['After training our mail sorter, what is "the model"?',['The words with their counts','The six example emails','The Python file with the code','The person who sorted the mail'],'The numbers that came out of training are the model.'],
-['Your sorter does badly on French emails. What do you check first?',['Whether the examples had enough French ones','Whether the computer has a French keyboard','Whether the program has too few typed rules','Whether customers can write in English now'],'A model only knows what it was shown.'],
+['Your sorter does badly on French emails. What do you check first?',['Whether French mail is well represented','Whether the labels are in French too','Whether each email has the same number of words','Whether the inbox is sorted by language'],'A model only knows what it was shown.'],
 ['Is every AI program machine learning?',['No, a chess program with typed rules is AI too','Yes, the two terms mean exactly the same thing','Yes, because rules were never used in any AI','No, machine learning is not a part of AI'],'Machine learning is one box inside the bigger one.']
 ]},
 learns:{nolab:1,t:'How a machine learns from its mistakes',s:'One knob, one guess and one correction. If you follow this lesson, you know how every large AI model was trained.',b:[
@@ -125,9 +125,9 @@ neural:{nolab:1,t:'Neural networks: many knobs working together',s:'We build a n
 ['words',[['Neuron','multiplies its inputs by knobs, adds, checks the result'],['Activation','the check at the end, here "is it above zero?"'],['Layer','a row of neurons working side by side'],['Hidden layer','a layer between the input and the answer'],['Deep learning','machine learning with many layers'],['Backpropagation','passing the blame back so every knob knows how to turn']]]
 ],q:[
 ['A neuron has inputs 1 and 1 with knobs 2 and -3. What does it pass on?',['0, because -1 is not above zero','-1, because it always passes on the sum','5, because the knobs are added together','1, because both of the inputs are 1'],'2 - 3 = -1, and it stays quiet at or below zero.'],
-['Why did we need a middle layer for the "disagree" question?',['One neuron can\'t give a yes for both cases and a no for the rest','One neuron is too slow to look at two inputs at the same time','One neuron can only work with numbers that are larger than one','One neuron has no knobs, so there would be nothing to train'],'We had to split the question in two.'],
+['Why did we need a middle layer for the "disagree" question?',['A single straight line cannot separate the two pairs of cases','One neuron can only read one input at a time','We need another layer to store the four examples','A neuron can add signals but cannot subtract them'],'We had to split the question in two.'],
 ['What does backpropagation do?',['Works out how much each knob was to blame','Sends the input through the network twice','Removes the neurons that gave a wrong answer','Puts the training examples in reverse order'],'It starts at the end and divides the blame, layer by layer.'],
-['What makes a network "deep"?',['It has many layers','It has read a lot of text','It gives long answers','It uses large numbers'],'Deep refers to the number of layers.']
+['What makes a network "deep"?',['It has many successive layers','It has many units in one layer','It reads long passages','It uses a large vocabulary'],'Deep refers to the number of layers.']
 ]},
 words:{nolab:1,t:'Turning words into numbers',s:'A network can only multiply and add. So how do you feed it an email?',b:[
 ['h','You can\'t multiply a modem'],
@@ -159,7 +159,7 @@ words:{nolab:1,t:'Turning words into numbers',s:'A network can only multiply and
 ['words',[['Embedding','a list of numbers that places a word on a map of meaning'],['Token','a common word or a piece of a rarer one']]]
 ],q:[
 ['Why is numbering the dictionary (banana 1, modem 2, router 3) a bad idea?',['It suggests similarities that don\'t exist','The numbers become too large to be stored','A network can\'t work with whole numbers','Two different words could get one number'],'A network calculates with the numbers, so 2 looks close to both 1 and 3.'],
-['Two words have nearly the same embedding. What does that tell you?',['They are used in similar ways','They have the same number of letters','They are next to each other in a dictionary','They were learned on the same day'],'Training pushes words from similar sentences together.'],
+['Two words have nearly the same embedding. What does that tell you?',['They tend to appear in similar contexts','They always have identical meanings','They occur equally often','They share a spelling pattern'],'Training pushes words from similar sentences together.'],
 ['Why do models use word pieces and not whole words?',['So rare words and codes can be built from known parts','So that each piece can be given one meaning by a person','So the text becomes shorter than it was in whole words','So the model can hide the original text from the user'],'There are endless words, but far fewer useful pieces.'],
 ['Who decides the numbers in an embedding?',['Training does, starting from random numbers','A team of people who score each of the words','The alphabet, by the position of each letter','The user, when a conversation is started'],'They are knobs like all the others.']
 ]},

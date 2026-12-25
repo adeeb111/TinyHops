@@ -24,7 +24,9 @@ There is nothing to build or install. Download the folder and start a small web 
 
     python -m http.server 8000
 
-Then open http://localhost:8000. Your progress stays in your own browser, and you can save it to a file.
+Then open http://localhost:8000. Your progress stays in your own browser. Open **Your skill tree** and use **Keep a copy** to save your progress and reading positions. Select **Include project drafts** to take all four projects with you. The backup contains readable text, including anything you pasted into the projects if you selected that option. Keep it private.
+
+**Bring it back** accepts older progress files too. It combines scores and practice records while keeping existing bookmarks and project drafts on the destination device.
 
 ## Tests
 

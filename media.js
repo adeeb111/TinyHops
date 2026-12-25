@@ -2,11 +2,11 @@
 LES('diffusion',{t:'How a picture is made from noise',s:'It starts with snow on the screen, and takes a little away again and again.',
 w:{'Diffusion':'Making a picture by starting with noise and removing a bit of it in many steps.','Noise':'Random dots without meaning, like an old TV without a station.','Latent space':'A much smaller version of the picture, in numbers, in which the work goes quicker.','Guidance':'How strongly the picture is pushed towards your text.','Multimodal':'A model that works with more than text: pictures, sound or video as well.'},
 q:[
-['What does an image model learn in its training?',['To recognise the noise in a noisy picture','To copy pictures from the internet','To draw lines like a person','To write descriptions'],'If it can say what the noise is, you can take it away.'],
+['What does an image model learn in its training?',['To estimate the noise added to a picture','To save a compressed copy of every example','To choose a matching caption','To group photos by their background colour'],'If it can say what the noise is, you can take it away.'],
 ['With what does a new picture begin?',['With pure noise','With a similar photo','With a white page','With a sketch'],'That is why you get another picture each time.'],
-['Why does it work on a small version of the picture?',['There is much less to calculate','It looks nicer','Because of copyright','The screen is too small'],'About 48 times fewer numbers.'],
-['The text on a generated sign is nonsense. Best solution?',['Put the text on afterwards with a normal program','Write the prompt in capitals','Try it 50 times','Make the picture larger'],'What must be exact doesn\'t belong in a guessing machine.'],
-['Why are generated videos so short?',['Every moment must fit every other one, and that gets expensive fast','People don\'t like long ones','The files are too big','It is forbidden'],'Twice as long can mean four times the work.']],
+['Why does it work on a small version of the picture?',['Processing fewer values per step takes less computation','It hides errors in the training examples','It limits the number of prompt words','It fixes the display resolution'],'About 48 times fewer numbers.'],
+['The text on a generated sign is nonsense. Best solution?',['Add the text in an editor afterwards','Increase the length of the prompt','Generate a larger version of the same sign','Switch the font description to capitals'],'What must be exact doesn\'t belong in a guessing machine.'],
+['Why are generated videos so short?',['Keeping frames consistent is expensive','Every frame must contain an original object','They need a separate model for each second','Video files have a fixed frame limit'],'Twice as long can mean four times the work.']],
 p:[
 {t:'Snow on the screen',w:['Diffusion','Noise'],b:[['p','Take a photo and scatter dots over it. A few, then more, until you see only snow. That is easy. Now the other way round: show a network a snowy picture, and let it say **which dots don\'t belong there**.'],['p','If it can do that, you can give it pure snow, and it will find a picture in it. That is **diffusion**.']],
 do:MACHINE('noise','Go through the steps and watch a picture appear.')},
@@ -28,10 +28,10 @@ c:[['snow','How does an image model make a picture?',null,'It starts with noise 
 LES('higgs',{t:'A video by chat: Claude, MCP and Higgsfield',s:'You type one sentence, and minutes later there is a film. Who did what?',
 w:{'Render':'To calculate the finished film from the description.','Credits':'Prepaid points that you use up with each film.','Storyboard':'A row of single pictures that shows what happens in the film.'},
 q:[
-['Who makes the pictures when you order a video through Claude?',['A video model behind Higgsfield','Claude itself','Your graphics card','MCP'],'Claude writes the order. Others paint.'],
-['Why does Claude get a number first, and not the video?',['It takes minutes, and no line stays open that long','The video is secret','You have to pay first','The number is the password'],'With the number it asks later.'],
-['What is the danger if an agent orders videos alone?',['It uses up your credits, because nothing stops it','It makes films that are too short','It forgets the music','None'],'The connector has no spending limit of its own. You have to set one.'],
-['In which order do you work cheaply?',['Text, still pictures, small tests, final film','Final film, then corrections','Everything at once in 4K','Music first'],'Throw things away while they cost cents.'],
+['Who makes the pictures when you order a video through Claude?',['A video model behind Higgsfield','The model that wrote the chat reply','The MCP client on your device','The service that verifies the login'],'Claude writes the order. Others paint.'],
+['Why does Claude get a number first, and not the video?',['The job runs in the background','The number determines the length of the clip','It is the key for the next login','The browser uses it to generate the film'],'With the number it asks later.'],
+['What is the danger if an agent orders videos alone?',['The agent could spend your credits on repeated attempts','A larger prompt always doubles the price','The provider charges only for rejected drafts','An unfinished job cancels all charges'],'The connector has no spending limit of its own. You have to set one.'],
+['In which order do you work cheaply?',['Script, stills, short tests, final render','Full render, script edits, then a second render','Long draft, stills, then script review','Final render first, then compare small tests'],'Throw things away while they cost cents.'],
 ['You want to use the face of a colleague. What do you need?',['His permission','A good photo','A bigger plan','Only his first name'],'It is his face.']],
 p:[
 {t:'One sentence, four parties',w:['Render'],b:[['p','"Make a ten-second film of a red boat in a storm." Claude can\'t paint. But it has a tool for it: Higgsfield, connected through MCP.']],
@@ -54,10 +54,10 @@ LES('voice',{t:'Talking with a machine',s:'Half a second too long, and it feels 
 w:{'Speech to text':'Turning what you say into written words.','Text to speech':'Turning written words into a voice.','Speech to speech':'One model that listens and speaks, without writing in between.','Latency':'','Barge-in':'Interrupting the machine while it is talking.'},
 q:[
 ['People talk over the machine all the time. Most likely reason?',['It answers too late','It is too loud','It is too polite','Its voice is too high'],'After about 0.8 seconds of silence, people think that it didn\'t hear them.'],
-['When do you take the chain of three models?',['When you need to know exactly what was said','When it should show feelings','When it should be as quick as possible','When it should sing'],'There is a written text after every step.'],
+['When do you take the chain of three models?',['When you need a transcript to check','When preserving the speaker\'s tone matters most','When every millisecond counts','When pauses carry most of the meaning'],'There is a written text after every step.'],
 ['What do you lose when speech becomes text first?',['The tone of the voice','The words','The language','The numbers'],'"Great" and "great..." look the same in writing.'],
-['The user interrupts after two sentences of ten. What should the machine remember?',['That he heard only two','That it said all ten','Nothing','That he was rude'],'Otherwise it talks about things he has never heard.'],
-['Why UDP and not TCP for live speech?',['A lost piece is better than waiting for it','UDP is encrypted','TCP is too expensive','UDP is louder'],'You know that from VoIP.']],
+['The user interrupts after two sentences of ten. What should the machine remember?',['Only two were heard','All ten were delivered','None reached the listener','The next turn starts after sentence ten'],'Otherwise it talks about things he has never heard.'],
+['Why UDP and not TCP for live speech?',['Late packets may be useless','UDP guarantees packets arrive in order','UDP recovers dropped audio automatically','TCP cannot carry voice samples'],'You know that from VoIP.']],
 p:[
 {t:'Two ways to build it',w:['Speech to text','Text to speech','Speech to speech'],b:[['p','You say: "Where is my technician?" There are two ways to an answer.']],
 mov:TRS([['You speak','sound','','A chain. First, a model turns your voice into text.'],['Speech to text','"Where is my..."','sound','You can read this text, and keep it.'],['Language model','thinks','text','It writes the answer, as in a chat.'],['Text to speech','a voice','answer','A third one reads it aloud. Or one single model does everything: speech in, speech out.']]),

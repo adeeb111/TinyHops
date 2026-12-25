@@ -6,15 +6,37 @@ const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1
 const bar=(p,c='')=>`<span class="bar ${c}"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>`;
 const view=$('#view'),KEY='claude-study-lab-v1';
 // ---------- saved progress: this browser first, then the viewer's private store
-let S={part:{},best:{},game:{},card:{},plan:{},fix:{},miss:{},exam:0},store=null,tm;
-const merge=(a,b)=>{const o={part:{...a.part,...b.part},best:{...a.best},game:{...a.game},card:{...a.card},plan:{...a.plan},fix:{...a.fix},miss:{...a.miss},exam:Math.max(a.exam||0,b.exam||0)};
+let S={part:{},marked:{},best:{},game:{},card:{},plan:{},fix:{},miss:{},exam:0},store=null,tm;
+const merge=(a,b)=>{const o={part:{...a.part,...b.part},marked:{...a.marked},best:{...a.best},game:{...a.game},card:{...a.card},plan:{...a.plan},fix:{...a.fix},miss:{...a.miss},exam:Math.max(a.exam||0,b.exam||0)};
  for(const k of['best','game','fix'])for(const i in b[k]||{})o[k][i]=Math.max(o[k][i]||0,+b[k][i]||0);
- for(const k of['card','plan','miss'])for(const i in b[k]||{})if(!o[k][i]||b[k][i].t>o[k][i].t)o[k][i]=b[k][i];return o};
+ for(const k of['card','plan','miss','marked'])for(const i in b[k]||{})if(!o[k][i]||b[k][i].t>o[k][i].t)o[k][i]=b[k][i];
+ // Preserve an explicit undo, even when a stale tab still has the old flag.
+ for(const [id,m] of Object.entries(o.marked))o.part[id+'.fin']=m.v;
+ return o};
 try{S=merge(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 let busy=false,again=false;
 const push=async()=>{if(!store)return;if(busy){again=true;return}busy=true;try{await store.set(JSON.parse(JSON.stringify(S)))}catch(e){}busy=false;if(again){again=false;push()}};
-let told=0;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!store&&!told){told=1;HP.warn()}}clearTimeout(tm);tm=setTimeout(push,800)};
-(async()=>{try{const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const d=db.doc('data/users/'+id+'/progress'),s=await d.get();if(s.metadata?.fromCache&&!s.exists)return;if(s.exists)S=merge(S,s.data());store=d;save();if(!Q&&(!location.hash||/^#home/.test(location.hash)))home()}catch(e){}})();
+let told=0;
+const warnSave=()=>{if(!store&&!told){told=1;HP.warn()}};
+// Merge the latest disk copy before each write. Keep the object identity used
+// by open lessons. Reconcile concurrent writes even when two tabs save at once.
+const syncLocal=()=>{
+ try{
+   const raw=localStorage.getItem(KEY);
+   const latest=raw?JSON.parse(raw):{};
+   Object.assign(S,merge(latest,S));
+   const next=JSON.stringify(S);
+   if(next!==raw)localStorage.setItem(KEY,next);
+ }catch(e){warnSave()}
+};
+const save=()=>{syncLocal();clearTimeout(tm);tm=setTimeout(push,800)};
+addEventListener('storage',e=>{
+ if(e.key!==KEY||!e.newValue)return;
+ syncLocal();
+ // Only redraw passive summaries. Never interrupt a quiz or an open exercise.
+ if(!Q&&['','home','you','again'].includes(location.hash.slice(1)))route();
+});
+(async()=>{try{const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const d=db.doc('data/users/'+id+'/progress'),s=await d.get();if(s.metadata?.fromCache&&!s.exists)return;if(s.exists)Object.assign(S,merge(S,s.data()));store=d;save();if(!Q&&(!location.hash||/^#home/.test(location.hash)))home()}catch(e){}})();
 const done=id=>FIN(id,S);let HP,TR;
 // ---------- lists
 const item=m=>`<li><a href="#learn-${m.id}">${lic(m.id)}<span><strong>${m.t}</strong><span class="sm mute">${m.w?m.w+'% of the architect exam':S.best[m.id]!=null?'Best quiz: '+S.best[m.id]+'%':(COURSE[m.id]?'Full lesson, from zero':'Dense notes, rewrite coming')}</span>${m.w?bar(m.w/27*100):''}</span>${done(m.id)?ic('ok'):ic('next')}</a></li>`;
@@ -135,7 +157,7 @@ const topic=(e,i)=>{const t=EXAMS[e][5][i],C=CMAP[e][i],N=EXAMS[e][5].length;ret
  topicRun=(e,i)=>{const p=CPIC[e+'-'+i];if($('#stage'))Stage($('#stage'),SC[p]);$$('.cc').forEach(d=>{const c=d.dataset.c,q=CERT[c][4],b=d.querySelector('.do');DO.pick(b,{o:shuf(q[1].map((o,k)=>[o,k==0,k==0?q[2]:'Not this one. Read the text above once more.']))},()=>{S.part['x.'+c]=1;save();d.classList.add('kn');d.querySelector('summary .i').outerHTML=ic('ok')})});
  $('#tq').onclick=()=>start('x-'+e+'-'+i,shuf(pool(e,i)).slice(0,10))};
 fillTerms();
-HP=HOPS({st:()=>S,save:()=>save(),merge:d=>{S=merge(S,d);save()},head,ic,bar,shuf,done,qk,slip,start,pick});NEXTOF=HP.nextOf;TR=TRAIL({st:()=>S,done,ic,bar,HP});ENDAT=id=>HP.way(id)?'#path-'+HP.way(id):'#learn';
+HP=HOPS({st:()=>S,save:()=>save(),merge:d=>{Object.assign(S,merge(S,d));save()},head,ic,bar,shuf,done,qk,slip,start,pick});NEXTOF=HP.nextOf;TR=TRAIL({st:()=>S,done,ic,bar,HP});ENDAT=id=>HP.way(id)?'#path-'+HP.way(id):'#learn';
 const CU=CardUI({st:()=>S,save:()=>save(),head,ic,bar,shuf});
 // ---------- routing
 // One bar for every inner page: where Back goes, and what it is called there.
@@ -145,7 +167,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-bk]');if
 const L1=()=>from.startsWith('learn-')?['#'+from,'Back to the lesson']:0,backTo=(p,x,y)=>p=='fix'||p=='way'||p=='play'&&x?L1()||(from.startsWith('path-')?['#'+from,'Back to your way']:p=='fix'&&x&&from=='fix'?['#fix','All systems']:/^home/.test(from)?['#home','Path']:['#play','Play']):p=='path'||p=='track'||p=='survive'||p=='learn'&&!ORDER.includes(x)&&x?['#learn','Learn']:p=='words'?L1()||['#learn','Learn']:p=='cards'&&x?L1()||['#cards','All cards']:p=='exam'&&y?['#exam','All topics']:p=='exam'?/^home/.test(from)?['#home','Path']:['#learn','Learn']:['progress','again','cards'].includes(p)?['#you','You']:p=='learn'&&HP.way(x)?['#path-'+HP.way(x),PATHS[HP.way(x)-1][0]]:p=='learn'&&x?['#home-'+x,'Path','Lesson '+num(x)]:[''];
 const show=(h,f=1)=>{if(f)stopStages();$('#v-home').hidden=true;view.hidden=false;view.innerHTML=h;if(f){scrollTo(0,0);view.querySelector('h1,h2')?.focus({preventScroll:true})}};
 // Mark as finished: on the last page of a lesson, on the path, or after a quiz. A second tap takes it back.
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-fin]');if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.fin,k=id+'.fin',was=S.part[k],y=scrollY;S.part[k]=was?0:1;save();if(!was&&!b.closest('.hcd')){focusOn(true);show(`<section><div class="w">${TR.after(id,1)}</div></section>`)}else{route();scrollTo(0,y)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-fin]');if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.fin,k=id+'.fin',was=S.part[k],y=scrollY;S.part[k]=was?0:1;S.marked[id]={v:S.part[k],t:Math.max(Date.now(),(S.marked[id]?.t||0)+1)};save();if(!was&&!b.closest('.hcd')){focusOn(true);show(`<section><div class="w">${TR.after(id,1)}</div></section>`)}else{route();scrollTo(0,y)}},true);
 const route=()=>{clearInterval(gt);clearInterval(tick);const h=location.hash.slice(1)||'home',[p,x,y]=h.split('-');focusOn(p=='learn'&&ORDER.includes(x));pause();setBk(...backTo(p,x,y));const was=from;from=h;$('footer').hidden=p!='exam';$$('nav a').forEach(a=>{const o=['cards','progress','again','you'].includes(p)?'#you':['exam','track','words','path','learn','survive'].includes(p)?'#learn':['fix','way'].includes(p)?'#play':'#'+p;a.getAttribute('href')==o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  const m=p=='learn'&&MODS.find(m=>m.id==x),g=p=='play'&&G.find(g=>g[0]==x);
  const CS=p=='fix'&&CASES.find(c=>c.id==x);if(p=='track'||p=='learn'&&!x)HP.setNow(0);

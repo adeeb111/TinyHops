@@ -72,5 +72,88 @@ async def main():
         # a wrong exam question is counted and shown
         await g.evaluate("(()=>{const k='claude-study-lab-v1',s=JSON.parse(localStorage.getItem(k));let h=7;for(const c of QS.find(q=>q[0]=='cert')[1])h=(h*31+c.charCodeAt(0))>>>0;s.miss={['q.'+h.toString(36)]:{n:1,t:Date.now()}};localStorage.setItem(k,JSON.stringify(s))})()"); await g.reload(); await go('again'); ck('exam mistake listed',await g.get_by_text('Exam questions').count() and await g.locator('#ga').count()); await ov('again exam')
         await go('you'); ck('mistakes on your page',await g.get_by_text('Practise 1 mistake').count()); await go('home'); await ov('path'); await go('progress'); await ov('progress'); await go('play'); await ov('play'); ck('projects on play',await g.get_by_text('Final projects').count())
+        # Check the lesson pools, including ties in the guesser's favour.
+        cheats=await g.evaluate("""() => {
+          const passes=[];
+          for(const id of ORDER){
+            const pool=OWNQ[id]?.map(i=>QS[i]) || QS.filter(q=>q[0]===id);
+            for(const extreme of [Math.max,Math.min]){
+              const hits=pool.filter(q=>q[2][0].length===extreme(...q[2].map(a=>a.length))).length;
+              if(Math.round(100*hits/pool.length)>=66)passes.push([id,extreme.name,hits]);
+            }
+          }
+          return passes;
+        }""")
+        ck('neither longest nor shortest answers pass any lesson',not cheats)
+        if cheats: print(cheats)
+        await go('learn-mcpwire-6')
+        ck('MCP distinguishes optional HTTP sessions from the old handshake',
+           'optional' in await g.inner_text('#view') and 'removed that handshake' in await g.inner_text('#view'))
+        # The A2A exercise redraws all its buttons after each correct answer.
+        await go('learn-a2a-3')
+        await g.click('[data-o1="done"]')
+        ck('a2a mistake recorded','p.a2a.2' in await miss())
+        async def finish_job():
+            for action in ('work','input','work','auth','done'):
+                await g.click(f'[data-o1="{action}"]')
+        await finish_job()
+        ck('a correction still needs a clean replay','p.a2a.2' in await miss())
+        await go('again')
+        await g.locator('a[href="#learn-a2a-3"]').click()
+        await finish_job()
+        ck('a clean replay clears the mistake','p.a2a.2' not in await miss())
+        # Backups include positions. Private project drafts are opt-in.
+        import json
+        async def snapshot():
+            async with g.expect_download() as download:
+                await g.click('#bs')
+            return json.loads((await (await download.value).path()).read_text())
+        await go('progress')
+        minimal=await snapshot()
+        ck('drafts excluded by default','projects' not in minimal)
+        await g.check('#with-projects')
+        full=await snapshot()
+        ck('all four projects in backup',set(full['projects'])=={'own','guard','reader','hunt'})
+        restored=await b.new_context(reduced_motion='reduce')
+        h=await restored.new_page()
+        h.set_default_timeout(5000)
+        h.on('pageerror',lambda e:E.append(str(e)))
+        async def restore(data):
+            await h.goto(B+'#progress')
+            await h.set_input_files('#bf',{'name':'backup.json','mimeType':'application/json','buffer':json.dumps(data).encode()})
+            await h.wait_for_function("document.querySelector('#bm').textContent.length>0")
+            return await h.inner_text('#bm')
+        ck('restore in clean browser','progress is back' in await restore(full))
+        ck('restored all drafts',await h.evaluate("JSON.parse(localStorage.getItem('tinyhops-projects'))")==full['projects'])
+        await h.goto(B+'#learn-a2a')
+        await h.wait_for_selector('.segs [aria-current][href="#learn-a2a-3"]')
+        ck('last lesson preserved',full['reading']['last']=='a2a')
+        await h.goto(B+'#way-pown')
+        ck('restored editor content',await h.input_value('#pq0')==full['projects']['own']['q'][0][0])
+        await h.fill('#pq0','A newer draft')
+        ck('local drafts kept','Kept existing drafts' in await restore(full))
+        await h.goto(B+'#way-pown')
+        ck('newer question preserved',await h.input_value('#pq0')=='A newer draft')
+        ck('reject bad draft','Nothing was changed' in await restore(dict(full,projects={'guard':{'r':[6]}})))
+        await h.reload()
+        ck('read legacy files','progress is back' in await restore({'app':'TinyHops','v':1,'data':{'best':{'whatai':93}}}))
+        # Make the second tab stale on purpose. A pre-write merge still protects both changes.
+        tab=await h.context.new_page()
+        await tab.add_init_script("addEventListener('storage',e=>e.stopImmediatePropagation(),true)")
+        await tab.goto(B+'#learn-whatai-1')
+        await h.goto(B+'#learn-a2a-5')
+        await h.click('[data-fin="a2a"]')
+        await tab.goto(B+'#learn-whatai-2')
+        await tab.wait_for_selector('.segs [aria-current][href="#learn-whatai-2"]')
+        async def progress():
+            return await h.evaluate("JSON.parse(localStorage.getItem('claude-study-lab-v1'))")
+        st=await progress()
+        ck('stale tab preserves completion and best score',st['part']['a2a.fin']==1 and st['best']['whatai']==93)
+        await h.reload()
+        await h.click('[data-fin="a2a"]')
+        await tab.goto(B+'#learn-whatai-3')
+        await tab.wait_for_selector('.segs [aria-current][href="#learn-whatai-3"]')
+        ck('undo survives stale tab save',(await progress())['part']['a2a.fin']==0)
+        await h.context.close()
         ck('no page errors',not E); print(*E[:4]); await b.close()
 asyncio.run(main()); sys.exit(any(not x for _,x in OUT))

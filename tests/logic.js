@@ -27,5 +27,16 @@ const sc=(l,S)=>S.filter(x=>E.RRD(x[0],l.map(E.RLS)).c==x[1]).length,small=['dea
 ck('reader: words from the examples alone are not enough',sc(small,E.RPR)>=5&&sc(small,E.RTS)<10);
 ck('reader: good lists pass',sc(good,E.RTS)>=10);
 const D=E.OWN1.docs(E.HB.slice(0,3).map(p=>p[1]).join('\n\n'));
-ck('own search: finds an answer at the start of a word only',E.OWN1.need(D,'30 days')&&!E.OWN1.need(D,'0 days')&&!E.OWN1.need(D,'purple'));
+ck('own search: matches whole words',E.OWN1.need(D,'30 days')&&!E.OWN1.need(D,'0 days')&&!E.OWN1.need(D,'purple'));
+const own=(t,q,a,n=15,k=1)=>E.OWN1.run({t,q:[[q,a]],n,k,s:'',ov:0}).R[0];
+ck('own search: exact numeric values', ['300','30.5','-30','30%'].every(x=>!own('Returns take '+x+' days.','How long are returns?','30').ok));
+ck('own search: punctuation, case and spacing',own('Returns take 30 days.','How long are returns?','30   DAYS').ok);
+ck('own search: the answer cannot be in the question',own('Returns take 30 days.','Returns take 30 days?','30 days').inq);
+const second=own('Returns take 30 days.\n\nAccount suspension lasts 30 days.','How long is account suspension?','30 days');
+ck('own search: accepts a match in the second document',second.ok&&second.N.d===1);
+ck('own search: accepts a later match in one document',own('First 30 days. Then suspension lasts 30 days.','How long is suspension?','30 days',4).ok);
+ck('own search: an answer may straddle two retrieved pieces',own('Refunds take 30 days after confirmation.','Refunds confirmation','30 days',3,2).ok);
+ck('own search: never join different occurrences',!own('Refunds take 30 days elsewhere 30 days confirmed.','Refunds confirmed','30 days',3,2).ok);
+const repeated=E.OWN1.run({t:'Returns take 30 days.',q:['When are returns due?','WHEN are returns due','When   are returns due!', 'when are returns due.', 'When are returns due?'].map(q=>[q,'30 days']),n:15,k:1,ov:0,s:''});
+ck('own search: count duplicate questions only once',repeated.R.filter(r=>r.ok).length===1&&repeated.R.slice(1).every(r=>r.duplicate&&!r.set));
 console.log(bad?bad+' failed':'all fine');process.exit(bad?1:0);
