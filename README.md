@@ -7,8 +7,8 @@ Learn AI one small hop at a time, from "what is AI?" to building your own model.
 **Open the site: https://adeeb111.github.io/TinyHops/**
 
 - 82 lessons on one path, from the basics to building your own model. The next stop is lit up, and nothing is locked.
-- Memory cards, quizzes and games, and the concepts and practice exams for the five Claude exams.
-- Hop Islands in Play. Three games with five levels each, 45 stars to earn and optional music.
+- Memory cards and quizzes, and the concepts and practice exams for the five Claude exams.
+- Hop Islands in Play. Five games with five levels each, 75 stars to earn and optional music.
 - Fix the AI: twelve broken systems. Find the cause, repair it, and watch it run again.
 - Follow a question across the world map, through a model and back.
 - Laboratories: RAG (with your own text too), an agent builder, a small network you train yourself, a model lab and design challenges.
@@ -33,11 +33,13 @@ Then open http://localhost:8000. Your progress stays in your own browser. Open *
 
 Choose **Play** to open the island map. Tap an island to start, or tap the title of a game to choose a level. Your best stars are included in progress backups. The speaker and music controls are independent and start muted.
 
+- **Robot School** — Teach your own robot fruit and watch what it learns. A small nearest-neighbour classifier really runs inside its head.
+- **The Library** — Visitors ask questions and your robot looks for a page first. A small search by meaning really runs; you fix the library until it finds the right page (RAG).
 - **Switchyard** — Tap the junction or press Space to change tracks. Match the symbol on each crate, especially after the paint starts changing. The lightning button slows a train. Each reroute costs a star, down to one.
 - **Logic Island** — Tap an adjacent stone or use the arrow keys. Rescue the bots, pick up the key if there is one and reach the portal. Stones sink behind you. Undo a hop with Backspace. A clean crossing earns three stars.
 - **Robot Factory** — Turn the arrows to send the robot through the numbered machines in order, then run the line. Fix any snags and try again. One successful run on the first try earns three stars.
 
-**Labs & games** on the map opens the original games, labs and challenges. The lessons behind each island are optional after a win. The game art and music load locally. The shared rules live in `islands/engine.js` and the browser handles rendering, animation and input in `islands/play.js`.
+**Labs** on the map opens the laboratories, Fix the AI and the design challenges. The lessons behind each island are optional after a win. The game art and music load locally. The shared rules live in `islands/engine.js` and the browser handles rendering, animation and input in `islands/play.js`.
 
 ## Tests
 

@@ -9,7 +9,7 @@ body.island-play>p.w{display:none}
 .ip-scene::before{content:"";position:absolute;inset:0;background:linear-gradient(#02193494,transparent 18%,transparent 76%,#03183180);z-index:-1}
 .ip-rail{--scene:url(rail.webp)}
 .ip-grove{--scene:url(grove.webp)}
-.ip-works{--scene:url(works.webp)}
+.ip-works,.ip-school{--scene:url(works.webp)}
 .ip-shell :is(a,button){border:0;text-decoration:none;color:inherit;font:inherit;padding:0;display:inline-flex;justify-content:center;align-items:center;gap:7px;text-align:center;touch-action:manipulation;cursor:pointer;transition:filter .15s,scale .15s}
 .ip-shell :is(button,a):active:not(:disabled){scale:.95}
 .ip-shell :is(button,a):hover:not(:disabled){filter:brightness(1.1)}
@@ -118,7 +118,7 @@ body.island-play>p.w{display:none}
 .ip-bot.driver{width:92%;animation:none}
 .ip-bot.tiny{width:1.3em;font-size:inherit;animation:none}
 .ip-bot.friend{--shell:#ffbf32;width:62%}
-.ip-bot.scout{--shell:#a6fbff}
+.ip-bot.scout{--shell:var(--mine,#a6fbff)}
 @keyframes ipFloat{50%{transform:translateY(-6%)}}
 /* Five-by-five puzzle boards */
 .ip-board{position:absolute;width:91%;height:min(88cqw,52cqh);left:4.5%;top:50%;translate:0 -50%}
@@ -179,3 +179,192 @@ body.island-play>p.w{display:none}
 @media(prefers-reduced-motion:reduce){
  .ip-junction::after,.ip-works .ip-board:has(.ip-belt:disabled:not(.ip-start)) .ip-belt.ip-done:not(.ip-exit):before{animation:none}
 }
+
+/* What to do: the rule cards, the pointing hand and the lit way */
+.ip-label em{font:600 clamp(12px,3.3cqw,15px)/1.15 'Trebuchet MS','Plex Sans',sans-serif;color:#ffe7ad}
+.ip-demo{display:block;width:100%;max-width:290px;margin:0 auto;background:#0a2f47;border-radius:18px;font-family:'Trebuchet MS',sans-serif}
+.ip-demo .r{fill:none;stroke:#7d97a5;stroke-width:7;stroke-linecap:round}
+.ip-demo .on{fill:none;stroke:#ffe27a;stroke-width:7;stroke-linecap:round}
+.ip-demo .go{fill:none;stroke:#fff5d5;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.ip-modal .ip-rule{font-size:25px;line-height:1.12;margin:6px auto 12px}
+.ip-also{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;text-align:left;margin-bottom:12px}
+.ip-also .ip-demo{border-radius:12px}
+.ip-also p{margin:0;font-size:15px}
+.ip-hand{position:absolute;width:15cqw;z-index:4;pointer-events:none;translate:-32% -8%;filter:drop-shadow(0 3px 3px #0008);animation:ipTap 1.1s ease-in-out infinite}
+.ip-hand[hidden]{display:none}
+.ip-hand svg{display:block;width:100%}
+@keyframes ipTap{50%{transform:translate(12%,16%)}}
+.ip-rail .ip-hand{left:53%;top:44.500%}
+.ip-track{position:absolute;inset:0;width:100%;height:100%}
+.ip-track path{fill:none;stroke:#fff3a0;stroke-width:26;stroke-linecap:round;stroke-dasharray:1 43;opacity:0;transition:opacity .16s;filter:drop-shadow(0 0 10px #ffd23c)}
+.ip-track path.on{opacity:1;animation:ipFlow .7s linear infinite}
+@keyframes ipFlow{to{stroke-dashoffset:-44}}
+.ip-home{position:absolute;left:19.700%;top:20.300%;width:20%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:.9cqw solid transparent}
+.ip-home.right{left:82%}
+.ip-home.aim{border-color:#fff9c9;box-shadow:0 0 26px 6px #fff3a0;animation:ipBeat 1s ease-in-out infinite alternate}
+@keyframes ipBeat{to{transform:scale(1.13)}}
+.ip-home.yes:not(.aim){animation:ipYes .5s ease-out}
+@keyframes ipYes{0%{border-color:#b8ff9a;box-shadow:0 0 30px 12px #a8ff8c}100%{transform:scale(1.35);box-shadow:none}}
+.ip-home.no{border-color:#ff7a5c;box-shadow:0 0 24px 6px #ff5a3c;animation:ipNo .35s ease-out}
+@keyframes ipNo{25%{transform:translateX(-7%)}50%{transform:translateX(7%)}75%{transform:translateX(-4%)}}
+.ip-wagon.covered{background:linear-gradient(135deg,#a98458,#6d4c2d)}
+.ip-wagon.covered .ip-icon{display:none}
+.ip-wagon.covered::after{content:"?";font-weight:900;font-size:8cqw;line-height:1}
+.ip-shell .ip-pad.thick{height:16%;box-shadow:inset 1px 3px 0 #e7fd8480,0 2.6cqw #8e7655,0 3.4cqw #4f5947,0 4.2cqw 0 .2cqw #64ead274,0 4.6cqw 2cqw #003e45}
+.ip-pad u{display:flex;gap:1.600cqw;text-decoration:none}
+.ip-pad u i{width:2.700cqw;height:2.700cqw;border-radius:50%;background:#fff5d5;box-shadow:0 .4cqw #2f6b3c}
+.ip-shell .ip-pad.portal:not(.open){filter:saturate(.35) brightness(.8)}
+.ip-shell .ip-pad.portal.open{animation:ipBeat .8s ease-in-out infinite alternate}
+.ip-shell .ip-flow:not(.ip-fault) .ip-arrow{color:#ffd84d}
+.ip-shell .ip-bolted{background:linear-gradient(#8a7464,#54443b);cursor:default}
+.ip-bolted u i{position:absolute;width:15%;height:15%;border-radius:50%;background:radial-gradient(at 35% 25%,#ffe3a0,#b87a24);box-shadow:0 1px 1px #0008;z-index:1}
+.ip-bolted u i:nth-child(1){left:7%;top:7%}.ip-bolted u i:nth-child(2){right:7%;top:7%}.ip-bolted u i:nth-child(3){left:7%;bottom:7%}.ip-bolted u i:nth-child(4){right:7%;bottom:7%}
+.ip-shell .ip-main.ip-nudge{animation:ipNudge .8s ease-in-out infinite alternate}
+@keyframes ipNudge{to{transform:scale(1.050)}}
+.ip-shell .ip-modal{overflow-y:auto}
+.ip-ai{background:#0a2f47;border-radius:18px;padding:12px 14px 6px;margin:0 0 16px}
+.ip-ai b,.ip-why b{display:block;color:#ffe18d;font-size:15px;margin-bottom:3px}
+.ip-modal :is(.ip-ai,.ip-why) p,.ip-modal .ip-why{font-size:15px;margin:4px auto}
+.ip-modal .ip-why{margin:0 auto 16px;border-top:1px solid #fff3;padding-top:10px}
+.ip-ai .ip-demo{max-width:230px}
+.ip-shell .ip-ai a{color:#ffdf81;font-size:15px;min-height:40px}
+@media(max-height:540px) and (orientation:landscape){.ip-shell .ip-modal{max-height:94dvh;padding:12px 16px}.ip-modal .ip-demo{max-width:190px}}
+@media(prefers-reduced-motion:reduce){.ip-hand,.ip-track path.on,.ip-home,.ip-pad.portal.open,.ip-main.ip-nudge{animation:none!important}}
+
+/* Robot School: the robot's face is a window into what it has learned */
+.ip-shell .ip-port-3{top:83.500%;left:4%;right:auto;width:56%;background:linear-gradient(#ffe48c,#ffb42d);color:#133550;border-color:#fff6d0;border-radius:50px 22px 22px 50px;flex-direction:row-reverse;padding:7px 12px 7px 6px}
+.ip-port-3::before{display:none}
+.ip-port-3 .ip-label small{display:none}
+.ip-port-3 .ip-label{gap:2px}
+.ip-port-3 .ip-label em,.ip-port-3 .ip-label small{color:#5b3a06}
+.ip-port-3 .ip-label .ip-star{color:#a8570c;filter:none}
+.ip-port-3 .ip-sail{background:linear-gradient(#224c68,#102c45);color:#ffe48c;border-color:#fff6d0}
+.ip-school .ip-info{bottom:13.500%;font-size:clamp(13px,3.500cqw,17px)}
+.ip-pupil{position:absolute;left:50%;top:30%;width:min(80cqw,38cqh);translate:-50% 0;aspect-ratio:1/1.080;border-radius:19% 19% 16% 16%;background:linear-gradient(155deg,#fff,var(--shell) 38%,color-mix(in srgb,var(--shell) 62%,#1c3a52));box-shadow:inset 0 -2cqw 3cqw #0b20354d,inset 0 .8cqw 1cqw #fffc,0 3cqw 6cqw #000a;padding:0}
+.ip-eyes{position:absolute;left:50%;top:4.500%;translate:-50% 0;width:38%;height:10%;border-radius:30px;background:#0b2134;display:flex;justify-content:space-evenly;align-items:center;box-shadow:inset 0 2px 4px #000}
+.ip-eyes i{width:13%;height:58%;border-radius:50%;background:#6dffff;box-shadow:0 0 9px #00d5ff;animation:ipBlink 4s infinite}
+@keyframes ipBlink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.ip-pupil.yes .ip-eyes i{height:34%;border-radius:80% 80% 10% 10%}
+.ip-pupil.no .ip-eyes i{background:#ff9c7a;box-shadow:0 0 9px #ff6a3d}
+.ip-pupil.no{animation:ipNo .35s ease-out}
+.ip-ant{position:absolute;left:50%;bottom:100%;width:1.400cqw;height:3.500cqw;translate:-50% 0;background:#e8c27a}
+.ip-ant::before{content:"";position:absolute;left:50%;bottom:90%;width:4cqw;height:4cqw;translate:-50% 0;border-radius:50%;background:radial-gradient(at 35% 30%,#fff3b8,#ffad1f);box-shadow:0 0 14px #ffc94d}
+.ip-ear{position:absolute;top:40%;left:-4.500%;width:5.500%;height:20%;border-radius:40% 0 0 40%;background:linear-gradient(#ffe267,#e8780f)}
+.ip-ear.r{left:auto;right:-4.500%;border-radius:0 40% 40% 0}
+.ip-mind{position:absolute;inset:18% 6% 11%;border-radius:7%;box-shadow:0 0 0 .9cqw #0b2134,inset 0 0 20px #000}
+.ip-mind canvas{width:100%;height:100%;border-radius:inherit;display:block}
+.ip-mind::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(150deg,#ffffff2e,transparent 34%);box-shadow:inset 0 0 18px #02142888;pointer-events:none}
+.ip-dots{position:absolute;inset:0}
+.ip-shell .ip-dot,.ip-miss,.ip-probe{position:absolute;width:15%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;z-index:2;display:block;height:auto;min-height:0}
+.ip-shell .ip-dot{border:2px solid #fff;background:#0b2134b8}
+.ip-shell .ip-dot.t-apple{border-color:#ff8d84}.ip-shell .ip-dot.t-banana{border-color:#ffe06a}.ip-shell .ip-dot.t-lemon{border-color:#b6f08a}
+.ip-dot svg,.ip-miss svg,.ip-probe svg,.ip-fruit svg,.ip-roll svg{width:100%;height:100%;display:block;pointer-events:none}
+:is(.ip-dot,.ip-miss,.ip-probe) svg{position:absolute;inset:8%;width:84%;height:84%}
+.ip-miss{opacity:.9;animation:ipWink .8s ease-in-out infinite alternate;pointer-events:none;box-shadow:0 0 0 2px #fff}
+@keyframes ipWink{to{opacity:.35}}
+.ip-probe{z-index:4;pointer-events:none;box-shadow:0 0 0 3px #8dff9c,0 0 12px #8dff9c;width:12%;background:#0b2134aa;animation:ipLand .25s ease-out}
+.ip-probe.no{box-shadow:0 0 0 3px #ff7a5c,0 0 12px #ff5a3c}
+@keyframes ipLand{from{transform:scale(1.9);opacity:0}}
+.ip-link{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.ip-link path{stroke:#fff;stroke-width:3;stroke-dasharray:3 6;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:ipFlow .9s linear infinite}
+.ip-long,.ip-rnd{position:absolute;left:3%;font-size:clamp(10px,2.700cqw,13px);color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000;z-index:1;pointer-events:none}
+.ip-long{top:2%}.ip-rnd{bottom:2%}
+.ip-hue{position:absolute;inset:auto 6% 2.800%;display:flex;justify-content:space-between;font-size:clamp(10px,2.700cqw,13px);color:#102c45;border-radius:20px;padding:1px 9px;background:linear-gradient(90deg,#f08a80,#a4d977 50%,#ffdc5e)}
+.ip-say{position:absolute;left:50%;top:20.300%;translate:-50% 0;width:max-content;max-width:88%;background:#fff8e2;color:#133550;border-radius:18px;padding:7px 14px;font-size:clamp(14px,4cqw,19px);line-height:1.2;text-align:center;box-shadow:0 4px #0004}
+.ip-tray{position:absolute;left:5%;right:5%;top:72.500%;height:9.500%;display:flex;justify-content:center;align-items:center;gap:1.400cqw}
+.ip-shell .ip-fruit{flex:0 1 11cqw;height:min(11cqw,7cqh);min-width:0;border-radius:24%;background:linear-gradient(#ffffff2b,#ffffff10);border:1px solid #ffffff3d;padding:1cqw}
+.ip-shell .ip-fruit:disabled:not(:empty){opacity:.45}
+.ip-shell .ip-fruit:empty{background:#0003;border-style:dashed}
+.ip-tray.belt{left:0;right:0;top:73%;height:8.500%;overflow:hidden;background:repeating-linear-gradient(90deg,#29435a 0 26px,#1d3347 26px 30px);border-block:.8cqw solid #9b8f86}
+.ip-roll{position:absolute;left:50%;top:50%;width:min(15cqw,8cqh);aspect-ratio:1;translate:-50% -50%;animation:ipRoll .6s cubic-bezier(.23,1,.32,1)}
+@keyframes ipRoll{from{transform:translateX(-62cqw) rotate(-260deg)}}
+.ip-roll b{position:absolute;left:96%;top:12%;width:8cqw;height:8cqw;border-radius:50%;display:grid;place-items:center;background:#2fae5b;color:#fff;font-size:5cqw}
+.ip-roll b.no{background:#e0482d}
+.ip-tray.dial{gap:7px}
+.ip-shell .ip-tray.dial button{flex:1;min-height:48px;border-radius:16px;background:#102c45;border:2px solid #7e9aac;font-size:clamp(13px,3.500cqw,16px);padding:4px}
+.ip-shell .ip-tray.dial button[aria-pressed=true]{background:#ffc445;color:#133550;border-color:#fff3c4}
+.ip-meet{width:128px;margin:0 auto 8px;padding:10px 0 16px}
+.ip-bot.big{width:100%}
+.ip-meet .ip-bot{background:linear-gradient(145deg,white,var(--shell2) 45%,color-mix(in srgb,var(--shell2) 60%,#24425a))}
+.ip-shells{display:flex;justify-content:center;gap:12px;margin:12px 0}
+.ip-shell .ip-shells button{width:44px;height:44px;border-radius:50%;border:3px solid #ffffff50}
+.ip-shell .ip-shells button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #ffb42d}
+.ip-name{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 16px;font-size:16px}
+.ip-name input{width:130px;font:bold 17px 'Trebuchet MS','Plex Sans',sans-serif;padding:9px 12px;border-radius:12px;border:2px solid #ffdf92;background:#fff8e2;color:#133550;user-select:text}
+@media(min-aspect-ratio:6/5){.ip-shell .ip-port-3{left:50%;top:22%;width:min(26%,280px);flex-direction:row;padding:8px 10px 8px 20px;border-radius:50px}}
+@media(max-height:540px) and (orientation:landscape){.ip-map .ip-port-3{top:29%}.ip-pupil{top:30%;width:38cqh}.ip-say{top:18%}.ip-tray{top:73%}.ip-school .ip-info{bottom:3%}}
+@media(prefers-reduced-motion:reduce){.ip-eyes i,.ip-miss,.ip-probe,.ip-link path,.ip-roll,.ip-pupil.no{animation:none}}
+.ip-mini{width:1.300em;height:1.300em;display:block}.ip-mini svg{display:block;width:100%;height:100%}
+
+/* The Library: a night sky where books float by meaning */
+.ip-library,.ip-room{--scene:url(library.webp)}
+.ip-room{--scene:url(works.webp)}
+.ip-port-3 .ip-sail .ip-bot{width:74%}
+.ip-ask{position:absolute;left:5%;right:5%;top:12.500%;height:13%;display:grid;place-items:center}
+.ip-talk{display:flex;align-items:center;gap:2.500cqw;max-width:100%}
+.ip-talk .ip-bot{width:14cqw;flex:none;animation:none}
+.ip-bot.guest{--shell:#ffcf6b}
+.ip-talk p{margin:0;position:relative;background:#fff8e2;color:#133550;border-radius:18px;padding:9px 14px;font-size:clamp(15px,4.300cqw,20px);line-height:1.2;box-shadow:0 4px #0004}
+.ip-talk p::before{content:"";position:absolute;right:99%;top:50%;translate:0 -50%;border:8px solid transparent;border-right-color:#fff8e2}
+.ip-talk.ok p{background:#d6ffcf}.ip-talk.ok p::before{border-right-color:#d6ffcf}
+.ip-talk.no p{background:#ffd9cf}.ip-talk.no p::before{border-right-color:#ffd9cf}
+.ip-wants{background:#fff8e2;color:#133550;border-radius:18px;padding:8px 16px;text-align:center;box-shadow:0 4px #0004}
+.ip-wants p{margin:0 0 5px;font-size:clamp(14px,3.900cqw,18px)}
+.ip-wants span{display:flex;justify-content:center;gap:12px}
+.ip-wants i{width:34px;height:34px;border-radius:50%;background:#ffcf6b;display:grid;place-items:center}
+.ip-wants svg{width:20px;height:20px}
+.ip-dome{position:absolute;left:10%;right:10%;top:30%;height:33.500%}
+.ip-books{position:absolute;inset:0}
+.ip-shell :is(.ip-book,.ip-stack button){background:none}
+.ip-shell .ip-book{position:absolute;width:14%;translate:-50% -50%;display:block;filter:drop-shadow(0 0 7px #bfe4ff77)}
+.ip-book::after{content:"";position:absolute;inset:-6px}
+.ip-book svg{display:block;width:100%}
+.ip-book small{position:absolute;left:50%;top:92%;translate:-50% 0;background:#fff8e2;color:#133550;border-radius:8px;padding:1px 5px;font-size:clamp(11px,2.900cqw,14px)}
+.ip-shell .ip-book.hit{filter:drop-shadow(0 0 9px #a8ff8c) drop-shadow(0 0 4px #a8ff8c);scale:1.25;z-index:3}
+.ip-shell .ip-book.bad{filter:drop-shadow(0 0 9px #ff6a45) drop-shadow(0 0 4px #ff6a45);scale:1.25;z-index:3}
+.ip-comet{position:absolute;width:5.500%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#fff,#ffe882 55%,#ffb83a);box-shadow:0 0 14px 6px #ffe88299,0 0 40px 12px #ffc65a55;z-index:4}
+.ip-comet[hidden]{display:none}
+.ip-comet.lost{background:radial-gradient(#fff,#b7c6d6);box-shadow:0 0 14px 5px #b7c6d666}
+.ip-beam{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible}
+.ip-beam path{stroke:#fff3a0;stroke-width:5;stroke-linecap:round;stroke-dasharray:1 11;vector-effect:non-scaling-stroke;animation:ipFlow .9s linear infinite}
+.ip-beam path.bad{stroke:#ff9c7a}
+.ip-desk{position:absolute;left:4%;right:4%;top:67.500%;height:16.500%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.200cqh}
+.ip-paper{background:linear-gradient(#fffdf2,#f3e6c6);color:#2b2114;border-radius:6px;padding:6px 14px;box-shadow:0 4px 9px #0007;max-width:100%;text-align:center}
+.ip-paper b{font-size:clamp(12px,3.200cqw,15px);color:#8a4a18}
+.ip-paper p{margin:1px 0 0;font:500 clamp(14px,3.900cqw,18px)/1.25 Georgia,serif}
+.ip-paper:has(s) p{font-size:clamp(11.500px,3cqw,15px)}
+.ip-paper s{display:block;color:#a8401c;text-decoration:none}
+.ip-paper:has(s){padding:3px 10px}
+.ip-paper:has(s)+.ip-talk .ip-bot{width:8.500cqw}
+.ip-paper:has(s)+.ip-talk p{padding:3px 12px}
+.ip-paper.none{background:#0006;color:#ffe9c0}.ip-paper.none b{color:inherit}
+.ip-desk .ip-talk .ip-bot{width:11cqw}
+.ip-desk .ip-talk p{padding:6px 12px}
+.ip-stack{display:grid;grid-template-columns:repeat(8,1fr);gap:1.400cqw;width:100%}
+.ip-shell .ip-stack button{display:block;min-height:44px}
+.ip-stack svg{display:block;width:100%;max-height:9cqh}
+.ip-stack small{display:block;font-size:clamp(9.500px,2.500cqw,13px);line-height:1.1;margin-top:2px}
+.ip-shell .ip-stack button:disabled:not(:empty){opacity:.45}
+.ip-shell .ip-stack button:empty{border:2px dashed #ffffff30;border-radius:8px}
+.ip-picks{display:flex;gap:7px;width:100%}
+.ip-shell .ip-picks button{flex:1;min-height:54px;border-radius:16px;background:#2a160c;border:2px solid #d79a56;font-size:clamp(13px,3.600cqw,17px);padding:5px;line-height:1.15}
+.ip-shell .ip-picks button[aria-pressed=true]{background:#ffc445;color:#133550;border-color:#fff3c4}
+.ip-library .ip-info{bottom:12.500%;font-size:clamp(13px,3.500cqw,17px)}
+/* Your robot's own page */
+.ip-stand{position:absolute;left:50%;top:31%;translate:-50% 0;width:min(46cqw,24cqh)}
+.ip-stand .ip-bot{width:100%}
+.ip-room .ip-say{margin:0;top:23.500%}
+.ip-skills{position:absolute;left:7%;right:7%;top:60%;display:grid;gap:12px}
+.ip-shell .ip-skills a{justify-content:flex-start;gap:12px;background:linear-gradient(#1a4866,#0c2d48);border:2px solid #ffebaf;border-radius:22px;padding:9px 12px;box-shadow:0 5px #041e32aa}
+.ip-skills .ip-pic{width:46px;height:50px;flex:none;display:grid;place-items:center}
+.ip-pic svg{width:100%;height:100%}
+.ip-skills .ip-label{flex:1}
+.ip-shell .ip-skills .ip-sail{width:44px}
+.ip-meter{display:block;height:7px;border-radius:9px;background:#ffffff26;overflow:hidden;margin-top:2px}
+.ip-meter i{display:block;height:100%;background:#ffcb44;border-radius:inherit}
+@media(max-height:540px) and (orientation:landscape){
+ .ip-library .ip-info{bottom:2%}.ip-talk p{padding:4px 9px;font-size:12px}.ip-wants{padding:3px 12px}.ip-wants i{width:22px;height:22px}.ip-wants svg{width:14px;height:14px}.ip-wants p{font-size:12px;margin:0}
+ .ip-desk{top:69%;height:17%}.ip-paper{padding:2px 8px}.ip-paper p{font-size:12px}.ip-shell .ip-stack button{min-height:30px}.ip-stack small{display:none}
+ .ip-room .ip-skills{left:102%;right:auto;width:calc((100vw - 100%)/2 - 8%);top:26%}.ip-stand{top:38%;width:38cqh}.ip-room .ip-map-top{right:-40%;left:-40%}
+}
+@media(prefers-reduced-motion:reduce){.ip-beam path{animation:none}}
