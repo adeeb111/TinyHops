@@ -530,3 +530,4 @@ header,nav,#bar{background:var(--paper)}
 #view .btn:not(.alt):not(.qm-main){background:light-dark(#164e4a,#94e6d4);color:light-dark(#fff,#112d32);border-color:transparent}
 .qm-repair b{background:light-dark(#f7dfae,#5a4420)!important;color:light-dark(#6b4300,#ffd27a)!important}
 .qm-level .qm-progress{display:block;margin-top:7px}
+.pw :is(.pk1,.ord) .chip{gap:.4em}
