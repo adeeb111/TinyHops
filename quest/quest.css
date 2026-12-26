@@ -10,12 +10,9 @@
 .qm-heading small,.qm-banner small{font-weight:700;font-size:11px;letter-spacing:1.2px;display:block;margin-bottom:5px}
 .qm-heading a,.qm-options a,.qm-options button{color:var(--sub);font-size:14px}
 .qm-resume{background:var(--night);color:white;padding:15px;border-radius:20px;margin:18px 0}
-.qm-resume>div{flex:1;text-align:center;max-width:540px}
+.qm-resume>div{flex:1}
 .qm .qm-main,.qm-home{display:flex;align-items:center;justify-content:center;gap:8px;background:#125cca;color:white;font-weight:650;border-radius:14px;min-height:48px;width:100%;padding:10px 12px;text-align:center}
-.qm-resume .qm-main{background:var(--gold);color:#132f46;box-shadow:0 3px #bd7e21}
-.qm-resume .qm-sub{font-size:13px;min-height:27px;color:#c1efff;margin-top:6px}
 .qm a.qm-pip{flex-direction:column;font-size:12px;min-width:64px;gap:8px}
-.qm-pip .ip-bot{width:51px}
 .qm-worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .qm-worlds>a{display:block;min-width:0;box-shadow:0 4px 14px #0b344411;border:1px solid var(--edge);border-radius:18px;overflow:hidden;transition:transform .18s}
 .qm-worlds>a:hover{transform:translateY(-3px)}
@@ -43,7 +40,6 @@
  .qm-worlds>a>div+div{padding:9px 10px}
  .qm-worlds strong+span,.qm-worlds small{font-size:12px}
  .qm-resume{padding:12px 10px;gap:8px}
- .qm-resume .qm-main{font-size:15px;padding:8px}
  .qm .qm-banner{min-height:112px;padding:14px}
  .qm .qm-instruction{font-size:16px;margin-block:13px}
  .qm-options button,.qm-options a{font-size:13px;gap:3px}
@@ -315,6 +311,85 @@ body:has(.bk-open) #bar,body:has(.bk-open) .pnav{background:var(--paper)}
 }
 @keyframes st-pop{0%{transform:scale(.7)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
 @keyframes st-rattle{20%,60%{transform:rotate(-9deg)}40%,80%{transform:rotate(9deg)}}
+/* The cover is the entry to the current story. Pip uses the learner's own shell. */
+.qm-hub{max-width:1104px;padding:24px clamp(14px,3vw,28px) 40px;--story:Georgia,'Iowan Old Style','Palatino Linotype',serif}
+.qm-hub .qm-heading{margin:0 0 12px;gap:6px}
+.qm-hub .qm-heading h2,.qm-catalog h1{font:700 clamp(1.5rem,3vw,2rem)/1.12 var(--story);letter-spacing:-.035em;margin:0}
+.qm-hub .qm-heading a{color:var(--cyan);font-size:.95rem;flex-shrink:0}
+.qm-hub .qm-heading small{letter-spacing:.03em;font-size:.875rem}
+.qm-hero{position:relative;isolation:isolate;min-height:clamp(298px,32vw,364px);margin:0 0 24px;overflow:hidden;background:#041e2b;padding:clamp(26px,4vw,54px);border-radius:24px}
+.qm-hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 27%,#031d2aaa 43%,transparent 64%),url(horizon.webp) center/100% 100% no-repeat;z-index:-1}
+.qm-hero .qm-copy{max-width:50%}
+.qm-hero .qm-meta{color:#ffdc8b;font-weight:600;font-size:.875rem;line-height:1.4;letter-spacing:.05em;text-transform:uppercase}
+.qm-hero h1{font:700 clamp(2.25rem,4.6vw,3.625rem)/1.04 var(--story);letter-spacing:-.04em;color:#fff9e8;margin:14px 0 12px;overflow-wrap:anywhere}
+.qm-hero p{font-size:clamp(1rem,1.75vw,1.19rem);line-height:1.42;max-width:36ch;color:#fff;text-wrap:pretty;text-shadow:0 1px 5px #051e29}
+.qm-hero a.qm-pip{position:absolute;width:14%;bottom:17%;left:71%;filter:drop-shadow(0 6px 5px #1923086b)}
+.qm-hero .qm-pip:before{content:'';position:absolute;bottom:-2%;left:15%;width:73%;height:10%;background:#2b301781;border-radius:50%;filter:blur(2px)}
+.qm-hero .qm-pip:hover .pb-bot{transform:translateY(-4px)}
+.qm-resume a:focus-visible{outline-color:white}
+.qm-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.qm-copy .qm-actions{margin-top:24px}
+.qm-actions .qm-main,.qm-actions .qm-read{width:auto;min-height:48px;border-radius:14px;font-size:1rem;padding:10px 21px}
+.qm-actions .qm-main{background:#ffcf63;color:#142935;box-shadow:0 3px #c88726}
+.qm-actions .qm-read{border:1px solid #ffffff9c;background:#03253590;color:#fff}
+.qm-compact{background:#0c3440;gap:18px;padding:18px 24px;margin:0 0 20px}
+.qm-compact .qm-current{text-align:left;flex:1}
+.qm-current span,.qm-current strong{display:block}
+.qm-current span{font-size:.875rem;color:#fdd989}
+.qm-current strong{font-size:1.22rem;margin-top:2px;text-wrap:balance;line-height:1.22}
+.qm-compact .qm-actions{flex:0 0 auto}
+.qm-hub .qm-worlds>a{background:light-dark(#fff,#19252a);border-radius:16px;display:flex;flex-direction:column;align-items:stretch;gap:0}
+.qm-hub .qm-worlds>a>div+div{padding:13px 16px 14px;flex:1;display:flex;flex-direction:column}
+.qm-hub .qm-cover{aspect-ratio:2.08}
+.qm-hub .qm-worlds strong{font:700 1.35rem/1.14 var(--story);letter-spacing:-.025em}
+.qm-hub .qm-worlds strong+span{font-size:.94rem;margin:4px 0 10px}
+.qm-count{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:auto;color:light-dark(var(--world),color-mix(in srgb,var(--world),white 57%));font-size:.875rem}
+.qm-count .i{height:17px;width:17px}
+.qm-hub .qm-progress{margin:8px 0 0;height:5px}
+.qm-links{display:flex;justify-content:space-around;flex-wrap:wrap;margin:20px 0 0;gap:0 12px;border-block:1px solid var(--edge);padding:7px 0;color:var(--cyan)}
+.qm-guide{max-width:510px;margin:10px auto}
+.qm-guide summary{text-align:center}
+.qm-guide .inf{margin:auto}
+.qm-guide .inf h2{margin:18px 0 10px}
+@media(max-width:850px){
+ .qm-hero:before{background-size:100% 100%,auto 100%;background-position:center,56% center}
+ .qm-hero .qm-copy{max-width:56%}
+ .qm-hero a.qm-pip{width:17%}
+ .qm-hero .qm-meta{font-size:.79rem}
+ .qm-actions .qm-main,.qm-actions .qm-read{padding:10px 14px}
+ .qm-hub .qm-worlds>a>div+div{padding:12px}
+ .qm-hub .qm-worlds strong{font-size:1.2rem}
+}
+@media(max-width:680px){
+ .qm-hub{padding-top:14px}
+ .qm-hub .qm-heading{margin-bottom:6px}
+ .qm-hub .qm-heading a{font-size:.875rem;gap:5px}
+ .qm-hero{padding:clamp(137px,38vw,210px) 20px 21px;min-height:0;margin:0 0 14px;border-radius:19px}
+ .qm-hero:before{inset:0 0 auto;height:clamp(180px,51vw,268px);background-image:linear-gradient(0deg,#041e2b 0%,#041e2b99 19%,transparent 48%),url(horizon.webp);background-position:center,98% 52%;background-size:cover,163% auto}
+ .qm-hero a.qm-pip{left:auto;right:8%;bottom:auto;top:clamp(52px,14vw,82px);width:clamp(75px,21vw,115px)}
+ .qm-hero .qm-copy{max-width:100%;z-index:1}
+ .qm-hero .qm-meta{width:82%;letter-spacing:.035em;color:#ffe19b;text-shadow:0 1px 4px #001d24}
+ .qm-hero h1{font-size:clamp(1.92rem,8vw,2.25rem);margin:8px 0}
+ .qm-copy .qm-actions{margin-top:17px}
+ .qm-actions{gap:10px}
+ .qm-actions .qm-main{flex:1}
+ .qm-actions .qm-read{min-width:32%}
+ .qm-compact{display:grid;grid-template-columns:64px 1fr;padding:16px;gap:14px}
+ .qm-compact .qm-actions{grid-column:1/-1}
+ .qm-hub .qm-cover{aspect-ratio:1.57}
+ .qm-hub .qm-worlds strong+span{font-size:.875rem;line-height:1.32}
+ .qm-hub .qm-worlds strong{font-size:clamp(1rem,4.55vw,1.2rem)}
+ .qm-hub .qm-cover b{font-size:.8125rem;width:24px;height:24px;left:7px;top:7px}
+ .qm-links{font-size:.875rem}
+}
+@media(max-width:374px){
+ .qm-hub{padding-inline:10px}
+ .qm-hero{padding-inline:14px}
+ .qm-hero:before{background-size:cover,auto 100%}
+ .qm-hub .qm-heading h2{font-size:1.27rem}
+ .qm-hub .qm-worlds>a>div+div{padding:10px 8px}
+ .qm-links a{gap:4px}
+}
 
 /* Machines: a painted place, a darker work area, and Pip talking at the bottom. */
 .mx .pb-board.st-board{aspect-ratio:1/1}
