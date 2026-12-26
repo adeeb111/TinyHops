@@ -139,6 +139,6 @@ async def check_islands(browser,base,ck,errors):
     await go('')
     ck('all stars saved across reload',await g.evaluate("[...document.querySelectorAll('.ip-label small')].every(e=>e.textContent.trim()==='15 / 15')"))
     await g.evaluate("document.querySelector('a[href=\"#play-labs-projects\"]').click()")
-    await g.wait_for_function("""!!document.querySelector('details[open] a[href="#way-pown"]')""",polling=30)
+    await g.wait_for_function("""!!document.querySelector('.lab-grid a[href="#way-pown"]')""",polling=30)
     ck('course returns from full screen',await g.locator('header').is_visible())
     await c.close()

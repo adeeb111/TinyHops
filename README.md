@@ -6,7 +6,9 @@ Learn AI one small hop at a time, from "what is AI?" to building your own model.
 
 **Open the site: https://adeeb111.github.io/TinyHops/**
 
-- 82 lessons on one path, from the basics to building your own model. The next stop is lit up, and nothing is locked.
+- Your Path opens at your current world. Play or read any of the 82 lessons, with one shared bookmark.
+- Exam Prep tracks the concepts you have checked separately from each topic’s exam weight.
+- Labs groups 26 activities into experiments, walkthroughs, repairs and projects.
 - Memory cards and quizzes, and the concepts and practice exams for the five Claude exams.
 - Hop Islands in Play. Six games with five levels each, 90 stars to earn and optional music.
 - Fix the AI: twelve broken systems. Find the cause, repair it, and watch it run again.

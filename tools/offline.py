@@ -70,6 +70,7 @@ def bundle():
     page = page.replace('window.LESSON_PAGES=1', 'window.LESSON_PAGES=0')
     page = page.replace('href="lesson/">All lessons as plain text', 'href="https://adeeb111.github.io/TinyHops/lesson/">Plain text lessons online')
     quest = (ROOT / 'quest/quest.css').read_text(encoding='utf-8')
+    quest = quest.replace('url(places.webp)', 'url(' + data('quest/places.webp','image/webp') + ')')
     quest = quest.replace('url(horizon.webp)', 'url(' + data('quest/horizon.webp','image/webp') + ')')
     quest = quest.replace('url(voyage.webp)', 'url(' + data('quest/voyage.webp','image/webp') + ')')
     quest = quest.replace('url(city.webp)', 'url(' + data('quest/city.webp','image/webp') + ')')

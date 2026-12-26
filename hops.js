@@ -45,7 +45,7 @@ const HOPS=({st,save,merge,head,ic,bar,shuf,done,qk,slip,start,pick})=>{
  clist=L=>`<ul class="mods">${L.map(c=>row('#fix-'+c.id,IC(XI.bug),c.t,c.at+(cst(c)?', '+cst(c):''),S().fix[c.id]==2?ic('ok'):'')).join('')}</ul>`,
  fixN=()=>CASES.filter(c=>S().fix[c.id]==2).length,
  fixHub=()=>head('Fix the AI','Twelve systems that go wrong. Look around, find the cause, repair it, and watch it run again.')+sec(`<p style="margin-bottom:12px">${fixN()} of ${CASES.length} fixed</p>${bar(fixN()/CASES.length*100)}${clist(CASES)}<p class="sm mute" style="margin-top:16px">The stories are made up. The faults are ones that real systems have.</p>`),
- casePage=c=>`<section class="pt"><div class="w crs"><h1 tabindex="-1">${IC(XI.bug)}<span>${VE(c.t)}</span></h1><p class="mute">${c.at}</p>${sayHTML(['say',c.who,c.say,'sad'])}<figure class="mv1" id="cm"></figure>
+ casePage=c=>`<section class="pt wing-work"><div class="w crs"><span class="work-label">${IC(XI.bug)} Fix the AI</span><h1 tabindex="-1">${VE(c.t)}</h1><p class="mute">${c.at}</p>${sayHTML(['say',c.who,c.say,'sad'])}<figure class="mv1" id="cm"></figure>
  <h2>Look around</h2><p>Open what you want to see. Two of these are enough to guess, but all four are better.</p><div class="opts" id="cl">${c.look.map((l,i)=>`<button class="chip" data-l="${i}" aria-expanded="false">${l[0]}</button>`).join('')}</div><div id="cp" aria-live="polite"></div>
  <div class="do" id="c1" hidden><h2>${IC(XI.look)}What is wrong?</h2></div><div class="do" id="c2" hidden><h2>${IC('wrench')}What do you change?</h2></div><div id="c3" aria-live="polite"></div></div></section>`,
  caseRun=c=>{const seen=new Set;let bad=0;Movie(q('#cm'),c.mov);
@@ -56,7 +56,7 @@ const HOPS=({st,save,merge,head,ic,bar,shuf,done,qk,slip,start,pick})=>{
    q('#c3').innerHTML=`<h2>Run it again</h2><figure class="mv1" id="cg"></figure><div class="note">${IC(XI.more)}<p>${VE(c.end)}</p></div><p style="margin-top:18px">${bad?`${bad} wrong ${bad>1?'guesses':'guess'}. `:'No wrong guess. '}${now==2?'This one counts.':'With more than one wrong guess it doesn\'t count for "Fix it" yet. Try it again in a few days.'}</p><p class="mute" style="margin-top:14px">Lessons behind this one:</p><ul class="mods">${c.less.map(l=>row('#learn-'+l,lic(l),T(l),'Lesson '+num(l),pips(l))).join('')}</ul><div class="row act">${n?`<a class="btn" href="#fix-${n.id}">Next: ${VE(n.t)}</a>`:''}<a class="btn alt" href="#fix">All systems</a></div>`;Movie(q('#cg'),c.good)})},
  // the journeys, and the map of lines that leads to them
  seen=k=>{if(!S().part['way.'+k]){S().part['way.'+k]=1;save()}},
- wayPage=x=>{const[t,d]=LABX[x]||[WAYS[x].t,WAYS[x].d];return `<section class="wpg"><div class="w"><h1 tabindex="-1">${t}</h1><p class="mute">${d}</p><div id="lb"></div></div></section>`},
+ wayPage=x=>{const[t,d]=LABX[x]||[WAYS[x].t,WAYS[x].d];return `<section class="wpg wing-work"><div class="w"><span class="work-label">${IC('flask-conical')} Labs</span><h1 tabindex="-1">${t}</h1><p class="mute">${d}</p><div id="lb"></div></div></section>`},
  wayRun=(x,k)=>LABX[x]?LABX[x][2](q('#lb'),()=>seen(x)):WAY(q('#lb'),x,k,ok=>ok&&seen(x)),
  // the front of Play: our own rows, with a picture of what is inside
  PB=(d,t)=>`<svg class="vz thb" viewBox="0 0 132 100" aria-hidden="true">${d}</svg>`,LK=(x1,y1,x2,y2,c='tr')=>`<path d="M${x1} ${y1}L${x2} ${y2}" class="wl ${c}"/>`,SQ=(x,y,c='')=>`<rect x="${x-6}" y="${y-6}" width="12" height="12" rx="3" class="pq ${c}"/>`,
@@ -76,11 +76,52 @@ const HOPS=({st,save,merge,head,ic,bar,shuf,done,qk,slip,start,pick})=>{
   fix:()=>LK(40,52,100,52,'go r')+CH(32,76,'bot','sad',2,1.05)+DV.srv(104,78)+SQ(68,52,'r')},
  pr1=(href,k,t,s,on)=>`<li><a href="${href}">${PB(THB[k]())}<span><strong>${t}</strong><span class="sm mute">${s}</span></span>${on?ic('ok'):ic('next')}</a></li>`,
  LSH={pown:'Your text, your questions, all five found.',pguard:'Write the rules for one busy day.',phunt:'A bot with six faults. Find five.',preader:'Understand people without a language model.',raglab:'Cut pages, compare searches, use your own text.',build:'Plug the parts together and give it work.',net:'Press play and watch it learn.',models:'What fits on which device, and how fast?',plan:'A problem, a budget, and you choose the parts.'},LBO={rag:'raglab',search:'raglab',agents:'build',agentic:'build',tools:'build',memory:'build',small:'models',serving:'models',open:'models',neural:'net',learns:'net',paper:'papers',frames:'plan',studio:'plan',delegate:'plan'},labLink=id=>LBO[id]?`<a class="btn alt" href="#way-${LBO[id]}">${IC(XI.lab)}${LABX[LBO[id]][0]}</a>`:'',
- metro=TR=>{const D=k=>S().part['way.'+k],{p,t}=TR.play(),pc=(k,s)=>pr1('#way-'+k,k,(LABX[k]||[WAYS[k]?.t])[0],s||LSH[k],D(k)),W=360,H=230,GE=GEO(CITY.toronto,HALL.ie),n=(...k)=>{const d=k.filter(D).length;return d?`${d} of ${k.length} done`:k.length+' to try'};return `<section class="lib"><div class="w"><h1 tabindex="-1">Labs</h1><a class="ply" href="#way-${p}">${p=='question'?`<svg class="vz" viewBox="0 0 ${W} ${H}" aria-hidden="true">${WORLD(GE,W,H,'You','The model')}${[.25,.5,.75].map(t=>{const p=VIEW(GE,W,H).f(...GE.P[Math.round(t*(GE.P.length-1))]);return SQ(p[0],p[1])}).join('')}</svg>`:PB(THB[p]())}<span><strong>${p=='question'?'What happens when you press send':t[0]}</strong><span class="mute">${p=='question'?'Follow your question across the world and back.':t[1]}</span><span class="btn big">Play</span></span></a><div class="fds">
- ${TR.fold(IC(XI.lab),'Laboratories',n('raglab','build','net','models','plan'),`<ul class="mods pcs">${['raglab','build','net','models','plan'].map(k=>pc(k)).join('')}</ul>`)}
- ${TR.fold(IC(XI.bug),'Fix the AI',`${fixN()} of ${CASES.length} repaired`,clist(CASES))}
- ${TR.fold(ic('play'),'Follow it',n('question','type','inside','rag','agent'),`<ul class="mods pcs">${pc('question','What happens when you press send.')}${pc('type','Three messages, nine steps.')}${pc('inside','How a sentence becomes the next word.')}${pc('rag','Help Omar get the right answer.')}${pc('agent','Three jobs. Make all of them go well.')}</ul>`)}
- ${TR.fold(ic('tool'),'Final projects','Without help, when you are ready',`<ul class="mods pcs">${['pown','pguard','phunt','preader'].map(k=>pc(k)).join('')}</ul>`)}</div></div></section>`},
+ metro=group=>{
+   const D=k=>S().part['way.'+k];
+   const groups=[
+     ['experiments','Experiments','flask-conical',['raglab','build','net','models','plan']],
+     ['follow','Walkthroughs','route',['question','type','inside','rag','agent']],
+     ['repair','Fix the AI','wrench',CASES.map(c=>c.id)],
+     ['projects','Projects','hammer',['pown','pguard','phunt','preader']]
+   ];
+   const [key,title,,items]=groups.find(g=>g[0]===group)||groups[0];
+   const repair=key==='repair',done=id=>repair?S().fix[id]===2:D(id);
+   const complete=items.filter(done).length;
+   const next=items.find(id=>!done(id))||items[0];
+   const prompts={
+     raglab:'Can you help your robot find the right answer in your notes?',
+     build:'Give your robot tools and a job. What could go wrong?',
+     net:'What does a network learn when you press Play?',
+     models:'Which model will fit on your device?',
+     plan:'Can you design a system that fits the brief?',
+     question:'What happens when you press Send?',
+     type:'Follow three messages through nine steps.',
+     inside:'Watch a sentence become the next word.',
+     rag:'Can you help Omar find the right answer?',
+     agent:'Can your agent finish all three jobs?',
+     pown:'Can your search find all five answers?',
+     pguard:'What rules would keep an agent out of trouble?',
+     phunt:'Six faults are hiding in a bot. Can you find five?',
+     preader:'Can a computer understand people without a language model?'
+   };
+   const feature=repair?CASES.find(c=>c.id===next).t:prompts[next];
+   const verb=complete===items.length?'Try again':repair?'Investigate':key==='projects'?'Open project':key==='follow'?'Follow along':'Open lab';
+   const more={question:'Follow a message across the world.',type:'Three messages, nine steps.',inside:'Watch a sentence become the next word.',rag:'Help Omar find the right answer.',agent:'Three jobs. Make all of them go well.'};
+   const cards=items.map(id=>{
+      const c=repair&&CASES.find(c=>c.id===id),ok=done(id);
+      const title=c?c.t:(LABX[id]?.[0]||WAYS[id].t);
+      const text=c?c.at:LSH[id]||more[id];
+      return `<a class="lab-card" href="#${c?'fix':'way'}-${id}">
+       <span class="lab-art ${c?'repair-art':''}">${c?IC(LI[c.less.at(-1)]||'wrench'):PB(THB[id]())}</span>
+       <span><strong>${title}</strong><span>${text}</span>${ok?'<small>✓ Completed</small>':c&&S().fix[id]?'<small>Fixed with help</small>':''}</span>${IC('arrow-right')}</a>`
+   }).join('');
+   return `<div class="wing lab-room">
+   ${Quest.cover('lab','Hands-on learning','Labs',feature,`<a class="wing-primary" href="#${repair?'fix':'way'}-${next}">${verb} ${IC('arrow-right')}</a>`)}
+   <div class="lab-switch" role="group" aria-label="Types of labs">${groups.map(([id,label,g])=>`<a href="#play-labs-${id}" ${id===key?'aria-current="page"':''}>${IC(g)}${label}</a>`).join('')}</div>
+   <div class="wing-row"><h2>${title}</h2><span>${complete} of ${items.length} done</span></div>
+   <div class="lab-grid">${cards}</div>
+   <a class="wing-foot" href="#home-path">${IC('route')} Your path ${IC('arrow-right')}</a></div>`
+ },
  labList=()=>`<ul class="mods pcs">${['raglab','build'].map(k=>pr1('#way-'+k,k,LABX[k][0],LSH[k],S().part['way.'+k])).join('')}${pr1('#fix','fix','Fix the AI',`Twelve broken systems, ${fixN()} fixed.`,0)}</ul><p style="margin-top:14px"><a href="#play-labs">All laboratories</a></p>`,
  // ways through the course. The one you opened last decides what comes next at the end of a lesson.
  now=()=>{try{return +localStorage.getItem('path-now')||0}catch(e){return 0}},setNow=n=>{try{localStorage.setItem('path-now',n)}catch(e){}},way=id=>{const n=now(),p=PATHS[n-1];return p&&p[4].includes(id)?n:0},

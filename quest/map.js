@@ -22,6 +22,22 @@ const Quest=(()=>{
    return {id,page,resume,review:!next,href:'#learn-'+id+'-'+page}
  }
  const topics=['Teach a machine','Use AI in daily life','See how models think','Build tools and agents','Test new ideas','Explore real apps'];
+ // Shared illustrated headings use the same companion as the live lessons.
+ function cover(kind,meta,title,lead,actions=''){
+   return `<div class="wing-cover wing-${kind}">
+    <div class="wing-copy"><div class="wing-meta">${meta}</div><h1 tabindex="-1">${title}</h1>
+    <p>${lead}</p>${actions?'<div class="wing-actions">'+actions+'</div>':''}</div>
+    <span class="wing-pip" aria-hidden="true">${pip()}</span>
+   </div>`
+ }
+ function shortcuts(){
+   return `<div class="qm-links">
+    <a href="#home-path">${IC('route')} Your path</a>
+    <a href="#exam">${IC('graduation-cap')} Exam prep</a>
+    <a href="#play-labs">${IC('flask-conical')} Labs</a>
+    <a href="#learn-models-4">${IC('play')} Word trails</a>
+   </div>`
+ }
  function hub(s,home=false,guide=''){
    const {id,page,resume,review,href}=bookmark(s);
    const done=ORDER.filter(k=>FIN(k,s)).length;
@@ -51,7 +67,7 @@ const Quest=(()=>{
          <div class="qm-count">${n===list.length?'Complete':n?n+' of '+list.length+' complete':list.length+' lessons'} ${IC('arrow-right')}</div>
          ${n?progress(n,list.length):''}</div></a>`
      }).join('')}</div>
-     <div class="qm-links"><a href="#home-${id}">${IC('route')} Your path</a><a href="#learn-models-4">${IC('play')} Word trails</a><a href="#play-labs">${IC('compass')} Labs</a></div>
+     ${shortcuts()}
      ${guide?'<details class="qm-guide"><summary>How TinyHops works</summary>'+guide+'</details>':''}</div>`
  }
  function world(i,s){
@@ -63,5 +79,5 @@ const Quest=(()=>{
        return `<a class="qm-level" href="#learn-${id}-${partAt(id)}"><b>${FIN(id,s)?'✓':ORDER.indexOf(id)+1}</b><span><strong>${MODS.find(m=>m.id===id).t}</strong>${idx>=0?`<span>${PictureBook.places[idx]} · ${seen?seen+' / ':''}${PARTS[id].length} scenes</span>`:''}</span><small>${FIN(id,s)?'Review':partAt(id)>1?'Resume':idx>=0?'Play':'Read'} ›</small></a>`
     }).join('')}${unit===0?`<a class="qm-main" style="margin-top:16px" href="#play-${feature[i]}-1">${IC('play')} Play ${titles[i]}</a>`:''}`).join('')}</div>`
  }
- return {hub,world,worlds}
+ return {hub,world,worlds,art,cover,bookmark}
 })();
