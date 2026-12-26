@@ -52,7 +52,7 @@ async def check_islands(browser,base,ck,errors):
     ck('slow motion buys time',await g.inner_text('.ip-count')=='0 / 8')
     await click('pause')
     await click('retry')
-    for game in ['rail','grove','works','school','library']:
+    for game in ['rail','grove','works','school','library','backpack']:
         for level in range(1,6):
             await go('-'+game+'-'+str(level))
             await g.wait_for_function("x=>document.querySelector('.ip-shell').classList.contains('ip-'+x[0])&&document.querySelector('.ip-title small').textContent.endsWith(x[1])",arg=[game,str(level)],polling=30)
@@ -84,6 +84,18 @@ async def check_islands(browser,base,ck,errors):
                 if(n===4)for(const y of ['2009','2011','2014'])q('[data-act=book][aria-label*="from '+y+'"]').click();
                 q('[data-act=try]').click();
                 for(let k=0;k<8&&!q('dialog').open;k++){advance(20);q('[data-act=next]').click()}
+              }else if(game==='backpack'){
+                const n=+q('.ip-title small').textContent.slice(-1);
+                const moves={1:['+','+','match','+','+','cat','+','+','duck','+'],2:['+','cliff','+','+','Water','+','+','+','+'],
+                 3:['+','+','Cabin','+','Weather','+','+'],4:['+','+','Boat','+','Rope','+','Lamp','+','+','+'],
+                 5:['+','#pin','Not in','+','#note','Parrot','+','+','+','#toss','200','+','+','One more','+']}[n];
+                for(const m of moves){
+                  if(m==='+')q('[data-act=put]').click();
+                  else if(m[0]==='#')q('[data-act=tool][data-x='+m.slice(1)+']').click();
+                  else q('[data-act=block][aria-label*="'+m+'"]').click();
+                }
+                q('[data-act=try]').click();
+                for(let k=0;k<8&&!q('dialog').open;k++)q('[data-act=next]').click();
               }else if(game==='grove'){
                 const board=Array(25).fill('.');
                 for(const pad of all('.ip-pad')){
@@ -122,7 +134,7 @@ async def check_islands(browser,base,ck,errors):
     await g.wait_for_function("document.querySelector('#view h1')?.textContent==='Labs'",polling=30)
     ck('old quick games are gone',await g.get_by_text('Quick games').count()==0)
     await go('-robot')
-    ck('robot page shows both skills',await g.locator('.ip-skills a').count()==2 and await g.locator('.ip-meter[aria-label="15 of 15 stars"]').count()==2)
+    ck('robot page shows every skill',await g.locator('.ip-skills a').count()==3 and await g.locator('.ip-meter[aria-label="15 of 15 stars"]').count()==3)
     await g.reload()
     await go('')
     ck('all stars saved across reload',await g.evaluate("[...document.querySelectorAll('.ip-label small')].every(e=>e.textContent.trim()==='15 / 15')"))

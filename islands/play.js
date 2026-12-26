@@ -16,6 +16,7 @@ const IslandPlay=(()=>{
   check:'M4 12 10 18 21 6',arrow:'M12 21V3 M4 11 12 3 20 11',
   turn:'M20 20V16Q20 9 12 9H4 M10 3 4 9 10 15',
   grid:'M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z',
+  pin:'M9 3H15L14 10 18 14H6L10 10ZM12 14V21',squash:'M4 3H20M4 21H20M12 5V10M9 8 12 11 15 8M12 19V14M9 16 12 13 15 16',down:'M12 3V20M5 13 12 20 19 13',notes:'M5 3H19V21H5ZM9 3V21M12 8H16M12 12H16',
   help:'M8.500 8.500A3.600 3.600 0 1 1 13.300 12Q12 12.600 12 14.500 M12 19V19.200',
   flag:'M5 21V3H19L16 8 19 13H5',bolt:'M14 2 4 14H11L10 22 20 9H13Z'
  };
@@ -67,6 +68,13 @@ const IslandPlay=(()=>{
   library3:()=>pic(`<g transform="translate(34 24)">${bookArt('town').replace('<svg','<svg width="56" height="66"')}</g>${go(104,58,136,58)}${['swim','bread','film'].map((k,i)=>`<g transform="translate(${148+i*30} 40)">${bookArt(k).replace('<svg','<svg width="28" height="33"')}</g>`).join('')}`,'20 14 228 88'),
   library4:()=>pic(`<g transform="translate(60 24)">${bookArt('bread').replace('<svg','<svg width="52" height="60"')}</g><g transform="translate(150 24)" opacity=".5">${bookArt('bread').replace('<svg','<svg width="52" height="60"')}</g>${word(87,100,'2026','#b6f08a')}${word(177,100,'2011','#ff9c84')}`,'20 18 220 90'),
   library5:()=>pic(`${at(80,62,robot('#a6fbff'))}<path d="M112 34H214Q222 34 222 42V74Q222 82 214 82H124L108 92 112 78Z" fill="#fff8e2"/>${word(168,63,'I can’t find it','#133550')}`,'20 20 220 80'),
+  backpack1:()=>pic(`<g transform="translate(75 4)">${bagArt.replace('<svg','<svg width="110" height="119"')}</g><rect x="100" y="37" width="60" height="42" fill="#20253d"/>
+   <g><rect x="104" y="62" width="52" height="15" rx="4" fill="#ffd766"/>${shift('translate','0 0;0 0;0 62;0 62','0;.4;.62;1',4)}${vary('opacity','1;1;0;0','0;.55;.66;1',4)}</g><g><rect x="104" y="43" width="52" height="15" rx="4" fill="#f4e7c8"/>${shift('translate','0 0;0 0;0 19;0 19','0;.42;.52;1',4)}</g>
+   <g>${mini.matches?'':'<rect x="104" y="-22" width="52" height="15" rx="4" fill="#9fd8ff"/>'}${shift('translate','0 0;0 0;0 65;0 65','0;.2;.44;1',4)}</g>`),
+  backpack2:()=>pic(`<rect x="60" y="48" width="140" height="42" rx="9" fill="#ffd766"/>${glyph('pin',178,56,30,'#c23b22')}<path d="M78 64H140M78 76H122" stroke="#7a5410" stroke-width="5" stroke-linecap="round"/>`,'20 24 220 86'),
+  backpack3:()=>pic(`<rect x="30" y="34" width="86" height="66" rx="9" fill="#ffd766"/><path d="M44 48H102M44 60H98M44 72H102M44 84H80" stroke="#7a5410" stroke-width="5" stroke-linecap="round"/>${go(126,67,152,67)}<rect x="162" y="56" width="76" height="22" rx="6" fill="#ffd766"/><path d="M174 67H222" stroke="#7a5410" stroke-width="5" stroke-linecap="round"/>`,'20 24 228 86'),
+  backpack4:()=>pic(`<g transform="translate(40 30)">${bagArt.replace('<svg','<svg width="66" height="72"')}</g>${go(116,67,146,67)}<rect x="160" y="30" width="62" height="74" rx="6" fill="#fff8e2"/><rect x="160" y="30" width="10" height="74" fill="#c23b22"/><path d="M180 50H212M180 66H212M180 82H204" stroke="#8a7a5a" stroke-width="4" stroke-linecap="round"/>`,'20 24 220 86'),
+  backpack5:()=>pic([['close',60],['pin',107],['squash',154],['notes',201]].map(([g,x])=>`<circle cx="${x}" cy="66" r="20" fill="#ffc445"/>${glyph(g,x,66,22,'#133550')}`).join(''),'20 24 220 86'),
   school3:()=>pic(`<rect x="60" y="34" width="140" height="70" rx="14" fill="#ce3e3a"/><circle cx="130" cy="69" r="27" fill="#e2b026"/><g transform="translate(112 51)">${fruitArt({kind:'apple',x:.1,y:.2}).replace('<svg','<svg width="36" height="36"')}</g>`,'20 30 220 80'),
   school5:()=>pic(`<g transform="translate(46 50)">${fruitArt({kind:'lime',x:.5,y:.2}).replace('<svg','<svg width="44" height="44"')}</g><path d="M100 72H146M136 62 146 72 136 82" class="go"/>${at(192,72,robot('#a6fbff'))}<text x="222" y="62" font-size="28" font-weight="900" fill="#ffd84d">?</text>`,'20 30 220 80'),
   works3:()=>pic(tile(130,arrow+[[-17,-17],[17,-17],[-17,17],[17,17]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#fcb743" stroke="#7b4a12"/>`).join('')),'20 52 220 80')
@@ -76,6 +84,7 @@ const IslandPlay=(()=>{
  const box=(x,t,on)=>`<rect x="${x-34}" y="28" width="68" height="34" rx="10" fill="${on?'#ffb42d':'#35536d'}"/>${word(x,50,t,on?'#133550':'#fff5d5')}`;
  const go=(x,y,X,Y)=>`<path d="M${x} ${y}L${X} ${Y}M${X-6} ${Y-5}L${X} ${Y}L${X-6} ${Y+5}" class="go" stroke-width="3"/>`;
  const same={
+  backpack:()=>pic(`${box(44,'long chat')}${go(82,45,92,45)}${box(130,'window')}${go(168,45,178,45)}${box(216,'answer',1)}`,'0 0 260 90'),
   library:()=>pic(`${box(44,'question')}${go(82,45,92,45)}${box(130,'find page')}${go(168,45,178,45)}${box(216,'answer',1)}`,'0 0 260 90'),
   school:()=>pic(`${box(44,'examples')}${go(82,45,92,45)}${box(130,'compare')}${go(168,45,178,45)}${box(216,'answer',1)}`,'0 0 260 90'),
   rail:()=>pic(`<rect x="16" y="32" width="44" height="30" rx="5" fill="#fff5d5"/><path d="M18 35 38 50 58 35" fill="none" stroke="#103149" stroke-width="3"/>${word(38,80,'mail')}${go(68,47,92,47)}<circle cx="122" cy="47" r="22" fill="#ffb42d"/>${word(122,52,'AI','#133550')}${go(150,40,178,28)}${go(150,54,178,68)}${word(214,32,'inbox','#ffe27a')}${word(214,75,'spam','#d9b8ff')}`,'0 0 260 94'),
@@ -83,6 +92,11 @@ const IslandPlay=(()=>{
   works:()=>pic(`${box(44,'find')}${go(82,45,92,45)}${box(130,'read')}${go(168,45,178,45)}${box(216,'answer',1)}`,'0 0 260 90')
  };
  const how={
+  backpack:[[1,'Mind the bag','Everything your robot hears goes into its bag. When the bag is full, the oldest note falls out. Throw out chatter, so the important notes stay.'],
+   [2,'Two pins','You can’t throw out now. Pin a note and it never falls out.'],
+   [3,'Squash it','Squash a long note to make it small. But look what is left of it.'],
+   [4,'The notebook','Move a note to the notebook and it takes no room in the bag.'],
+   [5,'All your tools','Every tool, but only a few of each. Pick one, then tap a note.']],
   library:[[1,'Fill the library','Visitors ask questions. Your robot looks for a page before it answers. Put the right books on the shelf, then open the doors.'],
    [2,'Two ways to search','It can look for the same words, or for the same meaning. Try both.'],
    [3,'Cut the book','A thick book has to be cut into pages. Find the size that works.'],
@@ -133,8 +147,8 @@ const IslandPlay=(()=>{
    if(room){
     const me=myRobot(),list=games.filter(id=>R.games[id].robot),know=list.filter(id=>total(id)).length;
     root.innerHTML=`<div class="ip-shell ip-room" style="--mine:${me.c}"><div class="ip-scene"><div class="ip-map-top"><a class="ip-round" href="#play" aria-label="Back to the map">${icon('back')}</a><div class="ip-logo"><h1 tabindex="-1">${me.n}</h1></div>${soundbar()}</div>
-     <div class="ip-stand">${bot('scout')}</div><p class="ip-say">${know?know===list.length?'I learn, and I look things up!':'Teach me something new!':'I know nothing yet. Teach me!'}</p>
-     <div class="ip-skills">${list.map(id=>`<a href="${url(id,resume(id))}"><span class="ip-pic">${id==='school'?fruitArt({kind:'apple',x:.1,y:.2}):bookArt('film')}</span><span class="ip-label"><strong>${R.games[id].name}</strong><em>${R.games[id].job}</em><span class="ip-meter" role="img" aria-label="${total(id)} of 15 stars"><i style="width:${total(id)/.15}%"></i></span></span><span class="ip-sail">${icon('play')}</span></a>`).join('')}</div>
+     <div class="ip-stand">${bot('scout')}</div><p class="ip-say">${know?know===list.length?'I learn, I look things up, and I remember!':'Teach me something new!':'I know nothing yet. Teach me!'}</p>
+     <div class="ip-skills">${list.map(id=>`<a href="${url(id,resume(id))}"><span class="ip-pic">${({school:()=>fruitArt({kind:'apple',x:.1,y:.2}),library:()=>bookArt('film'),backpack:()=>bagArt})[id]()}</span><span class="ip-label"><strong>${R.games[id].name}</strong><em>${R.games[id].job}</em><span class="ip-meter" role="img" aria-label="${total(id)} of 15 stars"><i style="width:${total(id)/.15}%"></i></span></span><span class="ip-sail">${icon('play')}</span></a>`).join('')}</div>
     </div><dialog class="ip-modal"></dialog></div>`;
     $('h1').focus({preventScroll:true});return;
    }
@@ -223,7 +237,7 @@ const IslandPlay=(()=>{
   function begin(){
    ended=false;if(modal.open)unpause();
    const field=$('.ip-field');field.innerHTML='';$('.ip-info').textContent='';
-   active=({rail,grove,works,school,library})[game]({field,n,$,finish,controls,calm:reduced,
+   active=({rail,grove,works,school,library,backpack})[game]({field,n,$,finish,controls,calm:reduced,
     info:v=>{$('.ip-info').textContent=v},count:v=>{$('.ip-count').innerHTML=v}});
    last=performance.now();wake();if(config.robot&&!pet)meet();else teach(false);
   }
@@ -604,6 +618,124 @@ const IslandPlay=(()=>{
   }
   draw();
   return {tick,action,running:()=>phase==='ask',meet:()=>draw()};
+ }
+ const sign={
+  time:'M12 3A9 9 0 1 1 11.900 3M12 7V12L15.500 14',bridge:'M2 9Q12 3 22 9M2 15H22M6 8V20M18 8V20M12 6V15',nut:'M12 8C6 8 5 13 7 17Q9 21 12 21Q15 21 17 17C19 13 18 8 12 8M6 9Q12 3 18 9M12 5V3',
+  tent:'M2 20 12 4 22 20ZM12 11 8 20M12 11 16 20',cliff:'M3 21V7H11V12H15V21M18 4V10M18 14V14.200',water:'M12 3Q19 11 19 15A7 7 0 0 1 5 15Q5 11 12 3Z',camp:'M12 3Q17 9 16 13A4 4 0 0 1 8 13Q8 10 10 9M5 21 19 17M5 17 19 21',
+  bus:cover.bus[1],key:'M8 8A4 4 0 1 0 8.100 8M11 13 20 4M17 7 20 10',rain:'M7 13A4 4 0 0 1 7 6A5.500 5.500 0 0 1 17.500 7A3.500 3.500 0 0 1 17 13ZM8 17 7 20M12.500 17 11.500 20M17 17 16 20',code:'M5 11H19V21H5ZM8 11V7A4 4 0 0 1 16 7V11M9 16V16.200M12 16V16.200M15 16V16.200',
+  food:'M6 3V9A3 3 0 0 0 12 9V3M9 3V21M18 21V3Q14 6 14 13H18',boat:cover.boat[1],rope:'M4 8Q8 3 12 8T20 8M4 14Q8 9 12 14T20 14M4 20Q8 15 12 20T20 20',lamp:'M8 9H16V19H8ZM10 9V6A2 2 0 0 1 14 6V9M6 21H18M12 12V15',dinner:'M3 12H21A9 9 0 0 1 3 12M8 8Q10 6 8 3M13 8Q15 6 13 3',
+  talk:'M4 5H20V16H11L6 20V16H4ZM8 10.500H8.200M12 10.500H12.200M16 10.500H16.200'
+ };
+ const tag=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${sign[k||'talk']}" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ const bagArt='<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M17 9Q17 3 24 3Q31 3 31 9" fill="none" stroke="#b5743c" stroke-width="4"/><path d="M5 26H1V42Q1 45 6 45M43 26H47V42Q47 45 42 45" fill="#b3452a"/><path d="M6 20Q6 8 18 8H30Q42 8 42 20V43Q42 49 36 49H12Q6 49 6 43Z" fill="#ec6c3d"/><path d="M11 20Q11 14 16 14H32Q37 14 37 20V41H11Z" fill="#20253d" stroke="#c58a4e" stroke-width="2"/><rect x="13.500" y="33" width="21" height="6" rx="2" fill="#ffd766"/><rect x="13.500" y="25" width="21" height="6" rx="2" fill="#f4e7c8"/></svg>';
+ const verbs={toss:['close','Throw out'],pin:['pin','Pin'],squash:['squash','Squash'],note:['notes','Notebook']};
+ function backpack({field,n,finish,controls,info,count,calm}){
+  let t=R.trip(n),bag=[],book=[],next=0,phase='pack',tool=Object.keys(t.tools)[0],used={},right=0,k=0,tries=0,lost=null;
+  const keys=Object.keys(t.tools);
+  field.innerHTML=`<div class="ip-ask"></div><div class="ip-goals"></div><div class="ip-bag"></div><div class="ip-drops" aria-hidden="true"></div><div class="ip-kit"></div><span class="ip-hand" hidden>${hand}</span>`;
+  const $$=q=>field.querySelector(q),ask=$$('.ip-ask'),goals=$$('.ip-goals'),win=$$('.ip-bag'),drops=$$('.ip-drops'),kit=$$('.ip-kit'),finger=$$('.ip-hand'),els=new Map();
+  const coming=()=>t.notes[next],left=x=>t.tools[x]-(used[x]||0),stuck=()=>bag.reduce((s,m)=>s+(m.pinned?m.size:0),0);
+  const speak=(x,who)=>`<div class="ip-talk ${who}">${bot(who==='guest'?'guest':'scout')}<p>${x}</p></div>`;
+  function goalRow(){
+   goals.innerHTML=t.asks.map(a=>{
+    const heard=t.notes.findIndex(m=>m.k===a.k)<next,ok=R.recall(bag,book,a.k);
+    return `<span class="${!heard?'':ok?'ok':'no'}" role="img" aria-label="${a.k}: ${!heard?'not heard yet':ok?'remembered':'lost'}">${tag(a.k)}</span>`}).join('');
+  }
+  function stack(){
+   const c=coming(),risk=phase==='pack'&&c?R.falls(bag,c.size,t.cap):[];let base=0;
+   for(const [m,e] of els)if(!bag.includes(m)){els.delete(m);e.remove()}
+   bag.forEach((m,i)=>{
+    let e=els.get(m);
+    if(!e){e=document.createElement('button');e.type='button';e.dataset.act='block';els.set(m,e);win.append(e);
+     if(!calm)e.animate?.([{transform:'translateY(-260%) rotate(-5deg)'},{transform:'none',offset:.7},{transform:'translateY(-7%)',offset:.85},{transform:'none'}],{duration:480,easing:'cubic-bezier(.4,0,.7,1)'})}
+    e.dataset.i=i;e.className='ip-block'+(m.k?' key':'')+(m.pinned?' pinned':'')+(m.squashed?' flat':'')+(risk.includes(m)?' risk':'');
+    e.style.bottom=base/t.cap*100+'%';e.style.height=m.size/t.cap*100+'%';base+=m.size;
+    e.disabled=phase!=='pack';
+    const txt=m.squashed?m.short:m.text;
+    e.setAttribute('aria-label',txt+(risk.includes(m)?'. Falls out next':''));
+    e.innerHTML=`${tag(m.k)}<span>${txt}</span>${m.pinned?`<i>${icon('pin')}</i>`:''}`;
+   });
+   count(`<span class="ip-mini">${bagArt}</span> ${R.load(bag)} / ${t.cap}`);
+   return risk;
+  }
+  function tools(){
+   const paper=t.tools.note?`<div class="ip-lines">${Array.from({length:t.tools.note},(_,i)=>`<p>${book[i]?tag(book[i].k)+(book[i].squashed?book[i].short:book[i].text):''}</p>`).join('')}</div>`:'';
+   kit.innerHTML=(keys.length>1?`<div class="ip-toolrow">${keys.map(x=>`<button data-act="tool" data-x="${x}" aria-pressed="${x===tool}" ${left(x)?'':'disabled'}>${icon(verbs[x][0])}<b>${verbs[x][1]}</b><small>${left(x)}</small></button>`).join('')}</div>`
+    :t.tools[keys[0]]<9&&keys[0]!=='note'?`<div class="ip-toolrow one"><span>${Array.from({length:t.tools[keys[0]]},(_,i)=>`<i class="${i<left(keys[0])?'':'gone'}">${icon(verbs[keys[0]][0])}</i>`).join('')}</span></div>`:'')+paper;
+  }
+  const hint=()=>keys.length>1?left(tool)?`${verbs[tool][1]}: tap a note in the bag`:'All your tools are used':{toss:'Tap a note to throw it out',pin:left('pin')?'Tap a note to pin it. Pinned notes never fall out.':'Both pins are used',squash:'Tap a note to squash it. Look what is left.',note:left('note')?'Tap a note to move it to the notebook':'The notebook is full'}[tool];
+  function draw(){
+   if(!left(tool)&&keys.length>1)tool=keys.find(left)||tool;
+   const c=coming(),risk=stack();goalRow();tools();
+   if(c){
+    ask.innerHTML=speak(c.say,'guest');
+    controls('put','down','Put it in',button('reset','retry','Start over'));
+    info(risk.length?`No room! ${risk.length>1?risk.length+' old notes fall':'The oldest note falls'} out.`:bag.length?hint():'Everything it hears goes into its bag');
+   }else{
+    ask.innerHTML=speak('The bag is packed. Ask me anything!','me');
+    controls('try','play','Ask '+myRobot().n,button('reset','retry','Start over'));info(hint());
+   }
+   field.parentElement.querySelector('.ip-main').classList.toggle('ip-nudge',!c||!risk.length);
+   const chat=n===1&&!tries&&risk.some(m=>m.k)?bag.find(m=>!m.k):null;
+   finger.hidden=!chat;
+   if(chat){const a=field.getBoundingClientRect(),w=win.getBoundingClientRect(),b=bag.slice(0,bag.indexOf(chat)).reduce((s,m)=>s+m.size,0)+chat.size/2;finger.style.cssText=`left:58%;top:${(w.bottom-b/t.cap*w.height-a.top)/a.height*100}%`}
+  }
+  function spill(list){
+   list.forEach((m,i)=>{const e=document.createElement('span');e.className='ip-drop'+(m.k?' key':'');e.innerHTML=tag(m.k)+m.text;e.style.setProperty('--i',i);drops.append(e);setTimeout(()=>e.remove(),1500+i*160)});
+   if(list.length)click(240,70,.3);
+  }
+  function put(){
+   const c=coming();if(!c)return;
+   const out=R.falls(bag,c.size,t.cap);bag=bag.filter(m=>!out.includes(m));next++;
+   const fits=t.cap-stuck()>=c.size;if(fits)bag.push(c);
+   click(380,560,.1);draw();spill(fits?out:[...out,c]);
+   const gone=out.find(m=>m.k&&!R.recall(bag,book,m.k));
+   if(gone&&coming())info(`“${gone.text}” fell out. It is gone.`);
+  }
+  function use(i){
+   const m=bag[i],how=tool;if(!m||!left(tool)&&!(tool==='pin'&&m.pinned))return;
+   if(tool==='toss'){bag.splice(i,1);used.toss=(used.toss||0)+1;spill([m])}
+   else if(tool==='pin'){used.pin=(used.pin||0)+(m.pinned?-1:1);m.pinned=!m.pinned;click(700,900,.1)}
+   else if(tool==='squash'){if(m.squashed||m.size<2)return;m.squashed=true;m.size=1;used.squash=(used.squash||0)+1;click(500,140,.18)}
+   else if(tool==='note'){bag.splice(i,1);m.pinned=false;book.push(m);used.note=(used.note||0)+1;click(420,760,.15)}
+   draw();
+   if(m.squashed&&m.k&&how==='squash')info(m.keeps?'Good squash. The important bit is still there.':'Too small! The part you need is gone.');
+   if(how==='toss'&&m.k)info('Careful, that one was important.');
+  }
+  function question(){
+   const a=t.asks[k],m=R.recall(bag,book,a.k),half=!m&&[...bag,...book].find(v=>v.k===a.k);
+   phase='ask';stack();goalRow();
+   if(m)right++;else lost=a;
+   [...els.values()].forEach(e=>e.classList.remove('hit','bad'));
+   const e=els.get(m||half);if(e)e.classList.add(m?'hit':'bad');
+   ask.innerHTML=speak(a.q,'guest');
+   const written=book.includes(m||half);
+   kit.innerHTML=`${written?`<div class="ip-lines one"><p>${tag(a.k)}${m?m.text:half.short}</p></div>`:''}${speak(m?a.yes:half&&!a.no.startsWith('There')?`Something about that… ${half.short}?`:!half&&a.no.startsWith('There')?'I never heard about that.':a.no,'me '+(m?'ok':'no'))}`;
+   info(m?written?'It looked in its notebook.':'It is still in the bag.':half?'You squashed that note too small.':'That note is gone, so it guesses.');
+   count(`${icon('check')} ${right} / ${t.asks.length}`);
+   controls('next','next',k<t.asks.length-1?'Next question':'Done');
+   click(m?590:290,m?990:85,.16);
+  }
+  function over(){
+   const all=t.asks.length,me=myRobot().n;
+   if(right>=(all>3?all-1:all)){finish(right===all?3:2,right===all?`${me} remembered everything that mattered.`:`${me} remembered ${right} of ${all}. Good enough to pass.`);return}
+   const was=right;reset();
+   ask.innerHTML=speak(`I only knew ${was} of ${all}. Let’s pack again.`,'me');
+   controls('again','retry','Pack again');info('The icons show what it has to remember');
+  }
+  function reset(){t=R.trip(n);bag=[];book=[];used={};next=0;k=0;right=0;phase='pack';tool=keys[0];tries++;els.forEach(e=>e.remove());els.clear();draw()}
+  function action(a,b){
+   if(a==='next'&&phase==='ask'){if(++k<t.asks.length)question();else over();return}
+   if(phase!=='pack')return;
+   if(a==='put')put();
+   else if(a==='again')draw();
+   else if(a==='block')use(+b.dataset.i);
+   else if(a==='tool'){tool=b.dataset.x;draw();click()}
+   else if(a==='reset')reset();
+   else if(a==='try'&&!coming()){finger.hidden=true;k=0;right=0;question()}
+  }
+  draw();tries=0;
+  return {action,running:()=>false,tick(){},meet:draw};
  }
  const position=i=>`left:${(i%5)*20+10}%;top:${Math.floor(i/5)*20+10}%`;
  function grove({field,n,finish,controls,info,count}){

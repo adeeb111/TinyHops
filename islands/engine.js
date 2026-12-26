@@ -46,6 +46,15 @@ const IslandRules=(()=>{
     "The whole book didn’t fit on the desk, and single sentences lost their topic. People who build this cut pages for the same reason.",
     "The robot can’t tell that a page is out of date. It reads what it finds. Keeping the library clean is a real job.",
     "Nothing in the library was about the mayor. A good system says “I can’t find it” instead of using the nearest page anyway."
+   ]},
+  backpack:{robot:true,name:'The Backpack',job:'Remember what matters',lesson:'context',
+   why:"An AI can only hold so much of a chat at once. That space is called the context window. When it is full, something has to go.",
+   ideas:[
+    "In a long chat the first messages can drop out, and the AI carries on as if you never said them. That’s why a fresh chat often helps.",
+    "Pinned notes never fell out, but they took up room the whole trip. The rules you give an AI at the start work the same way.",
+    "Some notes were mostly story, others were all detail. When an AI sums up a long chat, a number like 4 7 2 is easily lost.",
+    "The notebook was outside the bag. AI tools that remember you next week do that too: they write notes and read them again later.",
+    "You did what builders of AI agents do all day: throw out, pin, sum up and write down, so the important things stay in view."
    ]}
  };
  const key=(game,n)=>'isle.'+game+'.'+n;
@@ -219,6 +228,49 @@ const IslandRules=(()=>{
   if(p.stale)return {say:p.fact,ok:false,old:true};
   return p.topic===q.topic?{say:p.fact,ok:true}:{say:p.fact,ok:false,wrong:true};
  }
- return {games,key,neighbour,adjacent,grove,sunk,hops,route,factory,run,train,school,guess,library,cut,fetchPage,reply};
+ // The Backpack: a context window. Every message goes in, and when the bag is
+ // full the oldest one that isn't pinned falls out. k = topic, or null for chatter;
+ // [k, what is said, what stays on the note, size, squashed note, does squashing keep the answer]
+ const trips=[
+  {cap:10,tools:{toss:9},notes:[
+   ['time','We leave at 6 sharp!','Leave at 6',2],[null,'Did you see the match? What a goal! And then the keeper…','The match',4],
+   ['bridge','Meet me at the red bridge.','Meet: red bridge',2],[null,'My cat did the funniest thing today. So, she jumps…','The cat story',4],
+   ['nut','Sam can’t eat nuts!','Sam: no nuts',2],[null,'Look, that cloud is a duck!','A duck cloud',3],['tent','Oh, and bring the blue tent.','Blue tent',2]],
+   ask:{time:['When do we leave?','At 6.','At 9.'],bridge:['Where do we meet?','At the red bridge.','At the station.'],nut:['What can’t Sam eat?','Nuts.','Cheese.'],tent:['Which tent do we take?','The blue one.','The green one.']}},
+  {cap:10,tools:{pin:2},notes:[
+   ['cliff','First rule: stay away from the cliff.','Stay off the cliff',2],[null,'I love these socks. My aunt made them, you know…','The socks',4],
+   ['water','There is clean water at the old mill.','Water: old mill',2],[null,'Knock knock! Who’s there? Wait, how did it go…','A long joke',4],
+   [null,'La la la, this song goes on and on…','A song',4],['camp','Camp is behind the round hill.','Camp: round hill',2],[null,'Are we there yet?','Are we there?',3]],
+   ask:{cliff:['May I climb down that cliff?','No! Stay away from it.','Sure, go ahead!'],water:['Where is clean water?','At the old mill.','In the lake.'],camp:['Where is our camp?','Behind the round hill.','By the road.']}},
+  {cap:11,tools:{squash:9},notes:[
+   ['bus','Bus 14 goes at 9:40 from the church.','Bus 14, 9:40, church',3,'We take a bus',0],['key','Grandpa built that cabin with his own hands, in one long winter… Anyway, the key is under the pot.','Cabin story + key under pot',5,'Key: under the pot',1],
+   ['rain','Warm on Friday, windy on Saturday, clouds all over the place, and on Sunday it rains.','Weather for all days',4,'Rain on Sunday',1],['code','The gate code is 4 7 2.','Gate code: 4 7 2',2,'The gate has a code',0],
+   ['food','A bear once ate my whole lunch! I ran, I fell, I lost a shoe. So: hang the food up high.','Bear story + hang food',4,'Hang the food high',1]],
+   ask:{bus:['When does the bus go?','At 9:40.','There is a bus. I lost the time.'],key:['Where is the cabin key?','Under the pot.','In the door.'],rain:['Which day will it rain?','On Sunday.','Never!'],code:['What is the gate code?','4 7 2.','There is a code. I lost the number.'],food:['Where does the food go?','Up high.','In the tent.']}},
+  {cap:8,tools:{note:3},notes:[
+   ['boat','Our boat is number 31.','Boat 31',3],[null,'Then we sang, and then we ate, and then we sang again…','The party',4],['rope','The rope is in the green box.','Rope: green box',3],
+   ['lamp','Take the lamp from the shelf.','Lamp: shelf',3],[null,'Let me show you all my holiday photos!','Holiday photos',5],['dinner','Dinner is at Rosa’s hut.','Dinner: Rosa’s hut',3],['time','Be back at 5.','Back at 5',2]],
+   ask:{boat:['Which boat is ours?','Number 31.','Number 8.'],rope:['Where is the rope?','In the green box.','I have it. I think.'],lamp:['Where is the lamp?','On the shelf.','In the boat.'],dinner:['Where is dinner?','At Rosa’s hut.','At the beach.'],time:['When must we be back?','At 5.','At midnight.']}},
+  {cap:9,tools:{toss:2,pin:1,squash:1,note:1},notes:[
+   ['cliff','Never cross the river in the dark!','Not in the dark!',2],['rope','So I met this sailor, and he had a parrot, and the parrot said: the rope is in the green box!','Parrot story + rope',5,'Rope: green box',1],
+   [null,'Do you think fish get thirsty?','Thirsty fish',4],['boat','Our boat is number 31.','Boat 31',2,'We have a boat',0],[null,'Here is my list of two hundred birds. Number one…','200 birds',5],
+   ['dinner','Dinner is at Rosa’s hut.','Dinner: Rosa’s hut',2,'There is dinner',0],[null,'And bird number two hundred and one…','One more bird',3],['time','Be back at 5.','Back at 5',2,'Be back in time',0]],
+   ask:{cliff:['It is dark. Shall we cross the river?','No, never in the dark!','Yes, jump in!'],rope:['Where is the rope?','In the green box.','The parrot has it.'],boat:['Which boat is ours?','Number 31.','Number 8.'],dinner:['Where is dinner?','At Rosa’s hut.','At the beach.'],time:['When must we be back?','At 5.','At midnight.']}}
+ ];
+ function trip(n){
+  const t=trips[n-1];
+  return {cap:t.cap,tools:{...t.tools},notes:t.notes.map(([k,say,text,size,short,keeps])=>({k,say,text,size,short:short||text,keeps:short?!!keeps:true,full:size,squashed:false,pinned:false})),
+   asks:Object.entries(t.ask).map(([k,[q,yes,no]])=>({k,q,yes,no}))};
+ }
+ const load=bag=>bag.reduce((s,m)=>s+m.size,0);
+ // Which notes fall out when a new one of this size comes in.
+ function falls(bag,size,cap){
+  const out=[];let room=cap-load(bag);
+  for(const m of bag){if(room>=size)break;if(m.pinned)continue;out.push(m);room+=m.size}
+  return out;
+ }
+ const knows=(m,k)=>m.k===k&&(!m.squashed||m.keeps);
+ const recall=(bag,book,k)=>bag.find(m=>knows(m,k))||book.find(m=>knows(m,k))||null;
+ return {games,key,neighbour,adjacent,grove,sunk,hops,route,factory,run,train,school,guess,library,cut,fetchPage,reply,trip,load,falls,recall};
 })();
 if(typeof module!=='undefined')module.exports=IslandRules;

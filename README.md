@@ -8,7 +8,7 @@ Learn AI one small hop at a time, from "what is AI?" to building your own model.
 
 - 82 lessons on one path, from the basics to building your own model. The next stop is lit up, and nothing is locked.
 - Memory cards and quizzes, and the concepts and practice exams for the five Claude exams.
-- Hop Islands in Play. Five games with five levels each, 75 stars to earn and optional music.
+- Hop Islands in Play. Six games with five levels each, 90 stars to earn and optional music.
 - Fix the AI: twelve broken systems. Find the cause, repair it, and watch it run again.
 - Follow a question across the world map, through a model and back.
 - Laboratories: RAG (with your own text too), an agent builder, a small network you train yourself, a model lab and design challenges.
@@ -35,6 +35,7 @@ Choose **Play** to open the island map. Tap an island to start, or tap the title
 
 - **Robot School** — Teach your own robot fruit and watch what it learns. A small nearest-neighbour classifier really runs inside its head.
 - **The Library** — Visitors ask questions and your robot looks for a page first. A small search by meaning really runs; you fix the library until it finds the right page (RAG).
+- **The Backpack** — Everything your robot hears goes into a bag that fills up, and the oldest note falls out. Throw out, pin, squash or write down, so it still knows what matters (context window).
 - **Switchyard** — Tap the junction or press Space to change tracks. Match the symbol on each crate, especially after the paint starts changing. The lightning button slows a train. Each reroute costs a star, down to one.
 - **Logic Island** — Tap an adjacent stone or use the arrow keys. Rescue the bots, pick up the key if there is one and reach the portal. Stones sink behind you. Undo a hop with Backspace. A clean crossing earns three stars.
 - **Robot Factory** — Turn the arrows to send the robot through the numbered machines in order, then run the line. Fix any snags and try again. One successful run on the first try earns three stars.

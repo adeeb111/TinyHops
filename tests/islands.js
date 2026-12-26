@@ -38,6 +38,16 @@ function wire(model,i=model.start,path=[]){
  w=R.library(4);assert.ok(right(w,w.pages)<4);assert.equal(right(w,w.pages.filter(p=>!p.stale)),4);
  w=R.library(5);assert.equal(right(w,w.pages),4);assert.equal(right(w,w.pages,{reach:.16},true),6);
 }
+// The Backpack: doing nothing must lose, and falling out must start with the oldest.
+for(const [n,most] of [[1,2],[2,1],[3,3],[4,2],[5,2]]){
+ const t=R.trip(n);let bag=[];
+ for(const m of t.notes){const out=R.falls(bag,m.size,t.cap);bag=bag.filter(v=>!out.includes(v));if(R.load(bag)+m.size<=t.cap)bag.push(m)}
+ assert.equal(t.asks.filter(a=>R.recall(bag,[],a.k)).length,most);
+}
+{
+ const a={size:4},b={size:4,pinned:true},c={size:4};
+ assert.deepEqual(R.falls([b,a,c],4,12),[a]);assert.deepEqual(R.falls([a],4,12),[]);
+}
 let seed=9481;
 function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 for(const n of [1,2,3,4,5]){
