@@ -10,20 +10,49 @@ const Quest=(()=>{
  const feature=['school','library','backpack','works','grove','rail'];
  const titles=['Robot school','The library','Pack a backpack','Robot works','Rescue grove','Sorting railway'];
  const visited=(s,id)=>PARTS[id].filter((_,n)=>s.game['story.'+id+'.'+n]).length;
- function hub(s){
+ // Resume a real bookmark (including restored progress), then offer the next
+ // unfinished lesson in the course. Solving a scene never marks a lesson done.
+ function bookmark(s){
+   let last;
+   try{last=localStorage.getItem('at-last')||localStorage.getItem('picture-last')}catch{}
+   const next=ORDER.find(k=>!FIN(k,s));
+   const id=ORDER.includes(last)&&!FIN(last,s)?last:next||ORDER[0];
+   const page=next?partAt(id):1;
+   const resume=next&&(id===last||page>1||PSEEN(id,page-1,s)||visited(s,id)>0);
+   return {id,page,resume,review:!next,href:'#learn-'+id+'-'+page}
+ }
+ const topics=['Teach a machine','Use AI in daily life','See how models think','Build tools and agents','Test new ideas','Explore real apps'];
+ function hub(s,home=false,guide=''){
+   const {id,page,resume,review,href}=bookmark(s);
    const done=ORDER.filter(k=>FIN(k,s)).length;
-   let id=ORDER.find(k=>!FIN(k,s))||'whatai';
-   try{const last=localStorage.getItem('picture-last');if(PictureBook.lessons.includes(last)&&!FIN(last,s))id=last}catch{}
-   return `<div class="qm qm-hub">
-     <div class="qm-heading"><div><small>YOUR JOURNEY · ${done} / ${ORDER.length}</small><h1 tabindex="-1">Learn by playing</h1></div><a href="#library">${IC('library')} Lessons</a></div>
-     <div class="qm-resume"><a href="#play-robot" class="qm-pip">${pip()}<span>${name()}</span></a>
-      <div><a class="qm-main" href="#learn-${id}-${partAt(id)}">${partAt(id)>1||visited(s,id)?'Continue':'Start'} ${PictureBook.lessons.indexOf(id)<5?'the basics':PictureBook.places[PictureBook.lessons.indexOf(id)]} ${IC('arrow-right')}</a>
-      <div class="bk-switch"><a class="qm-sub" href="#learn-${id}-${partAt(id)}-read">${IC('book-open-check')} Read with ${name()}</a><a class="qm-sub" href="#learn-models-4">Word trails ${IC('arrow-right')}</a></div></div></div>
+   const first=!done&&!resume&&id===ORDER[0];
+   const world=worlds.find((_,i)=>ids(i).includes(id));
+   const title=MODS.find(m=>m.id===id).t;
+   const heading=review?'All worlds complete':first?'Learn AI with '+name():title;
+   const lead=review?'You finished all '+done+' lessons. Revisit a favourite or play the first story again.':
+     first?'Two hundred emails just arrived. Can you teach '+name()+' where each one goes?':
+     resume?PARTS[id][page-1].t:HOOK[id][1];
+   const meta=review?'Your journey · '+done+' / '+ORDER.length:
+     world+' · Lesson '+(ORDER.indexOf(id)+1)+' · '+(resume?'Page '+page+' of '+PARTS[id].length:minOf(id)+' min');
+   const bot=`<a class="qm-pip" href="#play-robot" aria-label="Customize ${name()}">${pip()}</a>`;
+   const buttons=`<div class="qm-actions"><a class="qm-main" href="${href}">${review?'Play again':resume?'Continue':first?'Start playing':'Start lesson'} ${IC('arrow-right')}</a>
+     <a class="qm-read" href="${href}-read">${IC('book-open-check')} Read</a></div>`;
+   const intro=home?`<div class="qm-resume qm-hero">
+      ${bot}<div class="qm-copy"><div class="qm-meta">${meta}</div><h1 tabindex="-1">${heading}</h1><p>${lead}</p>${buttons}</div>
+     </div>
+     <div class="qm-heading"><h2>Explore the worlds</h2><a href="#library">${IC('library')} All lessons</a></div>`:
+     `<div class="qm-heading"><div><small>${done} of ${ORDER.length} lessons complete</small><h1 tabindex="-1">Your lessons</h1></div><a href="#library">${IC('library')} All lessons</a></div>
+     <div class="qm-resume qm-compact">${bot}<div class="qm-current"><span>${meta}</span><strong>${title}</strong></div>${buttons}</div>`;
+   return `<div class="qm qm-hub ${home?'qm-homepage':'qm-catalog'}">${intro}
      <div class="qm-worlds">${worlds.map((name,i)=>{
        const list=ids(i),n=list.filter(k=>FIN(k,s)).length;
        return `<a href="#world-${i+1}" style="--world:${paint[i]}"><div class="qm-cover">${art(i)}<b>${i+1}</b></div>
-       <div><strong>${name}</strong><span>${TRACKS[i][0]}</span>${progress(n,list.length)}<small>${n} / ${list.length} lessons</small></div></a>`
-     }).join('')}</div></div>`;
+       <div><strong>${name}</strong><span>${topics[i]}</span>
+         <div class="qm-count">${n===list.length?'Complete':n?n+' of '+list.length+' complete':list.length+' lessons'} ${IC('arrow-right')}</div>
+         ${n?progress(n,list.length):''}</div></a>`
+     }).join('')}</div>
+     <div class="qm-links"><a href="#home-${id}">${IC('route')} Your path</a><a href="#learn-models-4">${IC('play')} Word trails</a><a href="#play-labs">${IC('compass')} Labs</a></div>
+     ${guide?'<details class="qm-guide"><summary>How TinyHops works</summary>'+guide+'</details>':''}</div>`
  }
  function world(i,s){
    const list=ids(i),n=list.filter(id=>FIN(id,s)).length;

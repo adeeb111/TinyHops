@@ -34,9 +34,9 @@ addEventListener('storage',e=>{
  if(e.key!==KEY||!e.newValue)return;
  syncLocal();
  // Only redraw passive summaries. Never interrupt a quiz or an open exercise.
- if(!Q&&['','home','you','again'].includes(location.hash.slice(1)))route();
+ if(!Q&&['','home','learn','you','again'].includes(location.hash.slice(1)))route();
 });
-(async()=>{try{const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const d=db.doc('data/users/'+id+'/progress'),s=await d.get();if(s.metadata?.fromCache&&!s.exists)return;if(s.exists)Object.assign(S,merge(S,s.data()));store=d;save();if(!Q&&(!location.hash||/^#home/.test(location.hash)))home()}catch(e){}})();
+(async()=>{try{const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const d=db.doc('data/users/'+id+'/progress'),s=await d.get();if(s.metadata?.fromCache&&!s.exists)return;if(s.exists)Object.assign(S,merge(S,s.data()));store=d;save();if(!Q&&(!location.hash||location.hash==='#home'||location.hash==='#learn'))route()}catch(e){}})();
 const done=id=>FIN(id,S);let HP,TR;
 // ---------- lists
 const item=m=>`<li><a href="#learn-${m.id}">${lic(m.id)}<span><strong>${m.t}</strong><span class="sm mute">${m.w?m.w+'% of the architect exam':S.best[m.id]!=null?'Best quiz: '+S.best[m.id]+'%':(COURSE[m.id]?'Full lesson, from zero':'Dense notes, rewrite coming')}</span>${m.w?bar(m.w/27*100):''}</span>${done(m.id)?ic('ok'):ic('next')}</a></li>`;
@@ -153,14 +153,15 @@ const CU=CardUI({st:()=>S,save:()=>save(),head,ic,bar,shuf});
 let from='';const focusOn=v=>document.body.classList.toggle('foc',!!v);const setBk=(h,t,mid='')=>{const e=$('#bar');e.hidden=!h;if(h)e.innerHTML=`<div class="w"><a href="${h}" data-bk>${IC('arrow-left')}${t}</a><span>${mid}</span><i></i></div>`};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-share]');if(!b)return;const url=new URL('lesson/'+b.dataset.share+'/',location.href).href,copy=()=>navigator.clipboard?.writeText(url).then(()=>b.lastChild.data='Link copied',()=>b.lastChild.data=url);navigator.share?navigator.share({title:COURSE[b.dataset.share].t,url}).catch(x=>x.name=='AbortError'||copy()):copy()});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-bk]');if(b&&b.getAttribute('href')==location.hash){e.preventDefault();route()}});
-const L1=()=>from.startsWith('learn-')?['#'+from,'Back to the lesson']:0,backTo=(p,x,y)=>p=='fix'||p=='way'||p=='play'&&x?L1()||(from.startsWith('path-')?['#'+from,'Back to your way']:p=='fix'&&x&&from=='fix'?['#fix','All systems']:/^home/.test(from)?['#home','Path']:p=='play'?['#play','Play']:['#play-labs','Labs']):p=='path'||p=='track'||p=='survive'||p=='learn'&&!ORDER.includes(x)&&x?['#learn','Learn']:p=='words'?L1()||['#learn','Learn']:p=='cards'&&x?L1()||['#cards','All cards']:p=='exam'&&(y||x=='terms')?['#exam','All topics']:p=='exam'?/^home/.test(from)?['#home','Path']:['#learn','Learn']:['progress','again','cards'].includes(p)?['#you','You']:p=='learn'&&HP.way(x)?['#path-'+HP.way(x),PATHS[HP.way(x)-1][0]]:p=='learn'&&x?['#home-'+x,'Path','Lesson '+num(x)]:[''];
+const L1=()=>from.startsWith('learn-')?['#'+from,'Back to the lesson']:0,backTo=(p,x,y)=>p=='fix'||p=='way'||p=='play'&&x?L1()||(from.startsWith('path-')?['#'+from,'Back to your way']:p=='fix'&&x&&from=='fix'?['#fix','All systems']:/^home/.test(from)?['#home','Home']:p=='play'?['#play','Play']:['#play-labs','Labs']):p=='path'||p=='track'||p=='survive'||p=='learn'&&!ORDER.includes(x)&&x?['#learn','Learn']:p=='words'?L1()||['#learn','Learn']:p=='cards'&&x?L1()||['#cards','All cards']:p=='exam'&&(y||x=='terms')?['#exam','All topics']:p=='exam'?/^home/.test(from)?['#home','Home']:['#learn','Learn']:['progress','again','cards'].includes(p)?['#you','You']:p=='learn'&&HP.way(x)?['#path-'+HP.way(x),PATHS[HP.way(x)-1][0]]:p=='learn'&&x?['#home-'+x,'Path','Lesson '+num(x)]:[''];
 const show=(h,f=1)=>{if(f)stopStages();$('#v-home').hidden=true;view.hidden=false;view.innerHTML=h;if(f){scrollTo(0,0);view.querySelector('h1,h2')?.focus({preventScroll:true})}};
 // Mark as finished: on the last page of a lesson, on the path, or after a quiz. A second tap takes it back.
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-fin]');if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.fin,k=id+'.fin',was=S.part[k],y=scrollY;S.part[k]=was?0:1;S.marked[id]={v:S.part[k],t:Math.max(Date.now(),(S.marked[id]?.t||0)+1)};save();if(!was&&!b.closest('.hcd')){focusOn(true);show(`<section><div class="w">${TR.after(id,1)}</div></section>`)}else{route();scrollTo(0,y)}},true);
 const route=()=>{IslandPlay.close();clearInterval(tick);const h=location.hash.slice(1)||'home',[p,x,y]=h.split('-');focusOn(p=='learn'&&ORDER.includes(x));pause();setBk(...backTo(p,x,y));const was=from;from=h;$('footer').hidden=p!='exam';$$('nav a').forEach(a=>{const o=['cards','progress','again','you'].includes(p)?'#you':['exam','track','words','path','learn','survive','world','library'].includes(p)?'#learn':['fix','way'].includes(p)?'#play':'#'+p;a.getAttribute('href')==o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  const m=p=='learn'&&MODS.find(m=>m.id==x);
  const CS=p=='fix'&&CASES.find(c=>c.id==x);if(p=='track'||p=='learn'&&!x)HP.setNow(0);
- if(p=='world'&&/^[1-6]$/.test(x)){setBk('#learn','All worlds');show(Quest.world(+x-1,S))}
+ if(p=='home'&&!x)show(Quest.hub(S,true,TR.more()))
+ else if(p=='world'&&/^[1-6]$/.test(x)){setBk('#learn','All worlds');show(Quest.world(+x-1,S))}
  else if(p=='mission'&&ORDER.includes(x)){location.replace('#learn-'+x)}
  else if(p=='play'&&(!x||IslandPlay.has(x))){
    show('');IslandPlay.open(view,x,Math.min(5,Math.max(1,parseInt(y,10)||1)),S,save);

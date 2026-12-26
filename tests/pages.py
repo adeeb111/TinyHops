@@ -43,6 +43,26 @@ async def main():
         # the way in: four menu items, one main button, and never an invitation to leave
         ck('four menu items',await g.locator('nav a').count()==4)
         await g.evaluate("localStorage.clear()"); await g.set_viewport_size({'width':360,'height':780}); await g.goto(B+'?new'); await g.wait_for_timeout(300)
+        ck('root opens Home with a playable first story',
+           await g.locator('nav [aria-current="page"]').get_attribute('href')=='#home' and
+           await g.locator('.qm-hero .qm-main').get_attribute('href')=='#learn-whatai-1')
+        await g.click('.qm-hero .qm-read')
+        await g.wait_for_selector('.pb-reader[open]')
+        await g.click('#pn')
+        await g.wait_for_url('**#learn-whatai-2-read')
+        await g.goto(B+'?new#home')
+        await g.wait_for_selector('.qm-hero')
+        ck('Play and Read resume the same page',
+           await g.locator('.qm-hero .qm-main').get_attribute('href')=='#learn-whatai-2' and
+           await g.locator('.qm-hero .qm-read').get_attribute('href')=='#learn-whatai-2-read')
+        await g.locator('.qm-worlds>a').nth(3).click()
+        await g.wait_for_selector('.qm-level')
+        await g.click('.brand')
+        await g.wait_for_selector('.qm-hero')
+        ck('logo returns to the same Home',await g.locator('.qm-hero .qm-main').get_attribute('href')=='#learn-whatai-2')
+        await g.evaluate("localStorage.clear()")
+        await g.goto(B+'?first')
+        await g.wait_for_selector('.qm-hero')
         ck('all six worlds and one main start',await g.locator('.qm-worlds>a').count()==6 and await g.locator('.qm-resume .qm-main').count()==1)
         await g.click('.qm-resume .qm-main')
         await g.wait_for_selector('.pb-board')

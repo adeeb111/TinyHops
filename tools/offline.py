@@ -67,9 +67,10 @@ def bundle():
     for asset in (ROOT / 'islands').glob('*.webp'):
         css = css.replace('url(' + asset.name + ')', 'url(' + data('islands/' + asset.name, 'image/webp') + ')')
     page = page.replace('<link rel="stylesheet" href="islands/play.css">', '<style>' + css + '</style>')
-    page = page.replace('window.LESSON_PAGES=1', "window.LESSON_PAGES=0;if(!location.hash)location.replace('#learn')")
+    page = page.replace('window.LESSON_PAGES=1', 'window.LESSON_PAGES=0')
     page = page.replace('href="lesson/">All lessons as plain text', 'href="https://adeeb111.github.io/TinyHops/lesson/">Plain text lessons online')
     quest = (ROOT / 'quest/quest.css').read_text(encoding='utf-8')
+    quest = quest.replace('url(horizon.webp)', 'url(' + data('quest/horizon.webp','image/webp') + ')')
     quest = quest.replace('url(voyage.webp)', 'url(' + data('quest/voyage.webp','image/webp') + ')')
     quest = quest.replace('url(city.webp)', 'url(' + data('quest/city.webp','image/webp') + ')')
     quest = quest.replace('url(worlds.webp)', 'url(' + data('quest/worlds.webp','image/webp') + ')')
