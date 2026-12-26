@@ -15,15 +15,16 @@ const Quest=(()=>{
    let id=ORDER.find(k=>!FIN(k,s))||'whatai';
    try{const last=localStorage.getItem('picture-last');if(PictureBook.lessons.includes(last)&&!FIN(last,s))id=last}catch{}
    return `<div class="qm qm-hub">
-     <div class="qm-heading"><div><small>YOUR JOURNEY · ${done} / ${ORDER.length}</small><h1 tabindex="-1">Learn by playing</h1></div><a href="#library">${IC('library')} Lessons</a></div>
+     <div class="qm-heading"><div><small>YOUR JOURNEY · ${done} / ${ORDER.length}</small><h1 tabindex="-1">Learn by playing</h1></div></div>
      <div class="qm-resume"><a href="#play-robot" class="qm-pip">${pip()}<span>${name()}</span></a>
       <div><a class="qm-main" href="#learn-${id}-${partAt(id)}">${partAt(id)>1||visited(s,id)?'Continue':'Start'} ${PictureBook.lessons.indexOf(id)<5?'the basics':PictureBook.places[PictureBook.lessons.indexOf(id)]} ${IC('arrow-right')}</a>
-      <div class="bk-switch"><a class="qm-sub" href="#learn-${id}-${partAt(id)}-read">${IC('book-open-check')} Read with ${name()}</a><a class="qm-sub" href="#learn-models-4">Word trails ${IC('arrow-right')}</a></div></div></div>
+      <div class="bk-switch"><a class="qm-sub" href="#library">${IC('search')} Find a lesson</a></div></div></div>
      <div class="qm-worlds">${worlds.map((name,i)=>{
        const list=ids(i),n=list.filter(k=>FIN(k,s)).length;
        return `<a href="#world-${i+1}" style="--world:${paint[i]}"><div class="qm-cover">${art(i)}<b>${i+1}</b></div>
        <div><strong>${name}</strong><span>${TRACKS[i][0]}</span>${progress(n,list.length)}<small>${n} / ${list.length} lessons</small></div></a>`
-     }).join('')}</div></div>`;
+     }).join('')}</div>
+     <a class="qm-level" href="#exam"><b>${IC('file-text')}</b><span><strong>Claude exam prep</strong><span>The last step, if you want the certificate</span></span><small>Open ›</small></a></div>`;
  }
  function world(i,s){
    const list=ids(i),n=list.filter(id=>FIN(id,s)).length;

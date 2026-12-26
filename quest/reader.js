@@ -296,42 +296,31 @@ const StoryReader=(()=>{
      const challenge=body.querySelector(':scope > .do');
      const lab=!Machines[id]&&challenge&&typeof parts[n].do?.k==='function'&&Chapters[id].tile!=null;
      const fold=node('details','mr bk-extra');
-     if(challenge){
+     if(challenge&&!lab){
        challenge.before(fold);
-       fold.append(node('summary','',lab?'Try the simulation':'Another way to try it'),challenge)
+       fold.append(node('summary','','Another way to try it'),challenge)
      }
-     const movie=Chapters[id].tile!=null&&body.querySelector(':scope > .mv1');
      page.classList.add('bk-open','st-playing');
      if(city)page.classList.add('st-city');
-     // One page in one order: scene, extras, explanation, points. Opening the
-     // explanation adds text below. Nothing above it moves or changes.
+     // One page in one order: scene, explanation, points. The explanation is open
+     // until the reader closes it, and closing it moves nothing above it. Moving
+     // pictures and simulations stay between the paragraphs that explain them.
      const finish=reader.querySelector('.pb-finish, .fnd'),memo=page.querySelector('.st-memo');
      reader.before(scene);
-     if(lab)scene.after(fold);
-     if(movie){
-       const film=node('details','mr bk-film');
-       film.append(node('summary','','Watch it happen'),movie);
-       scene.after(film)
-     }
      if(memo){
        reader.after(memo);
        if(finish)memo.after(finish)
      }
      const heading=reader.querySelector('summary');
-     // Whoever opens the text on one page finds it open on the next one.
-     function sync(){
-       const open=reader.open;
-       const links=[...segs.querySelectorAll('a'),...view.querySelectorAll('.pnav a'),...list.querySelectorAll('a')];
-       links.forEach(a=>{if(a.hash.startsWith('#learn-'))a.setAttribute('href',a.hash.replace(/-read$/,'')+(open?'-read':''))});
-     }
      heading.onclick=e=>{
-       e.preventDefault();reader.open=!reader.open;sync();
-       try{history.replaceState(history.state,'',href(n)+(reader.open?'-read':''))}catch{}
+       e.preventDefault();reader.open=!reader.open;
+       try{localStorage.setItem('book-text',reader.open?1:0)}catch{}
      };
      const practice=location.hash.endsWith('-practice');
-     if(practice&&challenge)challenge.closest('details').open=true;
-     reader.open=practice||location.hash.endsWith('-read')||/-x\d+$/.test(location.hash);
-     sync();
+     if(practice&&challenge&&!lab)fold.open=true;
+     let closed=false;
+     try{closed=localStorage.getItem('book-text')==='0'}catch{}
+     reader.open=!closed||practice||/-(read|x\d+)$/.test(location.hash);
      if(practice&&challenge)requestAnimationFrame(()=>challenge.scrollIntoView({block:'center'}))
    }else{
      page.classList.add('bk-open','bk-standard');

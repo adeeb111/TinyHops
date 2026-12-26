@@ -31,7 +31,6 @@ async def main():
         fail=[]
         for m in await g.evaluate("MODS.map(m=>[m.id,PARTS[m.id]?.length||0])"):
             at[0]=m[0]; await g.evaluate(f"location.hash='learn-{m[0]}{'-'+str(m[1]) if m[1] else ''}'"); await g.wait_for_timeout(35)
-            if await g.locator('.pb-reader>summary').count(): await g.click('.pb-reader>summary')
             await g.click('[data-quiz]')
             while await g.locator('#qt').count():
                 await g.click('[data-o="0"]')
@@ -51,10 +50,10 @@ async def main():
         ck('no Skip',not await g.get_by_text('Skip',exact=True).count()); await g.click('#pn'); await g.wait_for_timeout(150)
         ck('Next goes on, Back goes back','-2' in g.url and await g.inner_text('#pn')=='Next')
         ck('one Next action',await g.get_by_text('Next',exact=True).count()==1)
-        await g.click('.pb-reader>summary')
+        ck('the text is open from the start',await g.locator('.pb-reader[open]').count())
         ck('separate animation and page controls',await g.locator('.fc [data-n]').inner_text()=='Step' and await g.inner_text('#pn')=='Next')
         await g.click('.fc [data-n]')
-        ck('stepping stays on page two',g.url.endswith('-2-read'))
+        ck('stepping stays on page two',g.url.endswith('-2'))
         await g.click('.pb-reader>summary')
         await g.click('.pnav .alt'); await g.wait_for_timeout(150); ck('back on part 1',g.url.endswith('-1'))
         await g.goto(B+'?path#home-studio'); await g.wait_for_timeout(300); ck('every stop is there',await g.locator('[data-hop]').count()==await g.evaluate('ORDER.length') and await g.evaluate("ORDER.every(x=>HOOK[x]&&MINS[x])"))

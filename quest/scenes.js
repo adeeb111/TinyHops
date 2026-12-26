@@ -31,7 +31,7 @@ const PictureBook=(()=>{
    const crs=view.querySelector('.pt .crs'),h=crs.querySelector('h1'),reader=document.createElement('details');
    crs.style.setProperty('--metal',IslandPlay.myRobot().c);
    reader.className='pb-reader';
-   reader.innerHTML=`<summary>${IC('book-open-check')} Read the full explanation</summary>`;
+   reader.innerHTML=`<summary>${IC('book-open-check')} The explanation</summary>`;
    while(h.nextSibling)reader.append(h.nextSibling);
 
    const box=document.createElement('div');box.className='pb';
