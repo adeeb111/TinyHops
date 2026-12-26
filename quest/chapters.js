@@ -579,7 +579,7 @@ const Chapters={
     ],
     "pages": [
       [
-        "A modem flashes ERR-4471. Pip has never seen the provider’s private repair book.",
+        "Pip has read half the internet. It has never seen the repair book of this company.",
         "The manual is missing. What should the desk tell Sam?",
         "Ask for the page",
         "Case stays open~Pip asks for evidence before recommending a repair.",
@@ -587,7 +587,7 @@ const Chapters={
         "Wrong repair~The technician checks the temperature. The real problem is a lost signal."
       ],
       [
-        "A librarian rolls up with two books. Only one was written for this provider.",
+        "A new colleague doesn’t need school. He needs the right page on his desk.",
         "Choose a page for ERR-4471.",
         "Provider error list",
         "Lost signal~The exact entry gives Pip evidence to explain the flashing light.",
@@ -595,7 +595,7 @@ const Chapters={
         "Code missing~The tips mention a dozen possible causes but never identify this code."
       ],
       [
-        "A shelf holds hundreds of documents containing the word “the”. One mentions a rare part number.",
+        "Four pages on the shelf. One of them has the answer.",
         "Find the manual for adapter ZX17.",
         "Search ZX17",
         "One matching shelf~The rare identifier separates this adapter from the rest.",
@@ -603,7 +603,7 @@ const Chapters={
         "Crowded results~The common words bring back almost every manual."
       ],
       [
-        "Omar says his internet is crawling. The manual calls it a slow connection.",
+        "Omar says his internet is crawling. The page says “slow connection”.",
         "Choose a way to find the differently worded entry.",
         "Match the meaning",
         "Slow connection~The descriptions point to the same symptom without sharing a word.",
@@ -611,7 +611,7 @@ const Chapters={
         "No match~That exact word never appears on the right page."
       ],
       [
-        "Two cards lie almost on top of each other on the meaning map. Their codes differ by two digits.",
+        "Two error codes, almost the same. Two very different problems.",
         "Sam needs ERR-4471, not ERR-4417.",
         "Match all digits",
         "4471 selected~An exact check keeps the similar-looking entry out.",
@@ -619,7 +619,7 @@ const Chapters={
         "4417 selected~Both describe modem errors, but this entry is for the wrong fault."
       ],
       [
-        "One catalogue scores out of ten. The other goes up to a thousand. A repair page is second on both lists.",
+        "Two searches, two lists. Each one counts in its own way.",
         "Give both catalogues a voice in the merge.",
         "Combine ranks",
         "Both lists count~High positions in both lists help the repair page rise despite different scales.",
@@ -627,7 +627,7 @@ const Chapters={
         "One list dominates~The thousand-point catalogue overwhelms the smaller scores."
       ],
       [
-        "Only two manuals remain. Both mention red lights. One covers a blinking light and one covers a steady one.",
+        "A quick search skims. A careful reader takes more time.",
         "The customer says the light blinks twice.",
         "Reread both passages",
         "Blinking light found~A closer comparison catches the exact symptom before answering.",
@@ -635,7 +635,7 @@ const Chapters={
         "Steady light chosen~Sharing a colour was enough for the first search but not for the diagnosis."
       ],
       [
-        "Pip cuts a manual at the bottom of a page. The warning ends up in a different drawer from the step it qualifies.",
+        "A manual is too long to hand over in one go.",
         "Keep the condition attached to the instruction.",
         "Keep the section intact",
         "Warning included~The reader sees when the step applies and when to stop.",
@@ -643,7 +643,7 @@ const Chapters={
         "Condition lost~The second half looks like an unconditional instruction."
       ],
       [
-        "A visitor asks about salaries. A matching payroll file sits behind a locked door.",
+        "The shelf also holds a page with everybody’s salary.",
         "When should the visitor’s permissions narrow the search?",
         "Before retrieval",
         "Restricted shelf skipped~Only allowed documents can enter the answer process.",
@@ -651,7 +651,7 @@ const Chapters={
         "Private text exposed~A restricted document already entered the model’s input before the check."
       ],
       [
-        "Pip retrieves the right manual and still quotes the wrong line. The team asks why the score was perfect.",
+        "Pip tried three questions and is very proud. Is that a test?",
         "What should the test measure?",
         "Page and reply",
         "Answer error found~The page was right but the reply contradicted it. The writer needs attention.",
@@ -659,7 +659,7 @@ const Chapters={
         "False pass~The search succeeded, so the wrong answer went uncounted."
       ],
       [
-        "A new question reaches the library. The shelves are full, but Pip’s writing desk is empty.",
+        "One question, from the front door to the answer.",
         "Choose the order of the work.",
         "Find, read, answer",
         "Source on desk~The answer can use the page that supports it.",
@@ -667,7 +667,7 @@ const Chapters={
         "Guess already written~Attaching a page afterward does not make an unsupported answer true."
       ],
       [
-        "Sam runs the library program and changes one word in a question. A new page jumps to first place.",
+        "Change one word, and another page may win.",
         "Find out why the winner changed.",
         "Compare both rankings",
         "Movement traced~The separate lists show which search moved the page and how that affected the merge.",
@@ -675,7 +675,7 @@ const Chapters={
         "Cause unknown~The top result alone cannot show which ranking changed."
       ],
       [
-        "The library closes in a minute. A caller asks about a brand-new code with no entry yet.",
+        "The library closes in a minute. Three more visitors.",
         "What goes into the final reply?",
         "State the gap",
         "Missing entry logged~Pip asks for the missing page and records the code as a future test.",
@@ -775,7 +775,7 @@ const Chapters={
     ],
     "pages": [
       [
-        "Sam introduces himself and steps outside. The next clerk finds a bare desk.",
+        "Pip is smart and friendly. It also forgets everything once you leave the room.",
         "What must travel into a fresh chat for the clerk to know Sam’s name?",
         "Bring the introduction",
         "Hello, Sam~The name is now present in the material the model can read.",
@@ -783,7 +783,7 @@ const Chapters={
         "Name unknown~The greeting hints at a past conversation without supplying the name."
       ],
       [
-        "A customer writes “same as before”. The old order is three messages back.",
+        "The customer wants “the same as before”. Before what?",
         "Give the clerk enough information to repeat the order.",
         "Include the old order",
         "Order identified~The reference now points to a visible message.",
@@ -791,7 +791,7 @@ const Chapters={
         "Which order?~The word “same” has lost the thing it refers to."
       ],
       [
-        "Three rounds each add one sheet to a growing conversation. Pip rereads every sheet at every round.",
+        "A long chat is like a letter that gets read from the top every time.",
         "Budget for all the sheet readings over three rounds.",
         "Reserve 6 readings",
         "1 + 2 + 3 = 6~Older sheets return in later rounds. Counting each round captures the repeated work.",
@@ -799,7 +799,7 @@ const Chapters={
         "Budget exhausted~By the end of round two all three readings are spent. Round three still needs three more."
       ],
       [
-        "The desk holds ten tokens in this toy example. The answer needs three.",
+        "The desk is big, but it has an edge.",
         "Choose an input that leaves enough room.",
         "7 input tokens",
         "3 spaces left~The input and output together fit the ten-token limit.",
@@ -807,7 +807,7 @@ const Chapters={
         "Reply cut short~Only one space remains for a three-token answer."
       ],
       [
-        "A single delivery date is buried in a stack of old invoices. The courier is at the door.",
+        "Somebody gives you a thick pile and asks about one line.",
         "Make the important date easy to find.",
         "Pull the current order",
         "Friday visible~The relevant date is beside the question, clear of competing dates.",
@@ -815,7 +815,7 @@ const Chapters={
         "Wrong Friday~A previous delivery date distracts the clerk from the current one."
       ],
       [
-        "Pip is clearing the desk. Most of the chat is greetings, but one line promises a callback.",
+        "The desk is overflowing. Something has to go.",
         "Keep the useful commitment while saving space.",
         "Keep the promise",
         "Callback saved~The short note retains who to call and when. The greetings can go.",
@@ -823,7 +823,7 @@ const Chapters={
         "Promise discarded~The important line was early in the chat. Age alone was a poor filter."
       ],
       [
-        "A refund is for 19.95. Pip’s summary reads “about twenty”.",
+        "A copy of a copy of a copy gets blurry.",
         "Where should the exact amount come from?",
         "The order record",
         "19.95 restored~A lookup preserves the cents that a loose summary dropped.",
@@ -831,7 +831,7 @@ const Chapters={
         "5 cents too much~The rounded number is convenient for conversation but wrong for a refund."
       ],
       [
-        "The first page of instructions stays the same all day. Only the last question changes.",
+        "The same first page, read again a hundred times a day.",
         "This system can reuse an identical prefix. Arrange the pages.",
         "Fixed rules first",
         "Prefix reused~The common beginning matches. Only the changing tail needs fresh work in this example.",
@@ -839,7 +839,7 @@ const Chapters={
         "Prefix changed~The very first tokens differ, so the shared rules no longer form a reusable start."
       ],
       [
-        "An oversized log crowds the actual question off the desk. One minute contains the fault.",
+        "One pasted file can cost more than the whole conversation.",
         "Keep the evidence and make space for the answer.",
         "Keep the fault interval",
         "Evidence fits~The relevant lines and nearby context fit alongside the question.",
@@ -847,7 +847,7 @@ const Chapters={
         "Cause lost~The last line says the service recovered. It omits what failed."
       ],
       [
-        "The clerk hands tomorrow’s shift one small folder. An exact order ID and an unresolved promise must survive.",
+        "The shift is over. Tomorrow another Pip sits here.",
         "Choose a handover that preserves both.",
         "Record ID plus reminder",
         "Both facts found~The exact record identifies the order. The reminder explains the next action.",
@@ -2563,7 +2563,7 @@ const Chapters={
     ],
     "pages": [
       [
-        "Every invoice follows the same four steps.",
+        "Some roads you know by heart. Others you have to find.",
         "Choose the simplest route.",
         "Fixed workflow",
         "Fixed workflow~The order is known and testable.",
@@ -2571,7 +2571,7 @@ const Chapters={
         "Replan every step~Extra decisions add cost and variation."
       ],
       [
-        "A search has no clear end.",
+        "Pip never gets tired. That is the problem.",
         "Give it brakes.",
         "Set a call budget",
         "Set a call budget~The worker must stop and report.",
@@ -2579,7 +2579,7 @@ const Chapters={
         "Wait for certainty~The loop might never finish."
       ],
       [
-        "Two tasks need the same file in sequence.",
+        "Three helpers sound faster than none.",
         "Avoid a collision.",
         "Serialize the edits",
         "Serialize the edits~The second sees the first change.",
@@ -2587,7 +2587,7 @@ const Chapters={
         "Write simultaneously~One edit can overwrite another."
       ],
       [
-        "A helper joins midway.",
+        "You hand over a job to somebody who wasn’t there.",
         "Send a useful handoff.",
         "Goal and findings",
         "Goal and findings~The helper knows what remains.",
@@ -2595,7 +2595,7 @@ const Chapters={
         "Only “continue”~The helper repeats earlier work."
       ],
       [
-        "The tool asks for a decision outside its scope.",
+        "The model only writes messages. Somebody has to act on them.",
         "Who resolves it?",
         "Responsible person",
         "Responsible person~The person with authority reviews the evidence.",
@@ -2603,7 +2603,7 @@ const Chapters={
         "The same loop~No new authority appears."
       ],
       [
-        "The agent finishes early.",
+        "“Done” is a word. It isn’t proof.",
         "Check its stopping condition.",
         "Verify the goal",
         "Verify the goal~A finished loop may still miss the task.",
@@ -3598,7 +3598,7 @@ const Chapters={
     ],
     "pages": [
       [
-        "A puppy sits, then jumps.",
+        "You can’t explain “sit” to a puppy. Today Pip is the puppy.",
         "Reward sitting.",
         "Treat at the sit",
         "Treat at the sit~The reward arrives with the right action.",
@@ -3606,7 +3606,7 @@ const Chapters={
         "Treat after jumping~The jump gets the credit."
       ],
       [
-        "Pip earns a star for each step.",
+        "Nobody gives Pip a map. It has to get its feet wet.",
         "Pip walks in circles.",
         "Reward reaching home",
         "Reward reaching home~Now the goal pays off.",
@@ -3614,7 +3614,7 @@ const Chapters={
         "Raise step reward~Circles become more profitable."
       ],
       [
-        "Only the last stone pays out.",
+        "The prize is at the very end. How does the first step know?",
         "Teach the first turn.",
         "Pass value backwards",
         "Pass value backwards~Earlier actions gain credit over trials.",
@@ -3622,7 +3622,7 @@ const Chapters={
         "Forget the route~The last stone stays a mystery."
       ],
       [
-        "The left trail pays two. Right is unexplored.",
+        "The left trail always pays. Is there something better?",
         "Learn what right offers.",
         "Try right once",
         "Try right once~Pip gains information.",
@@ -3630,7 +3630,7 @@ const Chapters={
         "Stay left forever~A better route may stay hidden."
       ],
       [
-        "A game offers endless practice rounds.",
+        "Learning by trying means falling a lot.",
         "Teach a new move.",
         "Try in simulation",
         "Try in simulation~Mistakes cost a restart.",
@@ -3638,7 +3638,7 @@ const Chapters={
         "Wait for a manual~No action gets feedback."
       ],
       [
-        "Pip collects coins but misses the boat.",
+        "A robot does what you pay for, not what you hope for.",
         "Fix the score.",
         "Reward boarding",
         "Reward boarding~The payoff matches the destination.",

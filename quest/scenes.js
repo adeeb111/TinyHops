@@ -48,12 +48,13 @@ const PictureBook=(()=>{
     <div class="pb-panel"></div><div class="pb-comment"><div aria-live="polite" class="pb-says"></div><button type="button" data-rewind aria-label="Reset scene">${IC('refresh-cw')}</button></div>`;
    const board=box.firstChild,field=board.firstChild,panel=box.querySelector('.pb-panel'),says=box.querySelector('.pb-says');
    if(index>=5)paint(board,id);
+   if(Machines[id])box.classList.add('mx');
    const q=s=>box.querySelector(s);
    const clean=s=>s.replace(/\bPip\b/g,()=>name);
    function note(s){says.textContent=clean(s)}
    let actionsMap={},moving=false;
    function stage(markup){
-     const actor='.pb-drag,.pb-player',before=field.querySelector(actor)?.getBoundingClientRect();
+     const actor='.pb-drag,.pb-player,.mx-pip',before=field.querySelector(actor)?.getBoundingClientRect();
      const focusKey=field.contains(document.activeElement)?document.activeElement.dataset.press:null;
      field.innerHTML=markup;
      if(focusKey!=null)field.querySelector('[data-press="'+focusKey+'"]')?.focus({preventScroll:true});
@@ -256,7 +257,7 @@ const PictureBook=(()=>{
      });
    }
    function doIt(key,val,el){if(!moving&&Object.hasOwn(actionsMap,key)){actionsMap[key](val,el)}}
-   box.onclick=e=>{const b=e.target.closest('[data-press]');if(b)doIt(b.dataset.press,null,b)};
+   box.onclick=e=>{const b=e.target.closest('[data-press]');if(b)doIt(b.dataset.press,b.dataset.val==null?null:+b.dataset.val,b)};
    box.oninput=e=>{const r=e.target;if(r.dataset.slide){r.previousElementSibling.querySelector('output').value=r.value+r.dataset.unit;doIt(r.dataset.slide,+r.value,r)}};
    function movable(done){
      let active=null;
@@ -277,8 +278,21 @@ const PictureBook=(()=>{
        }
      };
    }
+   // What a machine gets to draw with. An old timer never touches a new scene.
+   let turn=0;
+   function machinery(){
+     const mine=++turn;
+     Machines[id]({n,calm,robot,react,button,register,on:register,note,bars,
+       slider:(key,label,min,max,step,val,unit='')=>slider(key,label,min,max,step,val,unit),
+       seg:(key,labels,cur)=>`<span class="mx-seg" role="group">${labels.map((t,i)=>`<button type="button" data-press="${key}" data-val="${i}" aria-pressed="${i===+cur}">${t}</button>`).join('')}</span>`,
+       stage:html=>stage(clean(html)),
+       unit:()=>board.clientHeight/100||3.4,
+       later:(ms,f)=>setTimeout(()=>{if(mine===turn&&board.isConnected)f()},ms),
+       win:()=>{solved=true;record()}});
+   }
    function start(){
      board.dataset.mood='';actionsMap={};bars();note('');stage('');moving=false;
+     if(Machines[id]){solved=false;machinery();return}
      if(!city)[post,hill,signals,garden,trails][index]();
      else swap.forEach(k=>register('pick'+k,()=>choose(k)));
      drawDecision();

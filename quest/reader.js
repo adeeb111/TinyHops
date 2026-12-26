@@ -287,6 +287,7 @@ const StoryReader=(()=>{
      ask.append(node('b','',me.n+' wonders'),node('span','',clean(question)));
      query.append(portrait,ask);
      aside.append(query,node('p','',clean(answer)));
+     if(Machines[id])aside.hidden=true;
      const extra=body.querySelector(':scope > .do,:scope > .use,:scope > .mr,:scope > .seh,:scope > .mrq');
      const anchor=node('div','bk-example');
      const gameTitle=node('div','bk-mini','Try it with '+me.n);
@@ -300,7 +301,7 @@ const StoryReader=(()=>{
      }
      // Keep the alternate exercise available without burying the next paragraph.
      const challenge=body.querySelector(':scope > .do');
-     const lab=challenge&&typeof parts[n].do?.k==='function'&&Chapters[id].tile!=null;
+     const lab=!Machines[id]&&challenge&&typeof parts[n].do?.k==='function'&&Chapters[id].tile!=null;
      const fold=node('details','mr bk-extra');
      if(challenge){
        challenge.before(fold);
