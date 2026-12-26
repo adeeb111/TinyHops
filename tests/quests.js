@@ -20,6 +20,20 @@ async () => {
        const check=(v,t)=>{if(!v)failures.push(at+' '+t)};
        const checkMemo=()=>check(document.querySelectorAll('.st-memo li').length===(n===PARTS[id].length-1?3:0),'recap');
        const decide=val=>scene.querySelector('[data-decision="'+val+'"]').click();
+       if(KEPT[id]){
+         // A working scene: it has something to press, and Read holds only the text.
+         left+=(n%2);
+         check(scene.querySelector('.mx .pb-board')||scene.classList.contains('mx')||document.querySelector('.mx'),'working scene');
+         check(scene.querySelectorAll('[data-press],[data-slide]').length>0,'something to do');
+         checkMemo();
+         check($('#pn').getAttribute('href')||n===PARTS[id].length-1,'free navigation');
+         $('.bk-mode').click();
+         check(location.hash.endsWith('-read')&&!$('.pb-reader > .mv1, .pb-reader .bk-extra, .bk-notes'),'one picture per page');
+         check(document.documentElement.scrollWidth<=innerWidth,'read fit');
+         $('.bk-mode').click();
+         check(document.documentElement.scrollWidth<=innerWidth,'fit');
+         continue
+       }
        check(document.querySelectorAll('.pb [data-decision]').length===2,'two actions');
        if(scene.querySelector('[data-decision]').dataset.decision==='0')left++;
        if(n===PARTS[id].length-1)check($('.pb-finish')?.offsetWidth,'finish available in Play');
@@ -55,6 +69,6 @@ async () => {
    }
    if(Math.abs(left*2-PARTS[id].length)>1)failures.push(id+' unbalanced sides');
  }
- if(count!==566)failures.push(count+' pages');
+ if(count!==561)failures.push(count+' pages');
  return failures;
 }

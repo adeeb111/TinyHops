@@ -33,16 +33,6 @@ const Machines=(()=>{
   const star=(p,t='')=>at(X(p),Y(p),t?`<u>${esc(t)}</u>`:'','mx-star');
   const line=(p,k,c='')=>ink(beam([X(p),Y(p)],[X(pages[k]),Y(pages[k])],c));
   const S=[
-   ()=>{ // sounds sure, with or without knowing
-    const Q=[['What does a modem do?','It connects your home to the internet.',1,'True. Everybody writes about modems.'],['What is ERR-4471?','Your modem is too hot. Let it cool down.',0,'The help page says: signal lost, check the cable.'],['When is the shop open?','Every day from nine to six.',0,'The sign on the door says: closed on Monday.']];
-    let q=-1,seen=0,open=false;
-    const draw=()=>{stage(goal('Ask Pip something. Then check it.')+Q.map((v,i)=>hit(50,24+i*13,'q'+i,esc(v[0]),'mx-slip '+(q===i?'lit':''))).join('')+
-      (q<0?says(api,'Ask me anything!'):says(api,Q[q][1]))+(open?at(50,65,(Q[q][2]?IC('check'):IC('x'))+esc(Q[q][3]),'mx-truth '+(Q[q][2]?'ok':'no')):''));
-     bars(q>=0?button('check','Look up the truth'):'')};
-    Q.forEach((_,i)=>on('q'+i,()=>{q=i;open=false;draw();note('Pip sounds just as sure every time.')}));
-    on('check',()=>{open=true;seen|=1<<q;draw();api.react(Q[q][2]?'yay':'oops');note(Q[q][2]?'It read this many times, so it knows.':'It never read this, and it still gave an answer. The voice was the same.');if((seen&6)&&(seen&1))win()});
-    draw();note('It has read half the internet, but not the help pages of this company.')
-   },
    ()=>{ // the page on the desk decides
     let k=null;
     const draw=()=>{stage(goal('“What is ERR-4471?” Give Pip a page.')+keys.map((p,i)=>hit(17+i*22,33,'b'+p,book(pages[p],k===p?'dim':''),'mx-shelf')).join('')+
@@ -128,21 +118,6 @@ const Machines=(()=>{
     const run=(v,i=0)=>{mode=v;if(!i)delete res[v];draw(i);if(i<8)later(api.calm()?0:110,()=>run(v,i+1));else{res[v]=Q.filter(q=>find(q,v)===q[3]).length;draw();if(Object.keys(res).length===3)win();note(v===2?'Together they catch more than each one alone. Now you have a number to prove it.':'Red ones are questions where the wrong page came first.')}};
     ['Words','Meaning','Both'].forEach((_,i)=>on('t'+i,()=>run(i)));draw();bars(button('t0','Test words')+button('t1','Meaning')+button('t2','Both'));note('Run the same eight questions through each search.')
    },
-   ()=>{ // the whole line
-    const T=[['shield-check','Who asks?'],['search','Search'],['list-ordered','Read closely'],['file-text','Page on desk']];let on1=[1,1,1,1],broke=new Set;
-    const out=()=>!on1[3]?['It is too hot, I think.','no','Without the page it has to guess again.']:!on1[1]?['Here is a page about bills?','no','Nobody searched, so it got any page.']:!on1[0]?['Signal lost. By the way, your boss earns…','no','Right answer, and a secret came along with it.']:!on1[2]?['Signal lost… or was it the one with 4417?','no','Nobody read closely. Two pages look alike.']:['Signal lost, check the cable. See page “Error codes”.','ok','Every station did its part.'];
-    const draw=()=>{const r=out();stage(goal('Switch a station off. What breaks?')+ink(beam([12,43],[88,43],on1.every(Boolean)?'':'bad'))+T.map((t,i)=>hit(16+i*22.700,43,'s'+i,IC(t[0])+`<small>${t[1]}</small>`,'mx-station '+(on1[i]?'lit':'off'))).join('')+at(50,24,'“modem shows ERR-4471”','mx-tag big')+says(api,r[0],r[1]));return r};
-    T.forEach((_,i)=>on('s'+i,()=>{on1[i]=1-on1[i];const r=draw();if(!on1[i])broke.add(i);api.react(r[1]==='ok'?'yay':'oops');note(r[2]);if(broke.size>2&&on1.every(Boolean))win()}));
-    draw();note('One question runs through the line. Tap a station to switch it off.')
-   },
-   ()=>{ // build a question
-    const W=[['modem',null],['ERR-4471',[72,34]],['crawling',[24,36]],['bill',[76,76]],['address',[25,78]]];let use=new Set([0,1]);
-    const draw=()=>{const u=[...use],t=u.map(i=>W[i][0]).join(' '),pts=u.map(i=>W[i][1]).filter(Boolean),p=pts.length?{x:pts.reduce((s,v)=>s+v[0],0)/pts.length,y:pts.reduce((s,v)=>s+v[1],0)/pts.length}:{x:50,y:50};
-     const w=byWords(t).filter(v=>v[1]>.05).map(v=>v[0]),m=byMeaning(p).map(v=>v[0]),pt=k=>1000*((w.includes(k)?1/(61+w.indexOf(k)):0)+(pts.length?1/(61+m.indexOf(k)):0)),r=keys.slice().sort((a,b)=>pt(b)-pt(a));
-     stage(goal('Build a question from words.')+W.map((v,i)=>hit([20,52,82,32,68][i],i<3?22:33,'w'+i,v[0],'mx-word '+(use.has(i)?'lit':''))).join('')+r.map((k,i)=>at(50,45+i*8.300,meter(pages[k].t,pt(k),34,pt(k).toFixed(1),i?'':'lit'),'mx-wide')).join('')+says(api,u.length?esc(pages[r[0]].say):'Ask me something.'));return r[0]};
-    let tops=new Set(['err']);W.forEach((_,i)=>on('w'+i,()=>{use.has(i)?use.delete(i):use.add(i);const k=draw();tops.add(k);if(tops.size>2)win();note(use.size?pages[k].t+' leads now. Both searches gave points for their places.':'No words, no search.')}));
-    draw();note('Tap words on and off. The two searches run again each time.')
-   },
    ()=>{ // nothing close enough
     const Q=[['What is ERR-4471?',{x:70,y:42},'err'],['Internet is crawling',{x:32,y:46},'slow'],['Do you sell bicycles?',{x:50,y:56},null]];let q=0,r=60;
     const res=i=>{const [k,d]=byMeaning(Q[i][1])[0];return d<=r?k:null};
@@ -151,6 +126,13 @@ const Machines=(()=>{
     on('r',v=>{r=v;const ok=draw();note([0,1,2].every(i=>res(i)===Q[i][2])?'All three are right now. Two answers, and one honest “I can’t find that”.':ok?'Good for this question. Check the other two.':res(q)?'It took a page that has nothing to do with it.':'Now it is too strict. The page was there.')});
     on('n',()=>{q=(q+1)%3;draw();note(Q[q][2]?'There is a page for this one.':'No page is about bicycles. What does Pip do?')});
     draw();note('Pip takes the nearest page, even when it is far away. Set a limit that works for all three.')
+   },
+   ()=>{ // the whole line
+    const T=[['shield-check','Who asks?'],['search','Search'],['list-ordered','Read closely'],['file-text','Page on desk']];let on1=[1,1,1,1],broke=new Set;
+    const out=()=>!on1[3]?['It is too hot, I think.','no','Without the page it has to guess again.']:!on1[1]?['Here is a page about bills?','no','Nobody searched, so it got any page.']:!on1[0]?['Signal lost. By the way, your boss earns…','no','Right answer, and a secret came along with it.']:!on1[2]?['Signal lost… or was it the one with 4417?','no','Nobody read closely. Two pages look alike.']:['Signal lost, check the cable. See page “Error codes”.','ok','Every station did its part.'];
+    const draw=()=>{const r=out();stage(goal('Switch a station off. What breaks?')+ink(beam([12,43],[88,43],on1.every(Boolean)?'':'bad'))+T.map((t,i)=>hit(16+i*22.700,43,'s'+i,IC(t[0])+`<small>${t[1]}</small>`,'mx-station '+(on1[i]?'lit':'off'))).join('')+at(50,24,'“modem shows ERR-4471”','mx-tag big')+says(api,r[0],r[1]));return r};
+    T.forEach((_,i)=>on('s'+i,()=>{on1[i]=1-on1[i];const r=draw();if(!on1[i])broke.add(i);api.react(r[1]==='ok'?'yay':'oops');note(r[2]);if(broke.size>2&&on1.every(Boolean))win()}));
+    draw();note('One question runs through the line. Tap a station to switch it off.')
    }
   ];
   S[n]()
@@ -163,15 +145,6 @@ const Machines=(()=>{
   // A stack of sheets on the desk. The height of a sheet is its size.
   const desk=(list,cap,o={})=>{let y=0;const H=o.h||50,b=o.bottom||74;return `<div class="mx-pile" style="left:${o.x||50}%;top:${b-H}%;height:${H}%;width:${o.w||54}%"><s></s>${list.map((s,i)=>{const h=s.s/cap*100,v=`<${o.tap?'button type="button" data-press="p'+i+'"':'div'} class="mx-sheet ${s.c||''} ${y+s.s>cap?'over':''} ${h*H/50<7?'thin':''}" style="bottom:${y/cap*100}%;height:${h}%;--c:${s.col||tone[i%6]}"><span>${s.t}</span></${o.tap?'button':'div'}>`;y+=s.s;return v}).join('')}</div>`};
   const S=[
-   ()=>{ // the room empties the desk
-    let d=[],asked=0,left=false;
-    const draw=(t,m)=>{stage(goal('Will Pip know your name?')+desk(d,6)+says(api,t||'Hello!',m));bars(button('hi','“I’m Sam”',d.some(s=>s.k)?'soft':'')+button('go','Leave the room','soft')+button('ask','“Who am I?”','soft')+(left&&!d.length?button('back','Bring the old chat'):''))};
-    on('hi',()=>{if(!d.some(s=>s.k))d.push({t:'You: I’m Sam',s:1.6,k:1});draw('Nice to meet you, Sam!','ok');note('It is on the desk now.')});
-    on('go',()=>{left=d.some(s=>s.k)||left;d=[];draw('…');note('You walked out, and the desk was cleared. Nothing stays in its head.')});
-    on('back',()=>{d=[{t:'You: I’m Sam',s:1.6,k:1},{t:'Pip: Nice to meet you!',s:1.6}];draw('Let me read this first…');note('This is what the chat app does for you, every time.')});
-    on('ask',()=>{const k=d.some(s=>s.k);draw(k?'You are Sam. It says so here.':'I have no idea. Have we met?',k?'ok':'no');api.react(k?'yay':'oops');note(k?left?'It didn’t remember. It read it again.':'Easy, the sheet is right there. Now leave the room and ask again.':'The desk is empty, so Pip can’t know.');if(k&&left)win()});
-    draw();note('Tell Pip your name, leave the room, and come back.')
-   },
    ()=>{ // choose what is sent
     const L=[['You: Two coffees and a tea.',1],['Pip: Ordered!',0],['You: Nice weather today.',0],['You: The same as before, please.',2]];let use=new Set([3]);
     const draw=()=>{const k=use.has(0)&&use.has(3);stage(goal('What does the app send along?')+L.map((l,i)=>hit(50,24+i*11.500,'l'+i,(use.has(i)?IC('check'):'')+esc(l[0]),'mx-slip left '+(use.has(i)?'lit':'dim'))).join('')+says(api,k?'Two coffees and a tea, coming up!':use.has(3)?'The same as… what, please?':'Hello?',k?'ok':'no'));return k};
@@ -228,23 +201,6 @@ const Machines=(()=>{
     const draw=()=>{let same=true;const c=cost();stage(goal('The second request. What is still the same?')+o.map((k,i)=>{if(C[k][2])same=false;return hit(50,24+i*10.500,'u'+k,`<b>${i?IC('arrow-up'):''}</b>${C[k][0]}<em>${same?'reused':'read again'}</em>`,'mx-row wide '+(same?'lit':''),'Move '+C[k][0]+' up')}).join('')+at(50,68.500,meter('Price',c,65,c<20?'cheap':c>64?'full price':'still high',c<20?'':'low'),'mx-wide')+says(api,c<20?'I know this part already!':C[o[0]][2]?'The first line changed, so I start over.':'I know the start. The rest I read again.',c<20?'ok':'no'));return c};
     Object.keys(C).forEach(k=>on('u'+k,()=>{const i=o.indexOf(k);if(i){[o[i-1],o[i]]=[o[i],o[i-1]]}const c=draw();if(c<20){win();api.react('yay')}note(c<20?'What never changes is on top. Pip reads only the end again.':'It can reuse the top, up to the first thing that changed.')}));
     draw();note('Tap a line to move it up. Get the price down.')
-   },
-   ()=>{ // the whole bill
-    let t=10,log=1,drop=0,cache=0;
-    const run=(L=log,D=drop,Ca=cache)=>{let seen=0,sum=0;return Array.from({length:t},(_,i)=>{const k=i+1,size=.5*k+(L&&k>=3&&!(D&&k>5)?20:0);const old=D&&k===6?1:seen;const pay=Ca?Math.min(old,size)*.1+Math.max(0,size-old):size;seen=size;sum+=pay;return [size,pay,sum]})};
-    const draw=()=>{const r=run(),end=r.at(-1)[2],m=30;stage(goal('Paste a log, and get the bill down again.')+`<div class="mx-bill">${r.map(v=>`<i><s style="height:${v[0]/m*100}%"></s><b style="height:${v[1]/m*100}%"></b></i>`).join('')}</div>`+at(50,67,meter('Paid',end,t*30,Math.round(end)+' thousand',end>60?'low':''),'mx-wide')+says(api,end>60?'I read that log again and again…':log?'Same log, small bill.':'Only talking. That is cheap.',end>60?'no':'ok'));
-     bars(slider('t','Questions',4,16,1,t)+button('log',log?'Log: pasted':'Log: none',log?'':'soft')+button('drop',drop?'Removed after 5':'Stays in the chat',drop?'':'soft')+button('cache',cache?'Cache: on':'Cache: off',cache?'':'soft'));return end};
-    const tell=()=>{const e=draw();if(log&&e<60){win();api.react('yay')}note(log?e<60?'The log came once, was used, and didn’t follow you around.':'The pale bars are on the desk. The gold part is what you pay.':'Without the log, hardly anything to pay.')};
-    on('t',v=>{t=v;tell()});on('log',()=>{log=1-log;tell()});on('drop',()=>{drop=1-drop;tell()});on('cache',()=>{cache=1-cache;tell()});draw();note('The log is on the desk from question 3 on, and you pay for it every time.')
-   },
-   ()=>{ // the handover
-    const N1=[['Order 1182',1],['Refund by 8 March',2],['Customer: Nadia',3],['We had a nice chat',0],['Something about money',0],['The whole log',0]],Q=[['Which order?','1182.'],['What did we promise?','A refund by 8 March.'],['Who is it for?','Nadia.']];let use=[],q=-1;
-    const know=i=>use.some(u=>N1[u][1]===i+1);
-    const draw=()=>{stage(goal(q<0?'Pack three notes for the next shift.':'“'+Q[q][0]+'”')+N1.map((v,i)=>hit(i%2?73:27,24+Math.floor(i/2)*13,'n'+i,v[0],'mx-slip small '+(use.includes(i)?'lit':''))).join('')+at(50,64,Q.map((_,i)=>`<span class="mx-lamp ${i<=q?know(i)?'ok':'no':''}">${i<=q?IC(know(i)?'check':'x'):'?'}</span>`).join(''),'mx-lamps')+says(api,q<0?use.length+' of 3 notes in the folder.':know(q)?Q[q][1]:'It isn’t in the folder.',q<0?'':know(q)?'ok':'no'));
-     bars(button('go',q<0?'Hand it over':q<2?'Next question':'Pack again'))};
-    N1.forEach((_,i)=>on('n'+i,()=>{if(q>=0){q=-1}use.includes(i)?use=use.filter(v=>v!==i):use.length<3?use.push(i):use=[...use.slice(1),i];draw();note('Three fit. The next shift knows nothing else.')}));
-    on('go',()=>{if(!use.length){note('Put some notes in first.');return}if(q===2){q=-1;draw();note('Change the notes and try again.');return}q++;draw();api.react(know(q)?'yay':'oops');note(know(q)?'It was on the desk, so Pip knows it.':'What isn’t on the desk doesn’t exist for Pip.');if(q===2&&[0,1,2].every(know))win()});
-    draw();note('Tap the notes that tomorrow’s Pip can’t do without.')
    }
   ];
   S[n]()

@@ -573,21 +573,13 @@ const Chapters={
   "rag": {
     "place": "City archives",
     "remember": [
-      "Retrieve evidence the reader may access before writing a reply.",
-      "Use exact search for codes and meaning for paraphrases.",
-      "Check retrieval and the final answer separately."
+      "A model guesses when it has nothing to look at.",
+      "Search by words and by meaning, and merge the two lists.",
+      "Test the search first. If the page isn’t found, no model can help."
     ],
     "pages": [
       [
-        "Pip has read half the internet. It has never seen the repair book of this company.",
-        "The manual is missing. What should the desk tell Sam?",
-        "Ask for the page",
-        "Case stays open~Pip asks for evidence before recommending a repair.",
-        "Guess overheating",
-        "Wrong repair~The technician checks the temperature. The real problem is a lost signal."
-      ],
-      [
-        "A new colleague doesn’t need school. He needs the right page on his desk.",
+        "Pip has read half the internet, but never the repair book of this company.",
         "Choose a page for ERR-4471.",
         "Provider error list",
         "Lost signal~The exact entry gives Pip evidence to explain the flashing light.",
@@ -659,28 +651,20 @@ const Chapters={
         "False pass~The search succeeded, so the wrong answer went uncounted."
       ],
       [
-        "One question, from the front door to the answer.",
-        "Choose the order of the work.",
-        "Find, read, answer",
-        "Source on desk~The answer can use the page that supports it.",
-        "Answer, then find",
-        "Guess already written~Attaching a page afterward does not make an unsupported answer true."
-      ],
-      [
-        "Change one word, and another page may win.",
-        "Find out why the winner changed.",
-        "Compare both rankings",
-        "Movement traced~The separate lists show which search moved the page and how that affected the merge.",
-        "Inspect only the winner",
-        "Cause unknown~The top result alone cannot show which ranking changed."
-      ],
-      [
         "The library closes in a minute. Three more visitors.",
         "What goes into the final reply?",
         "State the gap",
         "Missing entry logged~Pip asks for the missing page and records the code as a future test.",
         "Use the nearest code",
         "Wrong fault assigned~Similarity found a neighbour. It never established that the codes share a meaning."
+      ],
+      [
+        "One question, from the front door to the answer.",
+        "Choose the order of the work.",
+        "Find, read, answer",
+        "Source on desk~The answer can use the page that supports it.",
+        "Answer, then find",
+        "Guess already written~Attaching a page afterward does not make an unsupported answer true."
       ]
     ]
   },
@@ -769,21 +753,13 @@ const Chapters={
   "context": {
     "place": "The records desk",
     "remember": [
-      "The model can use what reaches its current window.",
-      "Reserve room for a reply and trim irrelevant history.",
-      "Keep exact facts in records you can retrieve."
+      "A model sees what is on its desk, and nothing else.",
+      "Every question brings the whole desk along again, so long chats get expensive.",
+      "Keep facts in a database, and put what never changes at the top."
     ],
     "pages": [
       [
-        "Pip is smart and friendly. It also forgets everything once you leave the room.",
-        "What must travel into a fresh chat for the clerk to know Sam’s name?",
-        "Bring the introduction",
-        "Hello, Sam~The name is now present in the material the model can read.",
-        "Bring only “Hi again”",
-        "Name unknown~The greeting hints at a past conversation without supplying the name."
-      ],
-      [
-        "The customer wants “the same as before”. Before what?",
+        "Pip forgets everything once you leave. The customer wants “the same as before”.",
         "Give the clerk enough information to repeat the order.",
         "Include the old order",
         "Order identified~The reference now points to a visible message.",
@@ -837,22 +813,6 @@ const Chapters={
         "Prefix reused~The common beginning matches. Only the changing tail needs fresh work in this example.",
         "New question first",
         "Prefix changed~The very first tokens differ, so the shared rules no longer form a reusable start."
-      ],
-      [
-        "One pasted file can cost more than the whole conversation.",
-        "Keep the evidence and make space for the answer.",
-        "Keep the fault interval",
-        "Evidence fits~The relevant lines and nearby context fit alongside the question.",
-        "Keep only the last line",
-        "Cause lost~The last line says the service recovered. It omits what failed."
-      ],
-      [
-        "The shift is over. Tomorrow another Pip sits here.",
-        "Choose a handover that preserves both.",
-        "Record ID plus reminder",
-        "Both facts found~The exact record identifies the order. The reminder explains the next action.",
-        "“Customer needs help”",
-        "Order untraceable~The short summary lost both the identifier and the promise."
       ]
     ]
   },
@@ -2557,9 +2517,9 @@ const Chapters={
     "place": "The control room",
     "tile": 9,
     "remember": [
-      "Prefer a fixed workflow for predictable steps.",
-      "Put limits on open-ended loops.",
-      "Pass goals and evidence to helpers."
+      "The way is known? Build a workflow. It must be found? Build an agent, with brakes.",
+      "Helpers are worth it when the parts are independent.",
+      "Let something other than the agent check that the job is done."
     ],
     "pages": [
       [
@@ -3592,9 +3552,9 @@ const Chapters={
     "place": "The reward trail",
     "tile": 14,
     "remember": [
-      "Actions earn feedback.",
-      "Later rewards can guide earlier actions.",
-      "Balance exploration with known rewards."
+      "No rules and no right answers. Only a reward, often a late one.",
+      "Hope moves backwards, from the goal to the start.",
+      "You get what you reward, and not what you meant."
     ],
     "pages": [
       [
