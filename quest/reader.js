@@ -202,8 +202,6 @@ const StoryReader=(()=>{
    const tools=node('div','bk-tools');
    const label=node('button','bk-size','Aa');
    label.type='button';label.setAttribute('aria-label','Change reading text size');
-   const toggle=node('button','bk-mode');
-   toggle.type='button';
    const chapter=node('details','bk-chapter');
    const toc=node('summary','bk-toc',(n+1)+' / '+parts.length);
    toc.setAttribute('aria-label','Page '+(n+1)+' of '+parts.length+'. Choose a page.');
@@ -249,7 +247,6 @@ const StoryReader=(()=>{
    details.append(node('div','bk-label',lesson));
    h.before(details);
    if(reader){
-     tools.append(toggle);
      const [lead,task,yes,right,no,wrong]=Chapters[id].pages[n];
      const [opening,question,answer]=city?[lead,'What if I choose “'+no+'”?',wrong.split('~')[1]]:stories[id][n];
      page.classList.add('bk-story');
@@ -277,8 +274,12 @@ const StoryReader=(()=>{
        intro.prepend(token);
        intro.classList.add('bk-illustrated','st-lead')
      }
-     h.after(intro);
-     // Use the existing controls so switching between the two views never resets a simulation.
+     // The first five lessons open their story in the text, above the paragraphs.
+     if(city)h.after(intro);
+     else{
+       reader.querySelector('summary').after(intro);
+       const art=details.querySelector('.bk-art');if(art)intro.before(art)
+     }
      const aside=node('details','bk-notes');
      const query=node('summary','');
      const portrait=node('span','st-portrait');portrait.innerHTML=PictureBook.robot();
@@ -288,11 +289,8 @@ const StoryReader=(()=>{
      query.append(portrait,ask);
      aside.append(query,node('p','',clean(answer)));
      const extra=body.querySelector(':scope > .do,:scope > .use,:scope > .mr,:scope > .seh,:scope > .mrq');
-     const anchor=node('div','bk-example');
-     const gameTitle=node('div','bk-mini','Try it with '+me.n);
-     anchor.append(gameTitle);
      const insert=extra||body.querySelector(':scope > .pb-finish');
-     body.insertBefore(anchor,insert);if(!Machines[id])anchor.after(aside);
+     if(!Machines[id])body.insertBefore(aside,insert);
      body.querySelector(':scope > svg')?.remove();
      // Keep the alternate exercise available without burying the next paragraph.
      const challenge=body.querySelector(':scope > .do');
@@ -302,58 +300,38 @@ const StoryReader=(()=>{
        challenge.before(fold);
        fold.append(node('summary','',lab?'Try the simulation':'Another way to try it'),challenge)
      }
-     // Keep the live controls, event listeners and current experiment across mode switches.
      const movie=Chapters[id].tile!=null&&body.querySelector(':scope > .mv1');
-     const film=node('details','mr bk-film');
-     const slot=document.createComment('Original animation position');
-     if(movie){
-       film.append(node('summary','','Watch it happen'));
-       movie.before(slot)
-     }
-     const bottom=view.querySelector('#pn');
-     // Keep the same live scene and companion across the two views.
-     page.classList.add('bk-open');
+     page.classList.add('bk-open','st-playing');
      if(city)page.classList.add('st-city');
-     const memo=page.querySelector('.st-memo');
-     const finish=reader.querySelector('.pb-finish, .fnd');
-     if(memo)reader.before(memo);
-
-     function sync(open,manual){
-       page.classList.toggle('st-playing',!open);
-       label.hidden=!open;
-       toggle.textContent=open?'Play':'Read';
-       toggle.setAttribute('aria-label',open?'Go back to the scene':'Read the full explanation');
-       if(open)anchor.append(scene);else reader.before(scene);
-       if(memo){
-         if(open)anchor.before(memo);else scene.after(memo);
-         if(finish)memo.after(finish)
-       }
-       if(lab){
-         if(open)aside.after(fold);else scene.after(fold)
-       }
-       if(movie){
-         if(open){
-           slot.after(movie);film.remove();
-         }else{
-           scene.after(film);film.append(movie)
-         }
-       }
+     // One page in one order: scene, extras, explanation, points. Opening the
+     // explanation adds text below. Nothing above it moves or changes.
+     const finish=reader.querySelector('.pb-finish, .fnd'),memo=page.querySelector('.st-memo');
+     reader.before(scene);
+     if(lab)scene.after(fold);
+     if(movie){
+       const film=node('details','mr bk-film');
+       film.append(node('summary','','Watch it happen'),movie);
+       scene.after(film)
+     }
+     if(memo){
+       reader.after(memo);
+       if(finish)memo.after(finish)
+     }
+     const heading=reader.querySelector('summary');
+     // Whoever opens the text on one page finds it open on the next one.
+     function sync(){
+       const open=reader.open;
        const links=[...segs.querySelectorAll('a'),...view.querySelectorAll('.pnav a'),...list.querySelectorAll('a')];
        links.forEach(a=>{if(a.hash.startsWith('#learn-'))a.setAttribute('href',a.hash.replace(/-read$/,'')+(open?'-read':''))});
-       if(!last&&bottom)bottom.textContent=open?'Next page':'Next';
-       if(manual){
-         try{history.replaceState(history.state,'',href(n)+(open?'-read':''))}catch{}
-         h.focus({preventScroll:true});
-         window.scrollTo({top:0,behavior:'instant'});
-       }
      }
-     const flip=()=>{reader.open=!reader.open;sync(reader.open,true)};
-     reader.querySelector('summary').onclick=e=>{e.preventDefault();flip()};
-     toggle.onclick=flip;
+     heading.onclick=e=>{
+       e.preventDefault();reader.open=!reader.open;sync();
+       try{history.replaceState(history.state,'',href(n)+(reader.open?'-read':''))}catch{}
+     };
      const practice=location.hash.endsWith('-practice');
      if(practice&&challenge)challenge.closest('details').open=true;
      reader.open=practice||location.hash.endsWith('-read')||/-x\d+$/.test(location.hash);
-     sync(reader.open,false);
+     sync();
      if(practice&&challenge)requestAnimationFrame(()=>challenge.scrollIntoView({block:'center'}))
    }else{
      page.classList.add('bk-open','bk-standard');

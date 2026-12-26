@@ -47,9 +47,9 @@ async def main():
         d=await g.evaluate("(()=>{for(const k in PARTS)for(let i=0;i<PARTS[k].length;i++){const d=PARTS[k][i].do;if(d&&!LATE(k,i)&&JSON.stringify(d).includes('\"pick\"'))return [k,i+1,Object.keys(d)]}})()")
         await go(f'learn-{d[0]}-{d[1]}'); n=await g.locator('.do [data-o1]').count()
         async def open_task():
-            if await g.locator('.bk-mode').count():
+            if await g.locator('.pb-reader>summary').count():
                 if not await g.locator('.pb-reader[open]').count():
-                    await g.click('.bk-mode')
+                    await g.click('.pb-reader>summary')
                 if await g.locator('.bk-extra:not([open])').count():
                     await g.click('.bk-extra>summary')
         await open_task()

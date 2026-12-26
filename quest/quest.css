@@ -227,9 +227,7 @@ body:has(.bk-open) #bar,body:has(.bk-open) .pnav{background:var(--paper)}
 #reading-start>details>p:not(.fallback-intro){clear:both}
 
 /* Both views use one paper palette, type scale, live scene and companion. */
-.bk-open.st-playing .pb-reader:not([open]){display:block}
 .bk-open.st-playing .pb-reader>summary{display:flex;color:var(--chapter)}
-.bk-open.st-playing .bk-heading .bk-art,.bk-open.st-playing:not(.st-city) .bk-intro{display:none}
 .bk-open.st-playing .bk-label{margin:2px 0 6px}
 .pt .bk-story.st-playing h1{font-size:clamp(25px,6vw,34px);margin-bottom:12px}
 .bk-open.st-playing .pb{max-width:510px;margin-inline:auto}
@@ -239,7 +237,8 @@ body:has(.bk-open) #bar,body:has(.bk-open) .pnav{background:var(--paper)}
 .bk-story .pb-says{font:400 17px/1.45 var(--bookfont)}
 .bk-story .pb-tap{font-family:var(--bookfont);border-radius:9px}
 .bk-story .pb-board:not(.st-board):before{filter:saturate(.82) sepia(.12)}
-.bk-story .pb-reader:not([open])>summary{margin-top:14px}
+.bk-story .pb-reader>summary{margin-top:14px}
+.bk-story .pb-reader[open]>summary{margin-bottom:6px}
 .st-portrait,.qm-pip{container-type:inline-size;position:relative}
 .st-portrait{width:48px;flex:none}
 .qm a.qm-pip{width:64px}
@@ -465,3 +464,4 @@ button.mx-at:focus-visible,.mx-seg button:focus-visible{outline:3px solid #ffd87
 .pb button.mx-slip:not(.left){display:flex;align-items:center;justify-content:center;gap:.45em;min-height:34px}
 .pb button.mx-slip.small{font-size:.88em}
 .mx-sheet.thin span{display:none}
+.pb-reader>.bk-art{margin:4px 0 20px}

@@ -27,10 +27,12 @@ async () => {
          check(scene.querySelectorAll('[data-press],[data-slide]').length>0,'something to do');
          checkMemo();
          check($('#pn').getAttribute('href')||n===PARTS[id].length-1,'free navigation');
-         $('.bk-mode').click();
+         const top=scene.getBoundingClientRect().top,head=$('.pt h1').getBoundingClientRect().height;
+         $('.pb-reader>summary').click();
+         check(scene.getBoundingClientRect().top===top&&$('.pt h1').getBoundingClientRect().height===head,'nothing moves');
          check(location.hash.endsWith('-read')&&!$('.pb-reader > .mv1, .pb-reader .bk-extra, .bk-notes'),'one picture per page');
          check(document.documentElement.scrollWidth<=innerWidth,'read fit');
-         $('.bk-mode').click();
+         $('.pb-reader>summary').click();
          check(document.documentElement.scrollWidth<=innerWidth,'fit');
          continue
        }
@@ -50,17 +52,17 @@ async () => {
        decide(1);
        check(scene.dataset.outcome==='retry'&&!JSON.parse(localStorage.getItem('claude-study-lab-v1')).game[k],'incorrect choice');
        check(scene.innerText.includes(Chapters[id].pages[n][5].split('~')[1]),'explanation');
-       $('.bk-mode').click();
+       $('.pb-reader>summary').click();
        checkMemo();
-       if(movie)check(movie===$('.pb-reader > .mv1'),'shared animation');
-       if(lab)check(lab===$('.pb-reader .bk-extra .do'),'shared simulation');
-       check(scene===$('.bk-example .pb')&&scene.dataset.outcome==='retry'&&location.hash.endsWith('-read'),'shared state');
+       if(movie)check(movie===$('.bk-film > .mv1'),'animation stays');
+       check(scene===$('.pb')&&!scene.closest('.pb-reader')&&scene.dataset.outcome==='retry'&&location.hash.endsWith('-read'),'scene stays');
+       check($('.pb-reader').open,'text opens');
        check(scene.querySelector('.pb-bot .story-pip'),'same robot');
        check(document.documentElement.scrollWidth<=innerWidth,'read fit');
        decide(0);
        check(scene.dataset.outcome==='pass'&&JSON.parse(localStorage.getItem('claude-study-lab-v1')).game[k]===1,'retry');
        check(scene.innerText.includes(Chapters[id].pages[n][3].split('~')[1]),'success message');
-       $('.bk-mode').click();
+       $('.pb-reader>summary').click();
        check(scene===$('.pb')&&scene.dataset.outcome==='pass','return to game');
        $('[data-rewind]').click();
        check(!scene.dataset.outcome&&JSON.parse(localStorage.getItem('claude-study-lab-v1')).game[k]===1,'reset retains saved progress');
