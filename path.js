@@ -86,42 +86,102 @@ studio:['Could you design all of it?','You choose the parts, and defend them.']}
 MINS={singular:519,hire:504,a2a:370,ap2:357,agui:327,protos:392,onto:324,rules:331,cause:263,rl:435,easy:270,worldm:354,cogarch:322,neurosym:333,squeeze:361,reflect:281,swarm:298,trust:356,shrink:322,interp:351,fool:346,evolve:325,selfimp:377,agi:306,limits:304,clip:420,whatai:680,learns:625,neural:707,words:573,models:899,delegate:355,verify:336,safety:353,career:355,breakin:535,banks:540,aisec:713,mind:454,values:455,rag:628,prompts:1252,context:946,evals:1021,gpt:846,gptsys:879,gemini:873,serving:851,open:677,small:470,paper:770,tinyown:577,bigown:618,yours:972,diffusion:374,voice:183,search:311,stream:237,forget:270,belief:250,langs:956,api:382,agentic:743,tools:292,agents:280,skills:839,memory:572,mcpwire:411,higgs:238,code:387,frames:294,studio:242,made:232,anatomy:408,adeebometer:205,pdfbrick:206,veraxfer:219,scenebrick:250,lifethrift:211,topogram:224,mindbot:340,doors:299},
 // words read at 180 a minute, and a little time for each exercise
 minOf=id=>Math.max(2,Math.round((MINS[id]||400)/180+.35*(PARTS[id]?.length||5))),
-PWHO=['nadia','omar','bot','june','tom','ines'],POFF=[0,46,66,46,0,-46,-66,-46],
+PWHO=['nadia','omar','bot','june','tom','ines'],
 
 TRAIL=({st,done,ic,bar,HP,goal})=>{
  const S=st,T=id=>MODS.find(m=>m.id==id).t,went=id=>(PARTS[id]||[]).filter((_,i)=>PSEEN(id,i,S())).length,begun=()=>Object.keys(S().part).length||Object.keys(S().best).length,
  // where you are: the lesson you left open, or the first one you haven't finished
- cur=()=>{let l='';try{l=localStorage.getItem('at-last')||''}catch(e){}return ORDER.includes(l)&&!done(l)?l:ORDER.find(x=>!done(x))},
+ cur=()=>{const b=Quest.bookmark(S());return b.review?undefined:b.id},
  // something to do at the end of each part of the way
  treat=u=>{for(const l of u[2]){const c=CASEOF(l);if(c)return['#fix-'+c.id,'Repair it: '+c.t,S().fix[c.id]]}for(const l of u[2])if(LABF[l])return['#way-'+LABF[l],LABX[LABF[l]][0],S().part['way.'+LABF[l]]];return u[3]=='image'||u[3]=='compass'?['#way-net','Train a network',S().part['way.net']]:u[3]=='building-2'?['#way-plan','Design challenges',S().part['way.plan']]:null},LABF={rag:'raglab',agents:'build',small:'models',gpt:'net',tinyown:'net'},
- link=(a,b,on)=>`<svg class="lk" viewBox="0 0 320 34" aria-hidden="true"><path d="M${160+a} 2C${160+a} 20 ${160+b} 14 ${160+b} 32" class="${on?'on':''}"/></svg>`,
- card=(id,n,k)=>{const g=went(id),N=PARTS[id].length;return `<div class="hcd"><p class="sm">Lesson ${n} · ${minOf(id)} minutes</p><h3>${HOOK[id][0]}</h3><p>${HOOK[id][1]}</p>${g?bar(g/N*100):''}<a class="btn" href="#learn-${id}">${done(id)?'Read it again':g?'Continue':'Start'}</a>${(S().best[id]||0)>=66?'':`<button type="button" class="qk" data-fin="${id}">${done(id)?'Mark as not finished':'Mark as finished'}</button>`}</div>`},
- stop=(id,i,c,open,prev)=>{const x=POFF[i%8],n=ORDER.indexOf(id)+1,d=done(id),is=id==c,g=went(id)/PARTS[id].length,big=Math.abs(x)==66,R=2*Math.PI*40;
-  return `${i?link(prev,x,d||is):''}<li class="${d?'dn2':is?'cu':''}${open?' op':''}" id="hop-${id}" style="--x:${x}px"><button type="button" data-hop="${id}" aria-expanded="${!!open}" aria-label="Lesson ${n}: ${HOOK[id][0]}${d?', done':is?', next':''}"><svg class="rg" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="40"/>${g&&!d?`<circle cx="44" cy="44" r="40" class="g" stroke-dasharray="${g*R} ${R}" transform="rotate(-90 44 44)"/>`:''}</svg><span class="nd">${d?ic('ok'):lic(id)}</span></button>${big?`<svg class="vz who" viewBox="0 0 70 84" aria-hidden="true" style="${x>0?'left':'right'}:calc(50% - 150px)">${CH(35,78,PWHO[n%6],is?'ok':'ok',x>0?3:-3,1.15)}</svg>`:''}${open?card(id,n,is):`<p class="hl">${HOOK[id][0]}</p>`}</li>`},
- unit=(t,u,k,c,op)=>{const L=u[2];let i=0,p=0;const T0=treat(u),x=POFF[L.length%8];return `<section class="un" aria-label="${u[0]}"><div class="ub"><p>${TRACKS[t][0]}, part ${k+1} of ${TRACKS[t][4].length}</p><h2>${u[0].split(':')[0]}</h2></div><ol>${L.map(id=>{const h=stop(id,i,c,id==op,p);p=POFF[i%8];i++;return h}).join('')}${T0?`${link(p,x,0)}<li class="tr ${T0[2]?'dn2':''}" style="--x:${x}px"><a href="${T0[0]}" aria-label="${VE(T0[1])}"><span class="nd">${IC(T0[0].startsWith('#fix')?XI.bug:XI.lab)}</span></a><p class="hl">${VE(T0[1])}</p></li>`:''}</ol></section>`},
- // the last step: the exams, for people who want the certificate
- exams=()=>fold(ic('exam'),'Claude exam prep','The last step, if you want the certificate',`<ul class="mods">${EXAMS.map((e,i)=>row('#exam-'+i,ic(S().best['exam-'+e[1]]>=70?'ok':'exam'),e[0].replace(', ',': '),'For '+e[4].toLowerCase())).join('')}</ul>`),
- path=(op)=>{const c=cur(),ct=c?trackOf(c):0,ot=op?trackOf(op):ct;return `<div class="trl">${TRACKS.map((t,i)=>{const L=t[4].flatMap(u=>u[2]),k=L.filter(done).length;if(i==ct)return `<div class="tk now">${t[4].map((u,k)=>unit(i,u,k,c,op===undefined?c:op)).join('')}</div>`;return `<details class="tk" data-t="${i}" ${i==ct||i==ot?'open':''}><summary>${IC(t[2])}<span><strong>${t[0]}</strong><span class="sm mute">${k?`${k} of ${L.length} lessons done`:L.length+' lessons'}</span></span></summary>${t[4].map((u,k)=>unit(i,u,k,c,op===undefined?c:op)).join('')}</details>`}).join('')}${exams()}</div>`},
+ card=id=>{
+   const page=done(id)?1:partAt(id),href='#learn-'+id+'-'+page;
+   return `<div class="hcd stop-card"><p>${HOOK[id][1]}</p>
+     <div class="stop-actions"><a class="wing-primary" href="${href}">${done(id)?'Replay':went(id)?'Continue':'Play'} ${IC('arrow-right')}</a>
+     ${(S().best[id]||0)>=66?'':`<button class="qk" data-fin="${id}">${done(id)?'Undo finish':'Mark as finished'}</button>`}</div></div>`
+ },
+ stop=(id,c,open)=>{
+   const n=ORDER.indexOf(id)+1,d=done(id),here=id===c;
+   return `<li class="route-stop${here?' current':''}${d?' cleared':''}" id="hop-${id}">
+    <button type="button" data-hop="${id}" aria-expanded="${open}">
+     <span class="stop-num">${d?ic('ok'):n}</span>
+     <span><small>${here?'Up next · ':''}${minOf(id)} min · ${PARTS[id].length} scenes</small><strong>${HOOK[id][0]}</strong></span>
+     ${IC('arrow-right')}</button>${open?card(id):''}</li>`
+ },
+ unit=(u,c,op)=>{
+   const task=treat(u);
+   return `<section class="route-unit"><h3>${u[0]}</h3><ol>${u[2].map(id=>stop(id,c,id===op)).join('')}</ol>
+   ${task?`<a class="route-lab" href="${task[0]}">${IC(task[2]?'circle-check':task[0].startsWith('#fix')?XI.bug:XI.lab)}<span>${VE(task[1])}</span>${IC('arrow-right')}</a>`:''}</section>`
+ },
+ exams=()=>fold(ic('exam'),'Claude exam prep','Study by topic or take a timed practice exam',`<ul class="mods">${EXAMS.map((e,i)=>row('#exam-'+i,ic(S().best['exam-'+e[1]]>=70?'ok':'exam'),e[0].replace(', ', ' '),'For '+e[4].toLowerCase())).join('')}</ul>`),
+ path=op=>{
+   const c=cur(),open=op===undefined?c:op,active=trackOf(open||c||ORDER[0]),total=ORDER.filter(done).length;
+   const {href,resume,review}=Quest.bookmark(S());
+   const action=`<a class="wing-primary" href="${href}">${review?'Play again':resume?'Continue':'Start lesson'} ${IC('arrow-right')}</a><a href="#you">Progress ${IC('arrow-right')}</a>`;
+   return `<div class="wing route-page">
+   ${Quest.cover('trail',total+' of '+ORDER.length+' lessons complete','Your path',c?HOOK[c][0]:'All six worlds complete. Pick a lesson to revisit.',action)}
+   <div class="wing-row"><h2>Six worlds</h2><a href="#library">${IC('library')} All lessons</a></div>
+   <div class="route-list">${TRACKS.map((t,i)=>{
+      const list=t[4].flatMap(u=>u[2]),k=list.filter(done).length;
+      return `<details class="tk route-world" data-t="${i}" ${i===active?'open':''}>
+       <summary><span class="route-art">${Quest.art(i)}</span>
+        <span><small>World ${i+1} · ${k} of ${list.length} done</small><strong>${Quest.worlds[i]}</strong>
+        ${bar(k/list.length*100)}</span>${IC('arrow-right')}</summary>
+       ${t[4].map(u=>unit(u,c,open)).join('')}</details>`
+   }).join('')}</div>
+   <a class="wing-foot" href="#exam">${IC('graduation-cap')} Claude exam prep ${IC('arrow-right')}</a></div>`
+ },
  // under the welcome: what a lesson is like, what you get out of it, and how hard it is
  LEVEL=[['Easy',1],['Easy',1],['Some thinking',2],['The hardest part',3],['Deep, but playful',2],['Easy',1]],
  more=()=>{const M=ORDER.map(minOf),st=[[`${CH(30,84,'june','hm',3,1.1)}<rect x="56" y="22" width="52" height="30" rx="9" class="bub"/><path d="M66 32h32M66 41h20" class="dl t"/>`,'A small problem','Somebody is stuck at work.'],[`<path d="M22 60H98" class="dl"/><circle cx="66" cy="60" r="12" class="c1"/><rect x="22" y="22" width="22" height="16" rx="4" class="c3"/><rect x="50" y="22" width="22" height="16" rx="4" class="c3"/><rect x="78" y="22" width="20" height="16" rx="4" class="mc0"/>`,'You try it','Move something and see what happens.'],[`${[0,1,2].map(i=>`<rect x="22" y="${16+i*24}" width="76" height="18" rx="6" class="${i==1?'c4':'mc0'}"/>`).join('')}<path d="M54 49l5 5 9-10" class="ckw"/>`,'Mark it as finished','There are quick questions too, if you like.']];
   return `<div class="inf"><h2>How a lesson works</h2><ol class="stp">${st.map(s=>`<li><svg class="vz" viewBox="0 0 120 92" aria-hidden="true">${s[0]}</svg><p><strong>${s[1]}</strong><span class="sm mute">${s[2]}</span></p></li>`).join('')}</ol>
   <h2>What you can do afterwards</h2><ul class="tick">${['Explain to a friend how a chatbot writes its answers','Spot an answer that is made up','Let an AI answer from your own documents','Build a tiny model, and an agent that stays in line'].map(t=>`<li class="ok">${IC('circle-check')}<span>${t}</span></li>`).join('')}</ul>
   <h2>How hard is it?</h2><p>You need no maths and no code to start. A lesson takes ${Math.min(...M)} to ${Math.max(...M)} minutes.</p><ul class="lvh">${TRACKS.map((t,i)=>`<li><span>${IC(t[2])}<strong>${t[0]}</strong></span><span class="lvb" aria-hidden="true">${[1,2,3].map(k=>`<i class="${k<=LEVEL[i][1]?'on':''}"></i>`).join('')}</span><span class="sm mute">${LEVEL[i][0]}, ${t[4].flatMap(u=>u[2]).length} lessons</span></li>`).join('')}</ul></div>`},
- home=(el,op)=>{const x=op===null?null:ORDER.includes(op)?op:undefined;el.innerHTML=`<h1 class="vh" tabindex="-1">Your path</h1><section class="trs"><div class="w"><a class="far" href="#you"><span><strong>${ORDER.filter(done).length} of ${ORDER.length}</strong> lessons done</span>${bar(ORDER.filter(done).length/ORDER.length*100)}</a>${path(x)}</div></section>`;el.onclick=e=>{const b=e.target.closest('[data-hop]');if(!b)return;const id=b.dataset.hop,o=b.getAttribute('aria-expanded')=='true',y=b.getBoundingClientRect().top,keep=[...el.querySelectorAll('.tk')].map(d=>d.open);home(el,o?null:id);el.querySelectorAll('.tk').forEach((d,i)=>d.open=keep[i]);const n=el.querySelector('#hop-'+id+' button');scrollBy({top:n.getBoundingClientRect().top-y,behavior:'instant'});n.focus({preventScroll:true})}},
- go=(el,id)=>{const n=el.querySelector('#hop-'+(id||cur()));if(n){const r=n.getBoundingClientRect();if(r.bottom>innerHeight-120||r.top<0)scrollBy({top:r.top-innerHeight*.25,behavior:'instant'})}},
+ home=(el,op)=>{
+   el.innerHTML=path(ORDER.includes(op)?op:undefined);
+   el.onclick=e=>{
+     const b=e.target.closest('[data-hop]');
+     if(!b)return;
+     const y=b.getBoundingClientRect().top,prev=el.querySelector('[data-hop][aria-expanded=true]');
+     if(prev){prev.setAttribute('aria-expanded','false');prev.nextElementSibling.remove()}
+     if(prev!==b){b.setAttribute('aria-expanded','true');b.insertAdjacentHTML('afterend',card(b.dataset.hop))}
+     scrollBy({top:b.getBoundingClientRect().top-y,behavior:'instant'})
+   }
+ },
+ go=(el,id)=>{if(!id)return;const n=el.querySelector('#hop-'+id);if(n){const r=n.getBoundingClientRect();if(r.bottom>innerHeight-120||r.top<0)scrollBy({top:r.top-innerHeight*.25,behavior:'instant'})}},
  // Learn: everything there is, for people who look for something
  rowL=id=>`<li data-f="${(T(id)+' '+HOOK[id][0]+' '+HOOK[id][1]).toLowerCase().replace(/"/g,'')}"><a href="#learn-${id}">${lic(id)}<span><strong>${HOOK[id][0]}</strong><span class="sm mute">${T(id)} · ${minOf(id)} min</span></span>${done(id)?ic('ok'):ic('next')}</a></li>`,
  row=(h,i,t,s)=>`<li><a href="${h}">${i}<span><strong>${t}</strong><span class="sm mute">${s}</span></span>${ic('next')}</a></li>`,
  fold=(i,t,s,b,o)=>`<details class="tk" ${o?'open':''}><summary>${i}<span><strong>${t}</strong><span class="sm mute">${s}</span></span></summary>${b}</details>`,
- learn=()=>`<section class="lib"><div class="w"><h1 tabindex="-1">What do you want to know?</h1><input type="text" id="lf" placeholder="Try: agent, bank, picture" aria-label="Search the lessons" autocomplete="off"><p id="lm" class="mute" role="status" hidden></p><div class="fds">${TRACKS.map((t,i)=>fold(IC(t[2]),t[0],t[1]+', '+t[4].flatMap(u=>u[2]).length+' lessons',`<ul class="mods">${t[4].flatMap(u=>u[2]).map(rowL).join('')}</ul>`)).join('')}${exams()}</div><h2 class="lh">Or take a shortcut</h2><div class="fds">${fold(IC(XI.map||'compass'),'Only what you need','A short way for one goal',HP.pathList())}${fold(ic('find'),'Look something up','Words, papers and projects',`<ul class="mods">${row('#words',ic('find'),'Word list','Every term in one sentence')}${row('#way-papers',ic('book'),'Four papers that changed AI','As pictures')}${row('#learn-repos',ic('book'),'Projects to study','Open code on GitHub')}${row('#survive',ic('shield'),'Something feels wrong?','What to do when it may be a scam')}</ul>`)}</div></div></section>`,
+ learn=()=>`<section class="lib wing-library"><div class="w"><h1 tabindex="-1">All lessons</h1><div class="study-links"><a href="#home-path">${IC('route')} Your path</a><a href="#play-labs">${IC('flask-conical')} Labs</a><a href="#exam">${IC('graduation-cap')} Exam prep</a></div><input type="text" id="lf" placeholder="Try: agent, bank, picture" aria-label="Search the lessons" autocomplete="off"><p id="lm" class="mute" role="status" hidden></p><div class="fds">${TRACKS.map((t,i)=>fold(IC(t[2]),t[0],t[1]+', '+t[4].flatMap(u=>u[2]).length+' lessons',`<ul class="mods">${t[4].flatMap(u=>u[2]).map(rowL).join('')}</ul>`)).join('')}${exams()}</div><h2 class="lh">Or take a shortcut</h2><div class="fds">${fold(IC(XI.map||'compass'),'Only what you need','A short way for one goal',HP.pathList())}${fold(ic('find'),'Look something up','Words, papers and projects',`<ul class="mods">${row('#words',ic('find'),'Word list','Every term in one sentence')}${row('#way-papers',ic('book'),'Four papers that changed AI','As pictures')}${row('#learn-repos',ic('book'),'Projects to study','Open code on GitHub')}${row('#survive',ic('shield'),'Something feels wrong?','What to do when it may be a scam')}</ul>`)}</div></div></section>`,
  learnRun=el=>{const i=el.querySelector('#lf'),m=el.querySelector('#lm');i.oninput=()=>{const q=i.value.toLowerCase().trim();let n=0;el.querySelectorAll('.fds>.tk').forEach(d=>{const L=[...d.querySelectorAll('li[data-f]')];let k=0;L.forEach(x=>{const y=!q||q.split(/\s+/).every(w=>x.dataset.f.includes(w));x.hidden=!y;k+=y});n+=q?k:0;d.hidden=!!q&&!k;d.open=!!q&&k>0});m.hidden=!q;m.innerHTML=q?n?`${n} lesson${n>1?'s':''}`:'No lesson has that word. <a href="#words">Look in the word list</a>':''}},
- // Play: one suggestion, and the rest folded
- play=G=>{const D=k=>S().part['way.'+k],p=['question','raglab','build','inside','net','agent','models','rag','plan'].find(k=>!D(k))||'question',t=LABX[p]||[WAYS[p].t,WAYS[p].d];return{p,t}},
- // You: how far you are, and what is waiting
- you=(due,slips,exam)=>{const n=ORDER.filter(done).length,c=cur(),f=due?['#cards-due',`Repeat ${due} card${due>1?'s':''}`]:slips?['#again',`Practise ${slips} mistake${slips>1?'s':''}`]:c?['#learn-'+c,begun()?`Continue lesson ${ORDER.indexOf(c)+1}`:'Start your first lesson']:['#exam','Take a practice exam'];return `<section class="lib"><div class="w"><h1 tabindex="-1">You</h1><div class="ytop"><svg class="vz" viewBox="0 0 80 92" aria-hidden="true">${CH(40,86,'nadia',n?'ok':'ok',2,1.3)}</svg><div><p><strong>${n} of ${ORDER.length} lessons done</strong></p>${bar(n/ORDER.length*100)}</div></div><p><a class="btn big" href="${f[0]}">${f[1]}</a></p><ul class="mods">${row('#cards',ic('card'),'Memory cards',due?due+' to repeat today':'Nothing to repeat today')}${row('#again',IC(XI.turn),'Your mistakes',slips?slips+' to practise':'None right now')}${row('#progress',IC(XI.level),'Your skill tree','What you read, can use and can fix')}${row('#progress',IC(XI.share),'Save your progress','To a file, or to another phone')}</ul></div></section>`},
+ // Personal progress is derived from the same lesson and island records as Play.
+ you=(due,slips)=>{
+  const s=S(),me=IslandPlay.myRobot(),{stars,count}=IslandPlay.progress(s);
+  const n=ORDER.filter(done).length,b=Quest.bookmark(s),world=trackOf(b.id);
+  const next=due?['#cards-due',`${due} memory card${due===1?' is':'s are'} ready to review.`,'Review cards']:
+    slips?['#again',`${slips} missed question${slips===1?'':'s'} to try again.`,'Try again']:
+    b.review?['#exam','All six worlds complete. Ready for a practice exam?','Exam prep']:
+    [b.href,`${Quest.worlds[world]} · ${HOOK[b.id][0]}`,b.resume?'Continue':'Start lesson'];
+  const actions=`<a class="wing-primary" href="${next[0]}">${next[2]} ${IC('arrow-right')}</a><a href="#play-robot">Your robot ${IC('arrow-right')}</a>`;
+  const stat=(href,title,k,max)=>`<a href="${href}"><strong>${k}<small> / ${max}</small></strong><span>${title}</span>${bar(100*k/max)}</a>`;
+  const link=(href,icon,title,desc)=>`<a href="${href}"><span>${icon}</span><span><strong>${title}</strong><small>${desc}</small></span>${IC('arrow-right')}</a>`;
+  return `<div class="wing personal">
+    ${Quest.cover('den','Your journey',`You &amp; ${me.n}`,next[1],actions)}
+    <div class="wing-row"><h2>Your progress</h2><a href="#home-path">${IC('route')} Your path</a></div>
+    <div class="personal-stats">${stat('#home-path','Lessons',n,ORDER.length)}${stat('#play','Levels',count,30)}${stat('#play','Stars',stars,90)}</div>
+    <div class="wing-row"><h2>Practice &amp; review</h2></div>
+    <div class="personal-tools">
+     ${link('#cards',ic('card'),'Memory cards',due?due+' to review today':'Pick a topic to review')}
+     ${link('#again',IC(XI.turn),slips?'Practise '+slips+' mistake'+(slips===1?'':'s'):'Your mistakes',slips?'Try the questions you missed':'Nothing to retry right now')}
+     ${link('#progress',IC(XI.level),'Your skill tree','See what you can use and fix')}
+     ${link('#progress-copy',IC(XI.save),'Save your progress','Back up or restore a file')}
+    </div>
+    <a class="wing-foot" href="#exam">${IC('graduation-cap')} Exam prep ${IC('arrow-right')}</a>
+   </div>`
+ },
  // the end of a hop
  after=(id,ok,n,all,home)=>{const x=HP.nextOf(id);return `<div class="aft"><svg class="vz" viewBox="0 0 320 120" aria-hidden="true"><path d="M60 100Q160 -36 260 100" class="hp"/><path d="M16 101H304" class="hg"/><circle cx="60" cy="101" r="13" class="${ok?'c4':'mc0'}"/><circle cx="260" cy="101" r="13" class="mc0"/>${CH(160,100,PWHO[ORDER.indexOf(id)%6],ok?'ok':'hm',0,1.15)}<g class="pkt ${ok?'one':'no'}"><rect x="-8" y="-8" width="16" height="16" rx="4"/></g></svg><h1 tabindex="-1">${ok?`Lesson ${ORDER.indexOf(id)+1} done`:'Nearly there'}</h1>${all?`<p>${n} of ${all} right.${ok?'':' You can miss one. Look at the answers below, and try again.'}</p>`:''}${ok&&x?`<p class="mute">Next: ${HOOK[x][0]}</p>`:''}<div class="aftb">${ok?`<a class="btn big" href="${x?'#learn-'+x:'#you'}">${x?'Next lesson':'See what you can do'}</a>`:'<button type="button" class="btn big" id="ag">Try again</button>'}${ok?`<a class="qk" href="#home-${x||id}">Back to the path</a>`:done(id)?(x?`<a class="qk" href="#learn-${x}">Go on to the next lesson</a>`:''):`<button type="button" class="qk" data-fin="${id}">Good enough, mark it as finished</button>`}</div></div>`};
- return{home,go,more,learn,learnRun,play,you,after,cur,row,fold}};
+ return{home,go,more,learn,learnRun,you,after,cur,row,fold}};
 // Type "good morning" and follow it, step by step.
 LABX.type=['You type "good morning"','Follow a few words from your keyboard to the answer.',(el,done)=>{const d=document.createElement('div');d.className='typ';el.append(d);LAB2.type(d);d.addEventListener('click',()=>{if(/\b9 of 9\b/.test(d.textContent))done()})}];

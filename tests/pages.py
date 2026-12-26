@@ -13,7 +13,9 @@ async def main():
         b=await p.chromium.launch(); g=await b.new_page(viewport={'width':360,'height':780},reduced_motion='reduce'); g.set_default_timeout(8000)
         E=[]; at=['']; g.on('pageerror',lambda e:E.append(at[0]+': '+str(e))); g.on('response',lambda r:E.append(f'{r.status} {r.url}') if r.status>=400 else None)
         await g.goto(B)
-        R=await g.evaluate("""['home','home-rag','learn','you','words','play','exam','survive','cards','cards-due','progress','again','path','fix',
+        R=await g.evaluate("""['home','home-rag','home-path','exam-terms','play-labs','play-labs-experiments','play-labs-follow','play-labs-repair','play-labs-projects',
+          ...CMAP.flatMap((topics,e)=>topics.map((_,i)=>'exam-'+e+'-'+i)),'learn','you','progress-copy','words','play',
+          ...Object.keys(IslandRules.games).flatMap(id=>[1,2,3,4,5].map(n=>'play-'+id+'-'+n)),'exam','survive','cards','cards-due','progress','again','path','fix',
           'library','play-robot',...TRACKS.map((_,i)=>'world-'+(i+1)),...Object.keys(Chapters).map(id=>'learn-'+id+'-1-read'),...TRACKS.map((_,i)=>'track-'+(i+1)),...MODS.map(m=>'learn-'+m.id),...Object.keys(PARTS).flatMap(k=>PARTS[k].map((_,i)=>'learn-'+k+'-'+(i+1))),...MODS.map(m=>'cards-'+m.id),
           ...CASES.map(c=>'fix-'+c.id),...PATHS.map((_,i)=>'path-'+(i+1)),...Object.keys(WAYS).map(k=>'way-'+k),...Object.keys(LABX).map(k=>'way-'+k),...EXAMS.map((_,i)=>'exam-'+i)]""")
         wide=[]; empty=[]
@@ -41,7 +43,7 @@ async def main():
         ck('every quiz can be passed',not fail); print(*fail) if fail else None
         # the way in: four menu items, one main button, and never an invitation to leave
         ck('four menu items',await g.locator('nav a').count()==4)
-        await g.evaluate("localStorage.clear()"); await g.set_viewport_size({'width':360,'height':780}); await g.goto(B+'?new'); await g.wait_for_timeout(300)
+        await g.evaluate("localStorage.clear()"); await g.set_viewport_size({'width':360,'height':780}); await g.goto(B+'?new'); await g.wait_for_selector('.qm-hero')
         ck('root opens Home with a playable first story',
            await g.locator('nav [aria-current="page"]').get_attribute('href')=='#home' and
            await g.locator('.qm-hero .qm-main').get_attribute('href')=='#learn-whatai-1')
@@ -49,15 +51,28 @@ async def main():
         await g.wait_for_selector('.pb-reader[open]')
         await g.click('#pn')
         await g.wait_for_url('**#learn-whatai-2')
-        await g.wait_for_function("localStorage.getItem('at-whatai')==='2'")
+        # A hash change updates the URL before the lesson renders and records its page.
+        await g.wait_for_selector('.segs [aria-current][href="#learn-whatai-2"]')
         await g.goto(B+'?new#home')
         await g.wait_for_selector('.qm-hero')
-        ck('Home resumes the same page',await g.locator('.qm-hero .qm-main').get_attribute('href')=='#learn-whatai-2')
+        ck('Home resumes the same page',
+           await g.locator('.qm-hero .qm-main').get_attribute('href')=='#learn-whatai-2')
+        await g.click('.qm-links a[href="#home-path"]')
+        await g.wait_for_selector('.route-page')
+        ck('Your Path shares the Home bookmark',
+           await g.locator('.route-page .wing-cover .wing-primary').get_attribute('href')=='#learn-whatai-2')
+        await g.click('#bar [data-bk]')
+        await g.wait_for_selector('.qm-hero')
         await g.locator('.qm-worlds>a').nth(3).click()
         await g.wait_for_selector('.qm-level')
         await g.click('.brand')
         await g.wait_for_selector('.qm-hero')
         ck('logo returns to the same Home',await g.locator('.qm-hero .qm-main').get_attribute('href')=='#learn-whatai-2')
+        await g.reload()
+        await g.wait_for_selector('.qm-hero')
+        await g.click('.qm-hero .qm-main')
+        await g.wait_for_selector('.segs [aria-current][href="#learn-whatai-2"]')
+        ck('Continue reopens page two after reload',await g.is_visible('.pb-reader[open]'))
         await g.evaluate("localStorage.clear()")
         await g.goto(B+'?first')
         await g.wait_for_selector('.qm-hero')
@@ -76,9 +91,33 @@ async def main():
         await g.click('.pb-reader>summary')
         await g.click('.pnav .alt'); await g.wait_for_timeout(150); ck('back on part 1',g.url.endswith('-1'))
         await g.goto(B+'?path#home-studio'); await g.wait_for_timeout(300); ck('every stop is there',await g.locator('[data-hop]').count()==await g.evaluate('ORDER.length') and await g.evaluate("ORDER.every(x=>HOOK[x]&&MINS[x])"))
-        await g.locator('.tk').nth(3).locator('[data-hop="mcpwire"]').click(); await g.click('#hop-mcpwire .btn'); await g.wait_for_timeout(200); ck('a late stop opens at once',"#learn-mcpwire" in g.url)
+        await g.locator('.tk').nth(3).locator('[data-hop="mcpwire"]').click(); await g.click('#hop-mcpwire .wing-primary'); await g.wait_for_timeout(200); ck('a late stop opens at once',"#learn-mcpwire" in g.url)
         await g.goto(B+'?x#library'); await g.get_by_text('Claude exam prep').click(); await g.locator('.tk[open] a[href="#exam-0"]').click(); await g.wait_for_timeout(200)
         ck('exam prep is the last step in Learn',g.url.endswith('#exam-0') and await g.locator('#mk').count()==1 and 'Learn' in await g.inner_text('#bar'))
+        await g.select_option('#exam-choice','2')
+        await g.click('.study-card[href="#exam-2-0"]')
+        await g.wait_for_selector('.wing-topic .cc')
+        await g.click('#bar [data-bk]')
+        await g.wait_for_selector('#exam-choice')
+        ck('topic returns to the chosen exam',await g.input_value('#exam-choice')=='2')
+        await g.click('#mk')
+        await g.click('#qt')
+        await g.click('#rs')
+        ck('timed practice resumes',await g.is_visible('#tl'))
+        await g.click('#qt')
+        await g.goto(B+'#play-labs')
+        for group,count in [('experiments',5),('follow',5),('repair',12),('projects',4)]:
+            link=f'.lab-switch a[href="#play-labs-{group}"]'
+            await g.click(link)
+            await g.wait_for_selector(link+'[aria-current]')
+            ck(group+' has all activities',await g.locator('.lab-card').count()==count)
+            featured=await g.locator('.lab-room .wing-primary').get_attribute('href')
+            ck(group+' suggests an activity in this group',await g.locator(f'.lab-card[href="{featured}"]').count()==1)
+        await g.click('.lab-card[href="#way-pown"]')
+        await g.wait_for_selector('#pq0')
+        await g.click('#bar [data-bk]')
+        await g.wait_for_selector('.lab-card[href="#way-pown"]')
+        ck('project returns to its lab group',g.url.endswith('#play-labs-projects'))
         await g.goto(B+'?s#library'); await g.fill('#lf','bank'); ck('search finds a lesson',await g.locator('.fds li[data-f]:visible').count()>=1)
         # with motion on: the square of the logo stays in the logo, and no two animations share a name
         m=await b.new_page(viewport={'width':390,'height':800}); await m.goto(B); await m.wait_for_timeout(2500)

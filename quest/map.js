@@ -8,7 +8,6 @@ const Quest=(()=>{
  const pip=()=>PictureBook.robot();
  const progress=(n,m)=>`<span class="qm-progress"><i style="width:${n*100/m}%"></i></span>`;
  const feature=['school','library','backpack','works','grove','rail'];
- const titles=['Robot school','The library','Pack a backpack','Robot works','Rescue grove','Sorting railway'];
  const visited=(s,id)=>PARTS[id].filter((_,n)=>s.game['story.'+id+'.'+n]).length;
  // Resume a real bookmark (including restored progress), then offer the next
  // unfinished lesson in the course. Solving a scene never marks a lesson done.
@@ -22,6 +21,22 @@ const Quest=(()=>{
    return {id,page,resume,review:!next,href:'#learn-'+id+'-'+page}
  }
  const topics=['Teach a machine','Use AI in daily life','See how models think','Build tools and agents','Test new ideas','Explore real apps'];
+ // Shared illustrated headings use the same companion as the live lessons.
+ function cover(kind,meta,title,lead,actions=''){
+   return `<div class="wing-cover wing-${kind}">
+    <div class="wing-copy"><div class="wing-meta">${meta}</div><h1 tabindex="-1">${title}</h1>
+    <p>${lead}</p>${actions?'<div class="wing-actions">'+actions+'</div>':''}</div>
+    <span class="wing-pip" aria-hidden="true">${pip()}</span>
+   </div>`
+ }
+ function shortcuts(){
+   return `<div class="qm-links">
+    <a href="#home-path">${IC('route')} Your path</a>
+    <a href="#exam">${IC('graduation-cap')} Exam prep</a>
+    <a href="#play-labs">${IC('flask-conical')} Labs</a>
+    <a href="#learn-models-4">${IC('play')} Word trails</a>
+   </div>`
+ }
  function hub(s,home=false,guide=''){
    const {id,page,resume,review,href}=bookmark(s);
    const done=ORDER.filter(k=>FIN(k,s)).length;
@@ -50,19 +65,20 @@ const Quest=(()=>{
          <div class="qm-count">${n===list.length?'Complete':n?n+' of '+list.length+' complete':list.length+' lessons'} ${IC('arrow-right')}</div>
          ${n?progress(n,list.length):''}</div></a>`
      }).join('')}</div>
-     <div class="qm-links"><a href="#home-${id}">${IC('route')} Your path</a><a href="#exam">${IC('file-text')} Exam prep</a><a href="#play-labs">${IC('compass')} Labs</a></div>
+     ${shortcuts()}
      ${guide?'<details class="qm-guide"><summary>How TinyHops works</summary>'+guide+'</details>':''}</div>`
  }
  // A broken system after the lesson that explains it.
  const repair=(id,s)=>{const c=CASEOF(id);return c&&c.less[0]===id?`<a class="qm-level qm-repair" href="#fix-${c.id}"><b>${s.fix[c.id]===2?'✓':IC('bug')}</b><span><strong>Repair it: ${c.t}</strong><span>Something is broken. Find out why.</span></span><small>${s.fix[c.id]===2?'Repaired':'Open'} ›</small></a>`:''};
  function world(i,s){
    const list=ids(i),n=list.filter(id=>FIN(id,s)).length;
+   const game=feature[i],level=IslandPlay.progress(s).resume(game);
    return `<div class="qm qm-world" style="--world:${paint[i]}">
     <div class="qm-banner">${art(i)}<div><small>WORLD ${i+1} · ${n} / ${list.length}</small><h1 tabindex="-1">${worlds[i]}</h1></div></div>
     ${TRACKS[i][4].map(([name,,group],unit)=>`<h2${name==='Living with AI'?' id="living-with-ai"':''}>${name}</h2>${group.map(id=>{
        const idx=PictureBook.lessons.indexOf(id),seen=idx>=0?visited(s,id):0;
        return `<a class="qm-level" href="#learn-${id}-${partAt(id)}"><b>${FIN(id,s)?'✓':ORDER.indexOf(id)+1}</b><span><strong>${MODS.find(m=>m.id===id).t}</strong>${idx>=0?`<span>${HOOK[id][0]}</span>${seen?progress(Math.min(seen,PARTS[id].length),PARTS[id].length):''}`:''}</span><small>${FIN(id,s)?'Review':partAt(id)>1?'Resume':idx>=0?'Play':'Read'} ›</small></a>${repair(id,s)}`
-    }).join('')}${unit===0?`<a class="qm-main" style="margin-top:16px" href="#play-${feature[i]}-1">${IC('play')} Play ${titles[i]}</a>`:''}`).join('')}</div>`
+    }).join('')}${unit===0?`<a class="qm-main" style="margin-top:16px" href="#play-${game}-${level}">${IC('play')} Play ${IslandRules.games[game].name}</a>`:''}`).join('')}</div>`
  }
- return {hub,world,worlds}
+ return {hub,world,worlds,art,cover,bookmark}
 })();

@@ -18,12 +18,13 @@ async def check_islands(browser,base,ck,errors):
     };""")
     async def go(h):
         await g.goto(base+'?islands#play'+h)
-        await g.wait_for_function('document.querySelector(".ip-scene")!==null',polling=30)
+        await g.wait_for_function("h=>location.hash==='#play'+h && !!document.querySelector(!h||h==='-robot'?'.play-hub':'.ip-scene')",arg=h,polling=30)
     async def click(name):
         await g.evaluate("name=>document.querySelector('[data-act='+name+']').click()",name)
     await go('')
-    ck('four island games',await g.locator('.ip-port').count()==4)
-    await g.evaluate("document.querySelector('.ip-port').click()")
+    ck('all six games are on Play',await g.locator('.game-card').count()==6 and await g.is_visible('header'))
+    ck('the companion from the lessons is on Play',await g.locator('.play-hub .story-pip').count()==1)
+    await g.evaluate("document.querySelector('.game-card').click()")
     await g.wait_for_function('!!document.querySelector(".ip-junction")',polling=30)
     ck('first visit explains the game',await g.locator('dialog .ip-demo').count()==1)
     await click('resume')
@@ -32,6 +33,14 @@ async def check_islands(browser,base,ck,errors):
     await click('flip')
     await g.evaluate('advance(40)')
     ck('right track delivers',await g.inner_text('.ip-count')=='1 / 6')
+    await click('read')
+    ck('Read freezes the current board',await g.evaluate('''()=>{
+        const train=document.querySelector('.ip-train'),top=train.style.top;
+        advance(80);
+        return document.querySelector('dialog[open] .game-prose') && train.style.top===top;
+    }'''))
+    await click('resume')
+    ck('Back to play keeps the delivery',await g.inner_text('.ip-count')=='1 / 6')
     await click('how')
     ck('question mark shows the rule again',await g.locator('dialog .ip-demo').count()==1)
     await click('resume')
@@ -130,15 +139,27 @@ async def check_islands(browser,base,ck,errors):
               return q('dialog').open&&q('dialog .ip-stars')?.getAttribute('aria-label')==='3 stars';
             }""",game)
             ck(f'{game} level {level} playable',ok)
+            if level==5:
+                ck(game+' finishes with three takeaways',await g.locator('dialog .game-recap li').count()==3)
     await g.goto(base+'?islands#play-tf')
     await g.wait_for_function("document.querySelector('#view h1')?.textContent==='Labs'",polling=30)
     ck('old quick games are gone',await g.get_by_text('Quick games').count()==0)
     await go('-robot')
-    ck('robot page shows every skill',await g.locator('.ip-skills a').count()==3 and await g.locator('.ip-meter[aria-label="15 of 15 stars"]').count()==3)
+    ck('robot page shows every skill',await g.locator('.game-card').count()==3 and await g.locator('.level-trail .earned').count()==15)
+    await click('edit')
+    await g.fill('.ip-name input','Nova')
+    await g.evaluate("document.querySelectorAll('[data-act=shell]')[2].click()")
+    await click('adopt')
+    await g.goto(base+'?islands#you')
+    await g.wait_for_selector('.personal-stats')
+    ck('You shows the same companion and all progress',
+       'Nova' in await g.inner_text('.personal h1') and
+       '90 / 90' in await g.inner_text('.personal-stats') and
+       '30 / 30' in await g.inner_text('.personal-stats'))
     await g.reload()
     await go('')
-    ck('all stars saved across reload',await g.evaluate("[...document.querySelectorAll('.ip-label small')].every(e=>e.textContent.trim()==='15 / 15')"))
+    ck('all stars saved across reload',await g.locator('.game-view small').count()==6 and await g.evaluate("[...document.querySelectorAll('.game-view small')].every(e=>e.textContent.trim()==='15 / 15')"))
     await g.evaluate("document.querySelector('a[href=\"#play-labs-projects\"]').click()")
-    await g.wait_for_function("""!!document.querySelector('details[open] a[href="#way-pown"]')""",polling=30)
+    await g.wait_for_function("""!!document.querySelector('.lab-grid a[href="#way-pown"]')""",polling=30)
     ck('course returns from full screen',await g.locator('header').is_visible())
     await c.close()

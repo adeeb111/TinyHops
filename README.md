@@ -6,9 +6,11 @@ Learn AI one small hop at a time, from "what is AI?" to building your own model.
 
 **Open the site: https://adeeb111.github.io/TinyHops/**
 
-- 82 lessons on one path, from the basics to building your own model. The next stop is lit up, and nothing is locked.
+- Your Path opens at your current world. Play or read any of the 82 lessons, with one shared bookmark.
+- Exam Prep tracks the concepts you have checked separately from each topic’s exam weight.
+- Labs groups 26 activities into experiments, walkthroughs, repairs and projects.
 - Memory cards and quizzes, and the concepts and practice exams for the five Claude exams.
-- Hop Islands in Play. Six games with five levels each, 90 stars to earn and optional music.
+- Storybook games in Play. Six games with five levels each, 90 stars to earn and optional music.
 - Fix the AI: twelve broken systems. Find the cause, repair it, and watch it run again.
 - Follow a question across the world map, through a model and back.
 - Laboratories: RAG (with your own text too), an agent builder, a small network you train yourself, a model lab and design challenges.
@@ -37,9 +39,11 @@ Start at `#learn-whatai-1`, `#learn-delegate-1` or `#learn-rag-1`. **Next** alwa
 
 The shared robot uses the name and colour from Hop Islands. A successful choice saves a scene independently of reading, quiz scores and island stars. The authoring data lives in `quest/chapters.js`. Each page contains a story opening, a decision, and two pairs of actions and consequences. The two actions are displayed in varying order. The five original experiments keep their story openings in `quest/reader.js`. The working scenes are in `quest/machines.js`, and the pages that belong to them in `quest/pages.js`.
 
-## Hop Islands
+## Play and You
 
-Choose **Play** to open the island map. Tap an island to start, or tap the title of a game to choose a level. Your best stars are included in progress backups. The speaker and music controls are independent and start muted.
+Choose **Play** to see all six adventures. Open a game and tap the level number to switch levels. **Read** pauses the board and explains the idea behind the current level. Choose **Back to play** to carry on. The last level includes three things to remember.
+
+**You** shows your lesson progress, completed levels and stars. Choose **Your robot** to change your companion’s name and colour throughout the course. Your best stars are included in progress backups. The speaker and music controls are independent and start muted.
 
 - **Robot School** — Teach your own robot fruit and watch what it learns. A small nearest-neighbour classifier really runs inside its head.
 - **The Library** — Visitors ask questions and your robot looks for a page first. A small search by meaning really runs; you fix the library until it finds the right page (RAG).
@@ -48,7 +52,7 @@ Choose **Play** to open the island map. Tap an island to start, or tap the title
 - **Logic Island** — Tap an adjacent stone or use the arrow keys. Rescue the bots, pick up the key if there is one and reach the portal. Stones sink behind you. Undo a hop with Backspace. A clean crossing earns three stars.
 - **Robot Factory** — Turn the arrows to send the robot through the numbered machines in order, then run the line. Fix any snags and try again. One successful run on the first try earns three stars.
 
-**Labs** on the map opens the laboratories, Fix the AI and the design challenges. The lessons behind each island are optional after a win. The game art and music load locally. The shared rules live in `islands/engine.js` and the browser handles rendering, animation and input in `islands/play.js`.
+**Labs** under the games opens the laboratories, Fix the AI and the design challenges. The lessons behind each island are optional after a win. The game art and music load locally. The shared rules live in `islands/engine.js` and the browser handles rendering, animation and input in `islands/play.js`.
 
 ## Tests
 

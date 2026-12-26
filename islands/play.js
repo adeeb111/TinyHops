@@ -23,7 +23,7 @@ const IslandPlay=(()=>{
  const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" class="ip-icon ip-${k}"><path d="${paths[k]}" fill="${['star','moon','play','pause','bolt'].includes(k)?'currentColor':'none'}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="${['star','moon','play','pause','bolt'].includes(k)?1:2.6}"/></svg>`;
  const button=(id,s,title,attr='')=>`<button type="button" class="ip-round" data-act="${id}" aria-label="${title}" title="${title}" ${attr}>${icon(s)}</button>`;
  const star=n=>`<span class="ip-stars" aria-label="${n} stars">${[1,2,3].map(v=>`<i class="${n>=v?'lit':''}">${icon('star')}</i>`).join('')}</span>`;
- const bot=(type='')=>`<span aria-hidden="true" class="ip-bot ${type}"><i></i><b></b></span>`;
+ const bot=(type='')=>`<span aria-hidden="true" class="ip-bot ${type}">${PictureBook.robot()}</span>`;
  const hand='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 14V4a2 2 0 0 1 4 0v5.500a2 2 0 0 1 4 .5a2 2 0 0 1 4 1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.9-6-2.300l-3.600-3.600a2 2 0 0 1 2.800-2.800Z" fill="#fff5d5" stroke="#103149" stroke-width="1.600" stroke-linejoin="round"/></svg>';
  // The rules as moving pictures. A card opens the first time a rule matters; the ? opens it again.
  const mini=matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,7 +36,7 @@ const IslandPlay=(()=>{
  const tint=['#ffb21f','#9450ee'];
  const crate=(paint,side)=>`<rect x="-14" y="-14" width="28" height="28" rx="7" fill="${tint[paint]}" stroke="#fff7d9" stroke-width="2"/>${glyph(side?'moon':'star',0,0,17,'#fff')}`;
  const house=(x,y,side)=>at(x,y,`<rect x="-21" y="-6" width="42" height="28" rx="4" fill="#f3dfba"/><path d="M-10 22V10Q0 -2 10 10V22Z" fill="#143249"/><path d="M-28 -4 0 -28 28 -4Z" fill="${tint[side]}" stroke="${tint[side]}" stroke-width="5" stroke-linejoin="round"/>${glyph(side?'moon':'star',0,-12,13,'#fff')}`);
- const robot=c=>`<rect x="-14" y="-12" width="28" height="23" rx="9" fill="${c}"/><rect x="-10" y="-7" width="20" height="13" rx="6" fill="#0b2134"/><circle cx="-4" cy="-.5" r="2.200" fill="#6dffff"/><circle cx="4" cy="-.5" r="2.200" fill="#6dffff"/>`;
+ const robot=c=>`<g transform="translate(0 14) scale(.49)" style="--metal:${c==='#a6fbff'?myRobot().c:c}">${pipArt()}</g>`;
  const point=(x,y,extra='')=>at(x,y,`<g><g transform="translate(-8 -2) scale(1.500)">${hand.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>${extra}</g>`);
  const stone=(x,b='',extra='')=>at(x,96,`<g><ellipse cy="5" rx="25" ry="13" fill="#4f5947"/><ellipse rx="25" ry="13" fill="#7fbf4c"/>${b}${extra}</g>`);
  const tile=(x,b)=>at(x,92,`<rect x="-25" y="-25" width="50" height="50" rx="9" fill="#35536d" stroke="#8fb2c2" stroke-width="1.500"/>${b}`);
@@ -131,44 +131,83 @@ const IslandPlay=(()=>{
   a.connect(g);g.connect(ctx.destination);a.start();a.stop(t+length);
  }
  function close(){dispose();dispose=()=>{};document.body.classList.remove('island-play');music?.pause()}
+ // A chapter for each game. Progress comes from the same save as the lessons.
+ function progress(state){
+  const score=(id,l)=>Math.min(3,state.game[R.key(id,l)]||0);
+  const total=id=>levels.reduce((s,l)=>s+score(id,l),0);
+  const cleared=id=>levels.filter(l=>score(id,l)).length;
+  const stars=games.reduce((s,id)=>s+total(id),0);
+  const count=games.reduce((s,id)=>s+cleared(id),0);
+  const resume=id=>levels.find(l=>!score(id,l))||1;
+  return {score,total,cleared,stars,count,resume}
+ }
+ const stories={
+  rail:['Which way home?','A faster train','Trust the shape','Under the cover','The last delivery'],
+  grove:['A path across the pond','No turning back','The missing key','Two trips left','The last rescue'],
+  works:['A route for Pip','One stop at a time','Bolted in place','Break the loop','The final assembly'],
+  school:['The first apple','A bigger basket','A label mix-up','Close neighbours','A strange new fruit'],
+  library:['Open the library','A different word','Where to cut','Yesterday’s news','When the shelf is silent'],
+  backpack:['A note for the trip','Two precious pins','A shorter message','A spare notebook','Pack for the journey']
+ };
+ const url=(id,l)=>'#play-'+id+'-'+l;
  function open(root,game,n,state,save){
-  document.body.classList.add('island-play');
   const ctl=new AbortController(),on=(e,k,f)=>e.addEventListener(k,f,{signal:ctl.signal});
   let frame=0,paused=false,ended=false,active=null,last=0,focus=null;
-  const $=q=>root.querySelector(q),score=(id,l)=>Math.min(3,state.game[R.key(id,l)]||0);
-  const resume=id=>levels.find(l=>!score(id,l))||1;
-  const total=id=>levels.reduce((s,l)=>s+score(id,l),0);
-  const url=(id,l)=>'#play-'+id+'-'+l;
+  const $=q=>root.querySelector(q),{score,total,cleared,stars,count,resume}=progress(state);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const confetti=(amount=16)=>Array.from({length:amount},(_,i)=>`<i style="--k:${i};--x:${Math.random()*100}%;--d:${Math.random()*3}s"></i>`).join('');
-  const config=R.games[game],map=!config,room=game==='robot',base=config?.robot?'play-robot':'play';
+  const config=R.games[game],map=!config,room=game==='robot',base='play';
   const soundbar=()=>`<div class="ip-audio">${button('sound',fx?'sound':'muted','Sound effects',`aria-pressed="${fx}"`)}${button('music','music','Music',`aria-pressed="${song}"`)}</div>`;
+  const me=myRobot(),titleFor=(id,level)=>stories[id][level-1].replace('Pip',()=>me.n);
+  const chapter=map?'':titleFor(game,n);
+  const currentRule=config&&how[game].filter(([level,,,only])=>level<=n&&(!only||only.includes(n))).at(-1);
+  function lobby(){
+   const list=games.filter(id=>!room||R.games[id].robot);
+   let recent;
+   try{recent=localStorage.getItem('hops-last-game')}catch{}
+   const next=list.includes(recent)&&cleared(recent)<5?recent:list.find(id=>cleared(id)<5)||list[0];
+   const nextLevel=resume(next),again=list.every(id=>cleared(id)===5);
+   const title=room?me.n:'Play';
+   const meta=room?'Your robot':`${count} of 30 levels · ${stars} of 90 stars`;
+   const lead=room?'Teach me to spot patterns, find answers and remember what matters.':`${R.games[next].name} · ${titleFor(next,nextLevel)}`;
+   const actions=`<a class="wing-primary" href="${url(next,nextLevel)}">${again?'Play again':cleared(next)?'Continue':'Play now'} ${IC('arrow-right')}</a>${room?'<button class="edit-pip" data-act="edit">Customize</button>':`<a href="#play-robot">Your robot ${IC('arrow-right')}</a>`}`;
+   const cards=list.map(id=>{
+    const g=R.games[id],k=total(id);
+    return `<a class="game-card" href="${url(id,resume(id))}">
+     <span class="game-view view-${id}"><small>${icon('star')} ${k} / 15</small></span>
+     <span class="game-name"><strong>${g.name}</strong><span>${g.job}</span>
+     <span class="level-trail" aria-label="${cleared(id)} of 5 levels complete">${levels.map(l=>`<i class="${score(id,l)?'earned':''}"></i>`).join('')}</span></span></a>`
+   }).join('');
+   return `<div class="wing play-hub">
+    ${Quest.cover(room?'den':'games',meta,title,lead,actions)}
+    <div class="wing-row"><h2>${room?'Robot skills':'Six adventures'}</h2>${soundbar()}</div>
+    <div class="game-shelf">${cards}</div>
+    <div class="study-links"><a href="#play-labs">${IC('flask-conical')} Labs</a><a href="#play-labs-projects">${IC('hammer')} Final projects</a><a href="#you">${IC('route')} Your progress</a></div>
+    <dialog class="ip-modal"></dialog></div>`
+  }
   function enter(){
-   if(room){
-    const me=myRobot(),list=games.filter(id=>R.games[id].robot),know=list.filter(id=>total(id)).length;
-    root.innerHTML=`<div class="ip-shell ip-room" style="--mine:${me.c}"><div class="ip-scene"><div class="ip-map-top"><a class="ip-round" href="#play" aria-label="Back to the map">${icon('back')}</a><div class="ip-logo"><h1 tabindex="-1">${me.n}</h1></div>${soundbar()}</div>
-     <div class="ip-stand">${bot('scout')}</div><p class="ip-say">${know?know===list.length?'I learn, I look things up, and I remember!':'Teach me something new!':'I know nothing yet. Teach me!'}</p>
-     <div class="ip-skills">${list.map(id=>`<a href="${url(id,resume(id))}"><span class="ip-pic">${({school:()=>fruitArt({kind:'apple',x:.1,y:.2}),library:()=>bookArt('film'),backpack:()=>bagArt})[id]()}</span><span class="ip-label"><strong>${R.games[id].name}</strong><em>${R.games[id].job}</em><span class="ip-meter" role="img" aria-label="${total(id)} of 15 stars"><i style="width:${total(id)/.15}%"></i></span></span><span class="ip-sail">${icon('play')}</span></a>`).join('')}</div>
+   if(map){root.innerHTML=lobby();$('h1').focus({preventScroll:true});return}
+   document.body.classList.add('island-play');
+   try{localStorage.setItem('hops-last-game',game)}catch{}
+   root.innerHTML=`<div class="ip-shell play-book ip-${game}">
+    <div class="game-strip">
+     <a href="#play">${IC('arrow-left')} Play</a>
+     <button data-act="levels" class="ip-title" aria-label="Level ${n} of 5. Choose a level"><small>Level ${n}</small> ${icon('down')}</button>
+     <button data-act="read">Read</button>
+    </div>
+    <div class="game-steps">${levels.map(l=>`<a aria-label="Level ${l}" href="${url(game,l)}" ${l===n?'aria-current="step"':''} class="${score(game,l)?'earned':''}"></a>`).join('')}</div>
+    <div class="game-chapter"><div><small>${config.name}</small><h1 tabindex="-1">${chapter}</h1></div>
+     <div class="ip-count" role="status"></div>${button('pause','pause','Pause')}</div>
+    <div class="ip-scene ${n===5?'ip-dusk':''}" role="region" aria-label="${config.name} level ${n}">
+     <div class="ip-sky" aria-hidden="true">${confetti()}</div>
+     <div class="ip-field"></div>
+     <div class="game-guidance">
+      <div class="game-voice">${PictureBook.robot()}<div class="ip-info" aria-live="polite"></div></div>
+      <div class="ip-controls"></div>
+      <div class="game-aside"><h2>${config.job}</h2><p>${currentRule[2]}</p><button data-act="read">${IC('book-open-check')} Read the explanation</button></div>
+     </div>
     </div><dialog class="ip-modal"></dialog></div>`;
-    $('h1').focus({preventScroll:true});return;
-   }
-   root.innerHTML=`<div class="ip-shell ${map?'ip-map':'ip-'+game}"><div class="ip-scene ${!map&&n===5?'ip-dusk':''}">
-    <div class="ip-sky" aria-hidden="true">${confetti()}</div>
-    ${map?`<div class="ip-map-top"><a class="ip-round" href="#home" aria-label="Back to TinyHops">${icon('back')}</a><div class="ip-logo"><span>TinyHops</span><h1 tabindex="-1">Hop Islands</h1></div>${soundbar()}</div>
-
-    ${games.filter(id=>!R.games[id].robot).map((id,i)=>`<a class="ip-port ip-port-${i}" href="${url(id,resume(id))}"><span class="ip-label"><strong>${R.games[id].name}</strong><em>${R.games[id].job}</em><small>${icon('star')} ${total(id)} / 15</small></span><span class="ip-sail">${icon('play')}</span></a>`).join('')}
-    <a class="ip-port ip-port-3" href="#play-robot"><span class="ip-label"><strong>${pet?myRobot().n:'Your robot'}</strong><em>${pet?'Teach your robot':'Meet it and teach it'}</em></span><span class="ip-sail" style="--mine:${myRobot().c}">${bot('scout')}</span></a>
-    <div class="ip-bottom"><a href="#play-labs">${icon('grid')} Labs</a><a href="#play-labs-projects">${icon('flag')} Final projects</a></div>`:
-    `<div class="ip-head"><div class="ip-count" role="status"></div><button data-act="levels" class="ip-title" title="Choose a level"><strong>${config.name}</strong><small>${n===5?'FINAL • ':''}LEVEL ${n}</small></button>${button('pause','pause','Pause')}</div>
-    <div class="ip-field"></div><div class="ip-info" aria-live="polite"></div>
-    <div class="ip-controls"></div>`}
-   </div><dialog class="ip-modal"></dialog></div>`;
-   if(map)$('h1').focus({preventScroll:true});
-   else {
-    const scene=$('.ip-scene');
-    scene.setAttribute('role','region');scene.setAttribute('aria-label',config.name+' level '+n);
-    scene.tabIndex=-1;scene.focus({preventScroll:true});
-   }
+   $('h1').focus({preventScroll:true})
   }
   enter();
   const modal=$('dialog');
@@ -181,14 +220,15 @@ const IslandPlay=(()=>{
   };
   function panel(content){
    if(!paused)focus=document.activeElement;
-   paused=true;$('.ip-scene').classList.add('ip-frozen');
+   paused=true;$('.ip-scene')?.classList.add('ip-frozen');
    modal.innerHTML=content;
+   modal.setAttribute('aria-label',modal.querySelector('h2')?.textContent||'Game');
    if(!modal.open)modal.showModal();
-   modal.querySelector('button,a')?.focus({preventScroll:true});
+   modal.querySelector('button,a')?.focus({preventScroll:true});modal.scrollTop=0;
   }
   function unpause(){
    modal.close();modal.innerHTML='';paused=false;last=performance.now();
-   $('.ip-scene').classList.remove('ip-frozen');
+   $('.ip-scene')?.classList.remove('ip-frozen');
    if(focus?.isConnected)focus.focus({preventScroll:true});wake();
   }
   function menu(choose){
@@ -196,7 +236,7 @@ const IslandPlay=(()=>{
    panel(`<small>${config.name} · ${total(game)} / 15 ★</small><h2>${choose?'Choose a level':'Paused'}</h2>
     <div class="ip-levels">${levels.map(l=>`<a ${l===n?'aria-current="step"':''} href="${url(game,l)}">${l}${star(score(game,l))}</a>`).join('')}</div>
     <button class="ip-main" data-act="resume">${icon('play')} Resume</button>
-    <div class="ip-options"><button data-act="retry">Restart</button><a href="#${base}">${config.robot?'Your robot':'Map'}</a>${soundbar()}</div>`);
+    <div class="ip-options"><button data-act="retry">Restart</button><a href="#${base}">All games</a>${soundbar()}</div>`);
   }
   // Rules of this level that the player hasn't seen; all of them when asked with ?
   function teach(all){
@@ -204,27 +244,44 @@ const IslandPlay=(()=>{
    if(!list.length)return;
    list.forEach(([l])=>{try{localStorage.setItem('hops-how-'+game+l,'1')}catch{}});
    const [first,...more]=list;
-   panel(`<small>${config.name}</small><h2 class="ip-rule">${first[1]}</h2>${show[game+first[0]]()}<p>${first[2]}</p>${first[0]===1?`<p class="ip-why"><b>What it has to do with AI</b>${config.why}</p>`:''}
+   panel(`<small>${config.name} · Level ${n}</small><h2 class="ip-rule">${first[1]}</h2>${show[game+first[0]]()}<p>${first[2]}</p>${first[0]===1?`<p class="ip-why"><b>How this works in AI</b>${config.why}</p>`:''}
     ${more.map(x=>`<div class="ip-also">${show[game+x[0]]()}<p>${x[2]}</p></div>`).join('')}
     <button class="ip-main" data-act="resume">${icon('play')} Play</button>`);
   }
-  // First day: the player picks the robot that stays with them.
+  // Reading and help pause the live board. No second simulation or progress flag.
+  function read(){
+   panel(`<small>${config.name} · Level ${n}</small><h2>${chapter}</h2>
+    <div class="ip-figure">${same[game]()}</div>
+    <div class="game-prose"><p>${config.why}</p><p>${config.ideas[n-1]}</p></div>
+    <button class="ip-main" data-act="resume">${icon('play')} Back to play</button>`);
+  }
   function meet(){
    const m=myRobot();
-   panel(`<small>Hop Islands</small><h2 class="ip-rule">This is your robot</h2><div class="ip-meet" style="--shell2:${m.c}">${bot('big')}</div><p>It is yours, and it knows nothing yet. You will teach it.</p>
-    <div class="ip-shells" role="group" aria-label="Colour">${shells.map(c=>`<button data-act="shell" data-c="${c}" style="background:${c}" aria-label="Colour ${shells.indexOf(c)+1}" aria-pressed="${c===m.c}"></button>`).join('')}</div>
-    <label class="ip-name">Its name <input maxlength="10" value="${m.n}" autocomplete="off" spellcheck="false"></label>
-    <button class="ip-main" data-act="adopt">${icon('next')} Take it to school</button>`);
+   panel(`<small>Your robot</small><h2>Meet ${m.n}</h2><div class="ip-meet" style="--shell2:${m.c}">${bot('big')}</div>
+    <div class="ip-shells" role="group" aria-label="Colour">${shells.map((c,i)=>`<button data-act="shell" data-c="${c}" style="background:${c}" aria-label="${['Sky blue','Apricot','Rose','Leaf green'][i]}" aria-pressed="${c===m.c}"></button>`).join('')}</div>
+    <label class="ip-name">Name <input maxlength="10" value="${m.n}" autocomplete="off" spellcheck="false"></label>
+    <button class="ip-main" data-act="adopt">Save changes</button><button class="game-cancel" data-act="resume">Cancel</button>`);
   }
+  const memories={
+   rail:['Look for a reliable clue.','A familiar colour can mislead you.','Wait for evidence when a label is hidden.'],
+   grove:['Plan before you move.','Check what each step requires.','A path can use up something you need later.'],
+   works:['Each step needs the right input.','Order changes the result.','Trace a wrong turn back to its source.'],
+   school:['A model learns from examples.','Variety matters as much as quantity.','An uncertain model can ask for help.'],
+   library:['Find evidence before answering.','Check dates and context.','Say when the answer is missing.'],
+   backpack:['A conversation has a size limit.','A shorter note can lose a key detail.','Save facts you will need later.']
+  };
   function finish(stars,text){
    if(ended)return;
    ended=true;const id=R.key(game,n);state.game[id]=Math.max(score(game,n),stars);save();
    click(450,1360,.35);
+   const complete=cleared(game)===5;
+   const next=levels.find(l=>l>n&&!score(game,l))||resume(game);
    panel(`<div class="ip-rain" aria-hidden="true">${confetti(25)}</div><small>${config.name} · Level ${n}</small>
-    <h2>${levels.every(l=>score(game,l))?'Island complete!':'Level clear!'}</h2>${star(stars)}<p>${text}</p>
-    <div class="ip-ai"><b>AI does this too</b>${same[game]()}<p>${config.ideas[n-1]}</p><a href="#learn-${config.lesson}-1">Read the lesson</a></div>
-    <a class="ip-main" href="${n<5?url(game,n+1):'#'+base}">${n<5?'Next level':config.robot?'Your robot':'Island map'} ${icon('next')}</a>
-    <div class="ip-options"><button data-act="retry">Replay</button>${n<5?`<a href="#${base}">${config.robot?'Your robot':'Map'}</a>`:''}</div>`);
+    <h2>${complete?'Adventure complete!':'Level clear!'}</h2>${star(stars)}<p>${text}</p>
+    <div class="ip-ai"><b>What you just learned</b>${same[game]()}<p>${config.ideas[n-1]}</p></div>
+    ${complete||n===5?`<div class="game-recap"><b>3 things to remember</b><ol>${memories[game].map(t=>`<li>${t}</li>`).join('')}</ol></div>`:''}
+    <a class="ip-main" href="${complete?'#play':url(game,next)}">${complete?'All games':'Next level'} ${icon('next')}</a>
+    <div class="ip-options"><button data-act="retry">Replay</button><a href="#learn-${config.lesson}-1-read">Read the lesson</a></div>`);
   }
   const controls=(action,s,label,extra='')=>{
    $('.ip-controls').innerHTML=`${button('how','help','How to play')}<button class="ip-main" data-act="${action}">${icon(s)} ${label}</button>${extra||button('retry','retry','Restart')}`;
@@ -239,21 +296,22 @@ const IslandPlay=(()=>{
    const field=$('.ip-field');field.innerHTML='';$('.ip-info').textContent='';
    active=({rail,grove,works,school,library,backpack})[game]({field,n,$,finish,controls,calm:reduced,
     info:v=>{$('.ip-info').textContent=v},count:v=>{$('.ip-count').innerHTML=v}});
-   last=performance.now();wake();if(config.robot&&!pet)meet();else teach(false);
+   last=performance.now();wake();teach(false);
   }
   const act=(k,b)=>{
    if(k==='sound'||k==='music')return audioToggle(k);
+   if(k==='edit'&&room)return meet();
    if(k==='shell'){
     modal.querySelectorAll('.ip-shells button').forEach(x=>x.setAttribute('aria-pressed',x===b));
     modal.querySelector('.ip-meet').style.setProperty('--shell2',b.dataset.c);return click();
    }
    if(k==='adopt'){
-    pet={c:modal.querySelector('[aria-pressed=true]').dataset.c,n:modal.querySelector('input').value.trim()||'Pip'};
+    pet={c:modal.querySelector('[aria-pressed=true]').dataset.c,n:safe(modal.querySelector('input').value.trim())||'Pip'};
     try{localStorage.setItem('hops-robot',JSON.stringify(pet))}catch{}
-    if(map){modal.close();close();return open(root,game,n,state,save)}
-    unpause();active.meet?.();return teach(false);
+    modal.close();close();return open(root,game,n,state,save)
    }
-   if(map)return;
+   if(map){if(k==='resume')unpause();return}
+   if(k==='read')return read();
    if(k==='retry'){click();begin();return}
    if(k==='resume')return unpause();
    if(paused||ended)return;
@@ -267,7 +325,7 @@ const IslandPlay=(()=>{
    const a=e.target.closest('.ip-levels a');
    if(a?.hash===location.hash){e.preventDefault();begin()}
   });
-  on(modal,'cancel',e=>{e.preventDefault();if(ended)location.hash=base;else{unpause();if(config?.robot&&!pet)teach(false)}});
+  on(modal,'cancel',e=>{e.preventDefault();if(ended)location.hash=base;else unpause()});
   on(document,'visibilitychange',()=>{
    if(document.hidden){music?.pause();if(!paused&&!map)menu(false)}
    else if(!paused)unlock();
@@ -284,7 +342,7 @@ const IslandPlay=(()=>{
    last=t;
    if(!paused&&!ended&&active.running())frame=requestAnimationFrame(tick);
   }
-  if(!map)begin();else if(room&&!pet)meet();
+  if(!map)begin();
   if(song)unlock();
   dispose=()=>{cancelAnimationFrame(frame);ctl.abort();if(modal.open)modal.close()};
  }
@@ -510,7 +568,7 @@ const IslandPlay=(()=>{
    }
   }
   draw();talk(hello());
-  return {tick,action,running:()=>!!spread||phase==='roll'||phase==='show',meet:()=>{head.style.setProperty('--shell',myRobot().c);talk(hello())}};
+  return {tick,action,running:()=>!!spread||phase==='roll'||phase==='show'};
  }
  const cover={
   bread:['#c9803a','M4 12a4 4 0 0 1 3-6h10a4 4 0 0 1 3 6v7H4Z'],soup:['#c4553a','M3 11H21A9 9 0 0 1 3 11M9 3Q11 5 9 7M14 3Q16 5 14 7'],
@@ -617,7 +675,7 @@ const IslandPlay=(()=>{
    if(time>1150)answer();
   }
   draw();
-  return {tick,action,running:()=>phase==='ask',meet:()=>draw()};
+  return {tick,action,running:()=>phase==='ask'};
  }
  const sign={
   time:'M12 3A9 9 0 1 1 11.900 3M12 7V12L15.500 14',bridge:'M2 9Q12 3 22 9M2 15H22M6 8V20M18 8V20M12 6V15',nut:'M12 8C6 8 5 13 7 17Q9 21 12 21Q15 21 17 17C19 13 18 8 12 8M6 9Q12 3 18 9M12 5V3',
@@ -735,7 +793,7 @@ const IslandPlay=(()=>{
    else if(a==='try'&&!coming()){finger.hidden=true;k=0;right=0;question()}
   }
   draw();tries=0;
-  return {action,running:()=>false,tick(){},meet:draw};
+  return {action,running:()=>false,tick(){}};
  }
  const position=i=>`left:${(i%5)*20+10}%;top:${Math.floor(i/5)*20+10}%`;
  function grove({field,n,finish,controls,info,count}){
@@ -859,5 +917,5 @@ const IslandPlay=(()=>{
   draw();info(stations.length>1?'Pass '+stations.map((_,j)=>j+1).join(', ')+', then the flag':'Pass number 1, then the flag');
   return {action,tick,running:()=>!!trace};
  }
- return {open,close,myRobot,has:g=>g==='robot'||games.includes(g)};
+ return {open,close,myRobot,progress,has:g=>g==='robot'||games.includes(g)};
 })();
