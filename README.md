@@ -29,6 +29,16 @@ Then open http://localhost:8000. Your progress stays in your own browser. Open *
 
 **Bring it back** accepts older progress files too. It combines scores and practice records while keeping existing bookmarks and project drafts on the destination device.
 
+## Play the curriculum
+
+Choose **Learn** to explore six illustrated worlds. Every lesson has a mission, with 43 new activities and 39 drawn from the existing lesson simulations. **Lessons** opens the searchable reading edition. **Read lesson** returns to the original lesson and its saved reading position. In reading mode, **Step** advances a picture and **Next** moves to another part.
+
+Try **AI Origins → Mail mix-up**. Sort two messages by keyword, switch to phrases and test new wording. Then label four messages and watch a small word-count classifier handle three new ones. These are local learning exercises. No online AI service is required.
+
+Each world awards one robot skill on its first mission win. The workshop uses small interactive examples. Your robot shares the name and colour you chose in Hop Islands. Mission status is stored separately from reading, quiz and island results and travels with progress backups. **Continue** reopens the mission from the beginning. Partially played boards, robot preferences and the last mission link stay outside the backup.
+
+Use `#learn`, `#world-1`, `#mission-whatai`, `#companion` and `#library` for direct navigation. The mission catalogue in `quest/missions.js` connects lesson IDs to the five introductory experiments, reusable mechanics and the course’s original activity functions. The browser suite plays each mission and reloads a completed profile.
+
 ## Hop Islands
 
 Choose **Play** to open the island map. Tap an island to start, or tap the title of a game to choose a level. Your best stars are included in progress backups. The speaker and music controls are independent and start muted.
@@ -69,4 +79,4 @@ Unofficial. Not made or endorsed by Anthropic. Every practice question is origin
 
 ## Single-file edition
 
-Run `python tools/offline.py ../TinyHops-Play.html` to build a standalone HTML file with the games, lessons, art, audio, fonts and Python runtime. Open it in a browser. Links to outside resources and the online plain text edition still need a connection. The standalone file and website may have separate browser storage. Use a backup to move progress between them.
+Run `python tools/offline.py ../TinyHops-Learn.html` to build a standalone HTML file with the games, lessons, art, audio, fonts and Python runtime. Open it in a browser. Links to outside resources and the online plain text edition still need a connection. The standalone file and website may have separate browser storage. Use a backup to move progress between them.

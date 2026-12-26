@@ -1,4 +1,4 @@
-"""Build a self-contained edition that starts on the island map."""
+"""Build a self-contained edition that starts on the curriculum map."""
 import base64
 import html
 from pathlib import Path
@@ -34,8 +34,11 @@ def bundle():
     for asset in (ROOT / 'islands').glob('*.webp'):
         css = css.replace('url(' + asset.name + ')', 'url(' + data('islands/' + asset.name, 'image/webp') + ')')
     page = page.replace('<link rel="stylesheet" href="islands/play.css">', '<style>' + css + '</style>')
-    page = page.replace('window.LESSON_PAGES=1', "window.LESSON_PAGES=0;if(!location.hash)location.replace('#play')")
+    page = page.replace('window.LESSON_PAGES=1', "window.LESSON_PAGES=0;if(!location.hash)location.replace('#learn')")
     page = page.replace('href="lesson/">All lessons as plain text', 'href="https://adeeb111.github.io/TinyHops/lesson/">Plain text lessons online')
+    quest = (ROOT / 'quest/quest.css').read_text(encoding='utf-8')
+    quest = quest.replace('url(worlds.webp)', 'url(' + data('quest/worlds.webp','image/webp') + ')')
+    page = page.replace('<link rel="stylesheet" href="quest/quest.css">', '<style>' + quest + '</style>')
     page = re.sub(r'<script src="([^"]+)"></script>', script, page)
     licenses = ('LICENSE', 'LICENSE-CONTENT.txt', 'icons-LICENSE.txt', 'fonts/LICENSE.txt', 'py/LICENSE.txt')
     notes = '\n\n'.join(f'{name}\n{(ROOT/name).read_text(encoding="utf-8")}' for name in licenses)

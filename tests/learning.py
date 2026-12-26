@@ -4,6 +4,7 @@ python -m http.server 8765 &
 python tests/learning.py http://localhost:8765/
 """
 import asyncio,sys
+from pathlib import Path
 from playwright.async_api import async_playwright
 B=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8765/'
 OUT=[]
@@ -157,5 +158,24 @@ async def main():
         await h.context.close()
         from islands import check_islands
         await check_islands(b,B,ck,E)
+        # Play the whole curriculum through a fresh profile, independent of reading.
+        a=await b.new_page(viewport={'width':360,'height':780},reduced_motion='reduce')
+        a.on('pageerror',lambda e:E.append(str(e)))
+        await a.goto(B+'#learn')
+        ck('one mission per lesson',await a.evaluate('ORDER.length===Object.keys(Missions).length && ORDER.every(id=>Missions[id]?.goal)'))
+        await a.click('.qm-resume .qm-main')
+        await a.click('[data-choice="1"]')
+        ck('wrong rule gives feedback without clearing',await a.locator('.qm-tip').count() and not await a.locator('.qm-win').count())
+        await a.click('[data-again]')
+        await a.goto(B+'#learn')
+        failures=await a.evaluate(Path(__file__).with_name('quests.js').read_text())
+        ck('all missions playable',not failures)
+        if failures: print(failures)
+        await a.reload()
+        await a.goto(B+'#companion')
+        await a.wait_for_selector('.qm-world')
+        ck('skills persisted',await a.locator('.qm-world details').count()==6)
+        ck('all missions saved without marking reading done',await a.evaluate('''()=>{const data=JSON.parse(localStorage.getItem("claude-study-lab-v1"));return ORDER.every(id=>data.game['quest.'+id]===2&&!data.part[id+'.fin'])}'''))
+        await a.close()
         ck('no page errors',not E); print(*E[:4]); await b.close()
 asyncio.run(main()); sys.exit(any(not x for _,x in OUT))

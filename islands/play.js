@@ -859,5 +859,5 @@ const IslandPlay=(()=>{
   draw();info(stations.length>1?'Pass '+stations.map((_,j)=>j+1).join(', ')+', then the flag':'Pass number 1, then the flag');
   return {action,tick,running:()=>!!trace};
  }
- return {open,close,has:g=>g==='robot'||games.includes(g)};
+ return {open,close,myRobot,has:g=>g==='robot'||games.includes(g)};
 })();
