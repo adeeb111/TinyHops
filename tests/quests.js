@@ -4,6 +4,7 @@ async () => {
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const $=s=>document.querySelector(s);
  if(expected.length!==82||Object.keys(Chapters).length!==expected.length||expected.some(id=>!Chapters[id]))failures.push('missing chapter');
+ const spreadTask=(id,n)=>PictureBook.real(id,n)==='.do'&&PARTS[id][n].do.k==='sort'?PARTS[id][n].do:null;
  let count=0;
  for(const id of expected){
    if(Chapters[id]?.pages.length!==PARTS[id].length){failures.push(id+' length');continue}
@@ -18,7 +19,7 @@ async () => {
        count++;
        const scene=$('.pb'),k='story.'+id+'.'+n;
        const check=(v,t)=>{if(!v)failures.push(at+' '+t)};
-       const checkMemo=()=>check(document.querySelectorAll('.st-memo li').length===(n===PARTS[id].length-1?3:0),'recap');
+       const checkMemo=()=>{const c=document.querySelectorAll('.st-memo li').length;check(n===PARTS[id].length-1?c>0&&c<5:!c,'recap')};
        const decide=val=>scene.querySelector('[data-decision="'+val+'"]').click();
        if(KEPT[id]){
          // A working scene: it has something to press, and Read holds only the text.
@@ -41,10 +42,21 @@ async () => {
        if(PictureBook.real(id,n)){
          // The page's own simulation or moving picture is the scene. No cards.
          left+=(n%2);
-         check(scene.matches('.sv')&&!document.querySelector('[data-decision],.bk-notes'),'own scene, no cards');
+         check(scene.matches('.pw')&&!document.querySelector('[data-decision],.bk-notes'),'own scene, no cards');
          check(scene.querySelector('.sv-talk :is(p,figcaption)')?.textContent.trim(),'the robot speaks');
          check($('.bk-own')?.textContent.trim(),'lead');
          check(!/:\s*$/.test($('.bk-own').textContent)||$('.bk-own').children.length>1,'lead ends');
+         const task=spreadTask(id,n);
+         if(task){
+           // Every card once in the wrong tray, then in the right one.
+           for(const [i,[,right,why]] of task.items.entries()){
+             if(i===0){scene.querySelector('[data-bin="'+(right?0:1)+'"]').click();check(scene.querySelector('.sv-talk').dataset.mood==='no','wrong tray')}
+             scene.querySelector('[data-bin="'+right+'"]').click();
+             for(let t=0;t<60&&scene.querySelectorAll('.dk-dots .now').length&&scene.querySelectorAll('.dk-dots .ok,.dk-dots .slip').length<=i;t++)await wait(10);
+           }
+           check(scene.querySelector('.dk-again'),'desk empty');
+           check(JSON.parse(localStorage.getItem('claude-study-lab-v1')).game[k]===1,'sorted');
+         }
          const step=scene.querySelector('.fc [data-n]');
          if(step&&!step.closest('.do')){
            const total=+scene.querySelector('.fc span').textContent.split(' of ')[1];
@@ -90,6 +102,6 @@ async () => {
      }catch(e){failures.push(at+' '+e.message)}
    }
  }
- if(count!==561)failures.push(count+' pages');
+ if(count!==489)failures.push(count+' pages');
  return failures;
 }

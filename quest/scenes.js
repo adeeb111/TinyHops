@@ -29,16 +29,25 @@ const PictureBook=(()=>{
  function real(id,n){
    if(lessons.indexOf(id)<5||Machines[id])return null;
    const p=PARTS[id][n];
-   return typeof p.do?.k==='function'?'.do':p.mov?'.mv1':p.b.some(x=>x[0]==='try')?'.ty':p.b.some(x=>x[0]==='fig')?'.fg':null
+   return typeof p.do?.k==='function'?'.do':p.mov?'.mv1':p.b.some(x=>x[0]==='try')?'.ty':p.b.some(x=>x[0]==='fig')?'.fg':p.do?'.do':null
  }
  // The painting is the top of the frame. The robot says what the picture shows
  // or what there is to do. The picture itself keeps its own controls.
- function frame(box,part,id,done){
+ function frame(box,part,id,n,done){
    const scenery=document.createElement('div'),talk=document.createElement('div'),face=document.createElement('span');
-   box.className='pb sv';box.textContent='';
+   box.className='pb pw';box.textContent='';
    scenery.className='pb-board st-board sv-top';scenery.setAttribute('aria-hidden','true');paint(scenery,id);
    talk.className='sv-talk';face.className='sv-face';face.innerHTML=robot();talk.append(face);
-   box.append(scenery,part);
+   const task=PARTS[id][n].do,pic=part.matches('.do')&&part.parentElement?.querySelector(':scope > .pw-pic');
+   box.append(scenery);if(pic&&!pic.querySelector('details,pre,button'))box.append(pic);box.append(part);
+   if(part.matches('.do')&&task.k==='sort'){
+     const p=document.createElement('p');p.setAttribute('aria-live','polite');p.innerHTML=cmd(task.q);
+     part.replaceChildren(talk);talk.append(p);
+     const key='p.'+id+'.'+n,tell=wrong=>part.dispatchEvent(new CustomEvent('exercise-result',{bubbles:true,detail:{key,wrong}}));
+     const say=(t,mood)=>{p.innerHTML=cmd(t);talk.dataset.mood=mood;const bot=face.firstChild;if(mood&&!calm())bot.animate(mood==='ok'?[{translate:'0 0'},{translate:'0 -9px'},{translate:'0 0'}]:[{rotate:'0deg'},{rotate:'-12deg'},{rotate:'9deg'},{rotate:'0deg'}],{duration:380})};
+     Desk.trays(part,task,scenery,say,()=>{let missed=false;return {miss:()=>{missed=true;tell(true)},done:()=>{if(!missed)tell(false);done()}}});
+     box.classList.add('pw-desk');return
+   }
    const words=part.querySelector(':scope > .mc,:scope > figcaption')||part.querySelector(':scope > p');
    if(words){words.before(talk);talk.append(words)}
    const steps=part.querySelector('.fc span');
@@ -67,7 +76,7 @@ const PictureBook=(()=>{
    const part=real(id,n)&&reader.querySelector(real(id,n));
    if(part){
      const key='story.'+id+'.'+n;
-     frame(box,part,id,()=>{if(!state.game[key]){state.game[key]=1;save()}});
+     frame(box,part,id,n,()=>{if(!state.game[key]){state.game[key]=1;save()}});
      return
    }
    const name=IslandPlay.myRobot().n;

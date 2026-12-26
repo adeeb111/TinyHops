@@ -272,14 +272,15 @@ const StoryReader=(()=>{
      page.classList.add('bk-story');
      if(last){
        const memo=node('section','st-memo');
-       memo.append(node('h2','','3 points to remember'));
+       memo.append(node('h2','','To remember'));
        const bullets=node('ol','');
-       Chapters[id].remember.forEach(t=>bullets.append(node('li','',t)));
+       const own=Desk.points[id];
+       (own?own.slice(0,4):Chapters[id].remember).forEach(t=>{const li=node('li','');li.innerHTML='<span>'+(own?cmd(t):t)+'</span>';bullets.append(li)});
        memo.append(bullets);
        h.after(memo)
      }
      body.querySelector(':scope > svg')?.remove();
-     const intro=node('div','bk-intro',clean(opening)),own=scene.classList.contains('sv');
+     const intro=node('div','bk-intro',clean(opening)),own=scene.classList.contains('pw');
      if(own)openWith(intro,reader);
      if(!city&&n>0&&!last){
        const tile=[0,5,9,13,17][index]+n-1;

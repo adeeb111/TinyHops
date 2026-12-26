@@ -31,9 +31,9 @@ Then open http://localhost:8000. Your progress stays in your own browser. Open *
 
 ## Play the curriculum
 
-Choose **Learn** to explore six illustrated worlds. All 82 lessons have Storybook scenes. RAG, Context, Agents and Learning from reward have working scenes that you play with; in the other lessons a page's own simulation or moving picture is the scene, and only pages without one ask you to choose between two actions. The explanation stands under the scene and can be closed. Choose **Lessons** for search and exam preparation.
+Choose **Learn** to explore six illustrated worlds. All 82 lessons have Storybook scenes. RAG, Context, Agents and Learning from reward have working scenes that you play with; in the other lessons the scene is the page's own simulation, moving picture or exercise. Exercises with groups are cards that you drag to a tray (`quest/desk.js`). The explanation stands under the scene and can be closed. Choose **Lessons** for search and exam preparation.
 
-Start at `#learn-whatai-1`, `#learn-delegate-1` or `#learn-rag-1`. Choose either outcome, see what happens and try again. **Next** always works. The last page of each Storybook lesson shows three takeaways.
+Start at `#learn-whatai-1`, `#learn-delegate-1` or `#learn-rag-1`. **Next** always works. The last page of each Storybook lesson shows what to remember.
 
 The shared robot uses the name and colour from Hop Islands. A successful choice saves a scene independently of reading, quiz scores and island stars. The authoring data lives in `quest/chapters.js`. Each page contains a story opening, a decision, and two pairs of actions and consequences. The two actions are displayed in varying order. The five original experiments keep their story openings in `quest/reader.js`. The working scenes are in `quest/machines.js`, and the pages that belong to them in `quest/pages.js`.
 

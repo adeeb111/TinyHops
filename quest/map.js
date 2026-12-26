@@ -26,13 +26,15 @@ const Quest=(()=>{
      }).join('')}</div>
      <a class="qm-level" href="#exam"><b>${IC('file-text')}</b><span><strong>Claude exam prep</strong><span>The last step, if you want the certificate</span></span><small>Open ›</small></a></div>`;
  }
+ // A broken system after the lesson that explains it.
+ const repair=(id,s)=>{const c=CASEOF(id);return c&&c.less[0]===id?`<a class="qm-level qm-repair" href="#fix-${c.id}"><b>${s.fix[c.id]===2?'✓':IC('bug')}</b><span><strong>Repair it: ${c.t}</strong><span>Something is broken. Find out why.</span></span><small>${s.fix[c.id]===2?'Repaired':'Open'} ›</small></a>`:''};
  function world(i,s){
    const list=ids(i),n=list.filter(id=>FIN(id,s)).length;
    return `<div class="qm qm-world" style="--world:${paint[i]}">
     <div class="qm-banner">${art(i)}<div><small>WORLD ${i+1} · ${n} / ${list.length}</small><h1 tabindex="-1">${worlds[i]}</h1></div></div>
     ${TRACKS[i][4].map(([name,,group],unit)=>`<h2${name==='Living with AI'?' id="living-with-ai"':''}>${name}</h2>${group.map(id=>{
        const idx=PictureBook.lessons.indexOf(id),seen=idx>=0?visited(s,id):0;
-       return `<a class="qm-level" href="#learn-${id}-${partAt(id)}"><b>${FIN(id,s)?'✓':ORDER.indexOf(id)+1}</b><span><strong>${MODS.find(m=>m.id===id).t}</strong>${idx>=0?`<span>${PictureBook.places[idx]} · ${seen?seen+' / ':''}${PARTS[id].length} scenes</span>`:''}</span><small>${FIN(id,s)?'Review':partAt(id)>1?'Resume':idx>=0?'Play':'Read'} ›</small></a>`
+       return `<a class="qm-level" href="#learn-${id}-${partAt(id)}"><b>${FIN(id,s)?'✓':ORDER.indexOf(id)+1}</b><span><strong>${MODS.find(m=>m.id===id).t}</strong>${idx>=0?`<span>${HOOK[id][0]}</span>${seen?progress(Math.min(seen,PARTS[id].length),PARTS[id].length):''}`:''}</span><small>${FIN(id,s)?'Review':partAt(id)>1?'Resume':idx>=0?'Play':'Read'} ›</small></a>${repair(id,s)}`
     }).join('')}${unit===0?`<a class="qm-main" style="margin-top:16px" href="#play-${feature[i]}-1">${IC('play')} Play ${titles[i]}</a>`:''}`).join('')}</div>`
  }
  return {hub,world,worlds}
