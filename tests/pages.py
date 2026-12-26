@@ -119,7 +119,7 @@ async def main():
         await g.wait_for_selector('.lab-card[href="#way-pown"]')
         ck('project returns to its lab group',g.url.endswith('#play-labs-projects'))
         await g.goto(B+'?s#library'); await g.fill('#lf','bank'); ck('search finds a lesson',await g.locator('.fds li[data-f]:visible').count()>=1)
-        # with motion on: the square of the logo stays in the logo, and no two animations share a name
+        # with motion on: Pip stays inside the wordmark, and no two animations share a name
         m=await b.new_page(viewport={'width':390,'height':800}); await m.goto(B); await m.wait_for_timeout(2500)
         ck('the logo stays whole',await m.evaluate("(()=>{const a=document.querySelector('.brand svg').getBoundingClientRect(),h=document.querySelector('.brand .hop').getBoundingClientRect();return h.right<=a.right+3&&h.bottom<=a.bottom+3&&h.left>=a.left})()"))
         ck('every animation has its own name',await m.evaluate("(()=>{const n=[...document.styleSheets].flatMap(s=>[...s.cssRules]).filter(r=>r.type==7).map(r=>r.name);return new Set(n).size==n.length})()"))
