@@ -42,7 +42,7 @@ async def main():
         ck('every quiz can be passed',not fail); print(*fail) if fail else None
         # the way in: four menu items, one main button, and never an invitation to leave
         ck('four menu items',await g.locator('nav a').count()==4)
-        await g.evaluate("localStorage.clear()"); await g.set_viewport_size({'width':360,'height':780}); await g.goto(B+'?new'); await g.wait_for_timeout(300)
+        await g.evaluate("localStorage.clear()"); await g.set_viewport_size({'width':360,'height':780}); await g.goto(B+'?new'); await g.wait_for_selector('.qm-hero')
         ck('root opens Home with a playable first story',
            await g.locator('nav [aria-current="page"]').get_attribute('href')=='#home' and
            await g.locator('.qm-hero .qm-main').get_attribute('href')=='#learn-whatai-1')
@@ -50,6 +50,8 @@ async def main():
         await g.wait_for_selector('.pb-reader[open]')
         await g.click('#pn')
         await g.wait_for_url('**#learn-whatai-2-read')
+        # A hash change updates the URL before the lesson renders and records its page.
+        await g.wait_for_selector('.segs [aria-current][href="#learn-whatai-2-read"]')
         await g.goto(B+'?new#home')
         await g.wait_for_selector('.qm-hero')
         ck('Play and Read resume the same page',
@@ -60,6 +62,11 @@ async def main():
         await g.click('.brand')
         await g.wait_for_selector('.qm-hero')
         ck('logo returns to the same Home',await g.locator('.qm-hero .qm-main').get_attribute('href')=='#learn-whatai-2')
+        await g.reload()
+        await g.wait_for_selector('.qm-hero')
+        await g.click('.qm-hero .qm-main')
+        await g.wait_for_selector('.segs [aria-current][href="#learn-whatai-2"]')
+        ck('Continue reopens page two in Play after reload',await g.is_visible('.pb-board') and not await g.is_visible('.pb-reader[open]'))
         await g.evaluate("localStorage.clear()")
         await g.goto(B+'?first')
         await g.wait_for_selector('.qm-hero')
