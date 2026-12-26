@@ -14,7 +14,8 @@ async def main():
         E=[]; at=['']; g.on('pageerror',lambda e:E.append(at[0]+': '+str(e))); g.on('response',lambda r:E.append(f'{r.status} {r.url}') if r.status>=400 else None)
         await g.goto(B)
         R=await g.evaluate("""['home','home-rag','home-path','exam-terms','play-labs','play-labs-experiments','play-labs-follow','play-labs-repair','play-labs-projects',
-          ...CMAP.flatMap((topics,e)=>topics.map((_,i)=>'exam-'+e+'-'+i)),'learn','you','words','play','exam','survive','cards','cards-due','progress','again','path','fix',
+          ...CMAP.flatMap((topics,e)=>topics.map((_,i)=>'exam-'+e+'-'+i)),'learn','you','progress-copy','words','play',
+          ...Object.keys(IslandRules.games).flatMap(id=>[1,2,3,4,5].map(n=>'play-'+id+'-'+n)),'exam','survive','cards','cards-due','progress','again','path','fix',
           'library','play-robot',...TRACKS.map((_,i)=>'world-'+(i+1)),...Object.keys(Chapters).map(id=>'learn-'+id+'-1-read'),...TRACKS.map((_,i)=>'track-'+(i+1)),...MODS.map(m=>'learn-'+m.id),...Object.keys(PARTS).flatMap(k=>PARTS[k].map((_,i)=>'learn-'+k+'-'+(i+1))),...MODS.map(m=>'cards-'+m.id),
           ...CASES.map(c=>'fix-'+c.id),...PATHS.map((_,i)=>'path-'+(i+1)),...Object.keys(WAYS).map(k=>'way-'+k),...Object.keys(LABX).map(k=>'way-'+k),...EXAMS.map((_,i)=>'exam-'+i)]""")
         wide=[]; empty=[]

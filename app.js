@@ -187,6 +187,8 @@ const route=()=>{IslandPlay.close();clearInterval(tick);const h=location.hash.sl
  if(p==='home'&&x)setBk('#home','Home');
  if(p==='exam'&&x==='terms'&&/^exam-[0-4]$/.test(from))setBk('#'+from,'Exam prep');
  if((p==='way'||p==='fix'||p==='exam'&&!x)&&from.startsWith('home-'))setBk('#'+from,'Your path');
+ if(p==='play'&&x==='robot'&&from==='you')setBk('#you','You');
+ view.classList.toggle('review-pages',['cards','progress','again'].includes(p));
  const was=from;from=h;$('footer').hidden=p!='exam';$$('nav a').forEach(a=>{const o=['cards','progress','again','you'].includes(p)?'#you':['exam','track','words','path','learn','survive','world','library'].includes(p)?'#learn':['fix','way'].includes(p)?'#play':'#'+p;a.getAttribute('href')==o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  const m=p=='learn'&&MODS.find(m=>m.id==x);
  const CS=p=='fix'&&CASES.find(c=>c.id==x);if(p=='track'||p=='learn'&&!x)HP.setNow(0);
@@ -197,7 +199,7 @@ const route=()=>{IslandPlay.close();clearInterval(tick);const h=location.hash.sl
    show('');IslandPlay.open(view,x,Math.min(5,Math.max(1,parseInt(y,10)||1)),S,save);
  }
  else if(p=='learn'&&x=='repos')show(repos());
- else if(CS){show(HP.casePage(CS));HP.caseRun(CS)}else if(p=='fix')show(HP.fixHub());else if(p=='lab'){location.replace(x=='agent'?'#way-build':'#way-raglab')}else if(p=='way'&&(WAYS[x]||LABX[x])){show(HP.wayPage(x));HP.wayRun(x,Math.max(0,(+y||1)-1))}else if(p=='path'&&!x)location.replace('#learn');else if(p=='path'&&PATHS[x-1])show(HP.pathPage(+x));else if(p=='again'){show(HP.againPage());HP.againRun()}else if(p=='progress'){const re=()=>{show(HP.progPage(),0);HP.progRun(re)};show(HP.progPage());HP.progRun(re)}
+ else if(CS){show(HP.casePage(CS));HP.caseRun(CS)}else if(p=='fix')show(HP.fixHub());else if(p=='lab'){location.replace(x=='agent'?'#way-build':'#way-raglab')}else if(p=='way'&&(WAYS[x]||LABX[x])){show(HP.wayPage(x));HP.wayRun(x,Math.max(0,(+y||1)-1))}else if(p=='path'&&!x)location.replace('#learn');else if(p=='path'&&PATHS[x-1])show(HP.pathPage(+x));else if(p=='again'){show(HP.againPage());HP.againRun()}else if(p=='progress'){const re=()=>{show(HP.progPage(),0);HP.progRun(re)};show(HP.progPage());HP.progRun(re);if(x==='copy'){const target=$('#backup');target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'})}}
  else if(p=='words'){show(wordsPage(head));wordsRun(view)}
  else if(m&&PARTS[m.id]){const n=y?Math.max(0,Math.min(PARTS[m.id].length,+y||1)-1):partAt(m.id)-1;show(partPage(m.id,n,S).replace('@END',`<details class="mr"><summary>More to do with this lesson</summary><div class="row act"><a class="btn alt" href="#cards-${m.id}">${ic('card')}Memory cards</a>${HP.caseLink(m.id)}${HP.labLink(m.id)}${window.LESSON_PAGES?`<button class="btn alt" data-share="${m.id}">${IC(XI.share)}Share</button>`:''}</div></details>${D[m.id]?`<details class="mr"><summary>Engineer notes: shorter and denser</summary>${deep(m.id)}</details>`:''}`));partRun(view,m.id,n,S,save,(z=>z?+z[1]:-1)(h.match(/-x(\d+)$/)));$$('[data-quiz]').forEach(e=>e.onclick=()=>start(m.id,pick(m.id,5)));$$('.dp').forEach((e,i)=>{const v=VZ[m.id]?.[i];if(v)Viz(e.querySelector('.vw'),v,e)});if(PictureBook.lessons.includes(m.id)){const w=TRACKS.findIndex(t=>t[4].some(u=>u[2].includes(m.id)));setBk('#world-'+(w+1),Quest.worlds[w],PictureBook.places[PictureBook.lessons.indexOf(m.id)]+' · '+(n+1)+' / '+PARTS[m.id].length);PictureBook.attach(view,m.id,n,S,save)}StoryReader.mount(view,m.id,n)}
  else if(m){const c=COURSE[m.id];show(c?full(m,c):lesson(m));if(c){courseMount(view,c,{$,$$});linkTerms(view.querySelector('.crs'),x=>ORDER.indexOf(x.l)<ORDER.indexOf(m.id))}else Stage($('#stage'),SC[m.id]);$$('.dp').forEach((e,i)=>{const v=VZ[m.id]?.[i];if(v){e.classList.toggle('sync',!!v[v.length-1].h);Viz(e.querySelector('.vw'),v,e)}});if($('#lab'))LAB[m.lab]?LAB[m.lab]($('#lab')):LAB2[m.lab]($('#lab'),{$,$$});$('[data-quiz]').onclick=()=>start(m.id,pick(m.id,5));$$('[data-j]').forEach(e=>e.onclick=v=>{v.preventDefault();$('#dp'+e.dataset.j).scrollIntoView({behavior:'auto'})});$$('.cp').forEach(e=>e.onclick=()=>navigator.clipboard?.writeText(D[m.id][e.dataset.cp][2]).then(()=>{e.textContent='Copied';setTimeout(()=>e.textContent='Copy',1500)},()=>{e.textContent='Select and copy by hand'}))}
@@ -207,7 +209,7 @@ const route=()=>{IslandPlay.close();clearInterval(tick);const h=location.hash.sl
  }else if(p=='survive')show(survive());
  else if(p=='exam'&&x=='terms'){show(`<section class="wing-topic"><div class="w"><span class="work-label">${ic('card')} Exam prep</span><h1 tabindex="-1">Exam terms</h1><p class="mute">${CARDS.length} words the Claude exams use. Missed ones come back sooner.</p><div id="gb"></div></div></section>`);terms($('#gb'))}
  else if(p=='exam'){if(CMAP[x]?.[y]){setBk('#exam-'+x,'All topics');exPick(+x);show(topic(+x,+y));topicRun(+x,+y)}else{const e=EXAMS[x]?+x:exNow();exPick(e);show(exam());exRun(e)}}
- else if(p=='you')show(TR.you(CU.due().length,HP.slips().length,S.exam));
+ else if(p=='you')show(TR.you(CU.due().length,HP.slips().length));
  else{stopStages();view.hidden=true;view.replaceChildren();$('#v-home').hidden=false;scrollTo(0,0);home(x)}};
 addEventListener('hashchange',route);
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:Q,p:P}));

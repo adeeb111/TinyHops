@@ -8,7 +8,6 @@ const Quest=(()=>{
  const pip=()=>PictureBook.robot();
  const progress=(n,m)=>`<span class="qm-progress"><i style="width:${n*100/m}%"></i></span>`;
  const feature=['school','library','backpack','works','grove','rail'];
- const titles=['Robot school','The library','Pack a backpack','Robot works','Rescue grove','Sorting railway'];
  const visited=(s,id)=>PARTS[id].filter((_,n)=>s.game['story.'+id+'.'+n]).length;
  // Resume a real bookmark (including restored progress), then offer the next
  // unfinished lesson in the course. Solving a scene never marks a lesson done.
@@ -72,12 +71,13 @@ const Quest=(()=>{
  }
  function world(i,s){
    const list=ids(i),n=list.filter(id=>FIN(id,s)).length;
+   const game=feature[i],level=IslandPlay.progress(s).resume(game);
    return `<div class="qm qm-world" style="--world:${paint[i]}">
     <div class="qm-banner">${art(i)}<div><small>WORLD ${i+1} · ${n} / ${list.length}</small><h1 tabindex="-1">${worlds[i]}</h1></div></div>
     ${TRACKS[i][4].map(([name,,group],unit)=>`<h2${name==='Living with AI'?' id="living-with-ai"':''}>${name}</h2>${group.map(id=>{
        const idx=PictureBook.lessons.indexOf(id),seen=idx>=0?visited(s,id):0;
        return `<a class="qm-level" href="#learn-${id}-${partAt(id)}"><b>${FIN(id,s)?'✓':ORDER.indexOf(id)+1}</b><span><strong>${MODS.find(m=>m.id===id).t}</strong>${idx>=0?`<span>${PictureBook.places[idx]} · ${seen?seen+' / ':''}${PARTS[id].length} scenes</span>`:''}</span><small>${FIN(id,s)?'Review':partAt(id)>1?'Resume':idx>=0?'Play':'Read'} ›</small></a>`
-    }).join('')}${unit===0?`<a class="qm-main" style="margin-top:16px" href="#play-${feature[i]}-1">${IC('play')} Play ${titles[i]}</a>`:''}`).join('')}</div>`
+    }).join('')}${unit===0?`<a class="qm-main" style="margin-top:16px" href="#play-${game}-${level}">${IC('play')} Play ${IslandRules.games[game].name}</a>`:''}`).join('')}</div>`
  }
  return {hub,world,worlds,art,cover,bookmark}
 })();

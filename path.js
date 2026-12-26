@@ -156,8 +156,31 @@ TRAIL=({st,done,ic,bar,HP,goal})=>{
  fold=(i,t,s,b,o)=>`<details class="tk" ${o?'open':''}><summary>${i}<span><strong>${t}</strong><span class="sm mute">${s}</span></span></summary>${b}</details>`,
  learn=()=>`<section class="lib wing-library"><div class="w"><h1 tabindex="-1">All lessons</h1><div class="study-links"><a href="#home-path">${IC('route')} Your path</a><a href="#play-labs">${IC('flask-conical')} Labs</a><a href="#exam">${IC('graduation-cap')} Exam prep</a></div><input type="text" id="lf" placeholder="Try: agent, bank, picture" aria-label="Search the lessons" autocomplete="off"><p id="lm" class="mute" role="status" hidden></p><div class="fds">${TRACKS.map((t,i)=>fold(IC(t[2]),t[0],t[1]+', '+t[4].flatMap(u=>u[2]).length+' lessons',`<ul class="mods">${t[4].flatMap(u=>u[2]).map(rowL).join('')}</ul>`)).join('')}${exams()}</div><h2 class="lh">Or take a shortcut</h2><div class="fds">${fold(IC(XI.map||'compass'),'Only what you need','A short way for one goal',HP.pathList())}${fold(ic('find'),'Look something up','Words, papers and projects',`<ul class="mods">${row('#words',ic('find'),'Word list','Every term in one sentence')}${row('#way-papers',ic('book'),'Four papers that changed AI','As pictures')}${row('#learn-repos',ic('book'),'Projects to study','Open code on GitHub')}${row('#survive',ic('shield'),'Something feels wrong?','What to do when it may be a scam')}</ul>`)}</div></div></section>`,
  learnRun=el=>{const i=el.querySelector('#lf'),m=el.querySelector('#lm');i.oninput=()=>{const q=i.value.toLowerCase().trim();let n=0;el.querySelectorAll('.fds>.tk').forEach(d=>{const L=[...d.querySelectorAll('li[data-f]')];let k=0;L.forEach(x=>{const y=!q||q.split(/\s+/).every(w=>x.dataset.f.includes(w));x.hidden=!y;k+=y});n+=q?k:0;d.hidden=!!q&&!k;d.open=!!q&&k>0});m.hidden=!q;m.innerHTML=q?n?`${n} lesson${n>1?'s':''}`:'No lesson has that word. <a href="#words">Look in the word list</a>':''}},
- // You: how far you are, and what is waiting
- you=(due,slips,exam)=>{const n=ORDER.filter(done).length,c=cur(),f=due?['#cards-due',`Repeat ${due} card${due>1?'s':''}`]:slips?['#again',`Practise ${slips} mistake${slips>1?'s':''}`]:c?['#learn-'+c,begun()?`Continue lesson ${ORDER.indexOf(c)+1}`:'Start your first lesson']:['#exam','Take a practice exam'];return `<section class="lib"><div class="w"><h1 tabindex="-1">You</h1><div class="ytop"><svg class="vz" viewBox="0 0 80 92" aria-hidden="true">${CH(40,86,'nadia',n?'ok':'ok',2,1.3)}</svg><div><p><strong>${n} of ${ORDER.length} lessons done</strong></p>${bar(n/ORDER.length*100)}</div></div><p><a class="btn big" href="${f[0]}">${f[1]}</a></p><ul class="mods">${row('#cards',ic('card'),'Memory cards',due?due+' to repeat today':'Nothing to repeat today')}${row('#again',IC(XI.turn),'Your mistakes',slips?slips+' to practise':'None right now')}${row('#progress',IC(XI.level),'Your skill tree','What you read, can use and can fix')}${row('#progress',IC(XI.share),'Save your progress','To a file, or to another phone')}</ul></div></section>`},
+ // Personal progress is derived from the same lesson and island records as Play.
+ you=(due,slips)=>{
+  const s=S(),me=IslandPlay.myRobot(),{stars,count}=IslandPlay.progress(s);
+  const n=ORDER.filter(done).length,b=Quest.bookmark(s),world=trackOf(b.id);
+  const next=due?['#cards-due',`${due} memory card${due===1?' is':'s are'} ready to review.`,'Review cards']:
+    slips?['#again',`${slips} missed question${slips===1?'':'s'} to try again.`,'Try again']:
+    b.review?['#exam','All six worlds complete. Ready for a practice exam?','Exam prep']:
+    [b.href,`${Quest.worlds[world]} · ${HOOK[b.id][0]}`,b.resume?'Continue':'Start lesson'];
+  const actions=`<a class="wing-primary" href="${next[0]}">${next[2]} ${IC('arrow-right')}</a><a href="#play-robot">Your robot ${IC('arrow-right')}</a>`;
+  const stat=(href,title,k,max)=>`<a href="${href}"><strong>${k}<small> / ${max}</small></strong><span>${title}</span>${bar(100*k/max)}</a>`;
+  const link=(href,icon,title,desc)=>`<a href="${href}"><span>${icon}</span><span><strong>${title}</strong><small>${desc}</small></span>${IC('arrow-right')}</a>`;
+  return `<div class="wing personal">
+    ${Quest.cover('den','Your journey',`You &amp; ${me.n}`,next[1],actions)}
+    <div class="wing-row"><h2>Your progress</h2><a href="#home-path">${IC('route')} Your path</a></div>
+    <div class="personal-stats">${stat('#home-path','Lessons',n,ORDER.length)}${stat('#play','Levels',count,30)}${stat('#play','Stars',stars,90)}</div>
+    <div class="wing-row"><h2>Practice &amp; review</h2></div>
+    <div class="personal-tools">
+     ${link('#cards',ic('card'),'Memory cards',due?due+' to review today':'Pick a topic to review')}
+     ${link('#again',IC(XI.turn),slips?'Practise '+slips+' mistake'+(slips===1?'':'s'):'Your mistakes',slips?'Try the questions you missed':'Nothing to retry right now')}
+     ${link('#progress',IC(XI.level),'Your skill tree','See what you can use and fix')}
+     ${link('#progress-copy',IC(XI.save),'Save your progress','Back up or restore a file')}
+    </div>
+    <a class="wing-foot" href="#exam">${IC('graduation-cap')} Exam prep ${IC('arrow-right')}</a>
+   </div>`
+ },
  // the end of a hop
  after=(id,ok,n,all,home)=>{const x=HP.nextOf(id);return `<div class="aft"><svg class="vz" viewBox="0 0 320 120" aria-hidden="true"><path d="M60 100Q160 -36 260 100" class="hp"/><path d="M16 101H304" class="hg"/><circle cx="60" cy="101" r="13" class="${ok?'c4':'mc0'}"/><circle cx="260" cy="101" r="13" class="mc0"/>${CH(160,100,PWHO[ORDER.indexOf(id)%6],ok?'ok':'hm',0,1.15)}<g class="pkt ${ok?'one':'no'}"><rect x="-8" y="-8" width="16" height="16" rx="4"/></g></svg><h1 tabindex="-1">${ok?`Lesson ${ORDER.indexOf(id)+1} done`:'Nearly there'}</h1>${all?`<p>${n} of ${all} right.${ok?'':' You can miss one. Look at the answers below, and try again.'}</p>`:''}${ok&&x?`<p class="mute">Next: ${HOOK[x][0]}</p>`:''}<div class="aftb">${ok?`<a class="btn big" href="${x?'#learn-'+x:'#you'}">${x?'Next lesson':'See what you can do'}</a>`:'<button type="button" class="btn big" id="ag">Try again</button>'}${ok?`<a class="qk" href="#home-${x||id}">Back to the path</a>`:done(id)?(x?`<a class="qk" href="#learn-${x}">Go on to the next lesson</a>`:''):`<button type="button" class="qk" data-fin="${id}">Good enough, mark it as finished</button>`}</div></div>`};
  return{home,go,more,learn,learnRun,you,after,cur,row,fold}};

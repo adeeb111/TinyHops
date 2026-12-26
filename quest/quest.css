@@ -393,7 +393,7 @@ body:has(.bk-open) #bar,body:has(.bk-open) .pnav{background:var(--paper)}
 }
 
 /* Storybook destinations */
-.wing,.wing-work,.wing-topic,.wing-library,.wing-quiz,.study-links{
+.review-pages,.wing,.wing-work,.wing-topic,.wing-library,.wing-quiz,.study-links{
  --paper:light-dark(#fffdf8,#19252b);--pale:light-dark(#e8f4ee,#19343a);
  --navy:light-dark(#172f3a,#fff7e6);--leaf:light-dark(#106457,#8de0c9);
  --rule:light-dark(#dce5df,#34464a);--story:Georgia,'Iowan Old Style',serif;
@@ -541,4 +541,78 @@ body:has(.bk-open) #bar,body:has(.bk-open) .pnav{background:var(--paper)}
  .wing-actions{gap:8px}
  .wing .wing-primary{padding-inline:10px}
  .lab-card{grid-template-columns:60px 1fr 17px}
+}
+
+/* Personal progress and games use the same illustrated headings as the course. */
+.wing-den,.wing-games{--art:url(adventures.webp);--scene:0%}
+.wing-games{--scene:100%}
+:is(.wing-den,.wing-games):before{background-size:100% 100%,100% 200%}
+.personal-stats,.personal-tools,.game-shelf{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.personal-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+.personal-stats a,.personal-tools a,.game-card{border:1px solid var(--rule);border-radius:16px;background:var(--paper);overflow:hidden;color:var(--navy);box-shadow:0 3px 9px #152e3808}
+.personal-stats a{padding:18px}
+.personal-stats strong{display:block;font:700 2rem/1.1 var(--story);margin-bottom:5px}
+.personal-stats small{font:500 .95rem var(--sys)}
+.personal-stats a>span{font-weight:600}
+.personal-stats a:nth-child(2) i{background:#9961cc}
+.personal-stats a:nth-child(3) i{background:#db9136}
+.personal-tools a{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:15px;padding:16px}
+.personal-tools a>span:first-child{display:grid;place-items:center;background:var(--pale);color:var(--leaf);border-radius:15px;aspect-ratio:1}
+.personal-tools a>span:first-child svg{width:26px;height:26px}
+.personal-tools a:nth-child(2)>span:first-child{background:light-dark(#fff0d6,#3c2913);color:light-dark(#99500d,#ffcc72)}
+.personal-tools a:nth-child(3)>span:first-child{background:light-dark(#eee7ff,#302746);color:light-dark(#6841ac,#ceafff)}
+.personal-tools small{display:block;margin-top:2px;font-size:.94rem}
+.review-pages{--blue:var(--leaf)}
+.review-pages h1,.review-pages h2{font-family:var(--story);color:var(--navy);letter-spacing:-.03em}
+.review-pages .mods a,.review-pages .flash{border-radius:14px;background:var(--paper);border:1px solid var(--rule)}
+.review-pages #backup{scroll-margin-top:130px}
+.play-hub .edit-pip{border:none;padding:0;color:white;background:none;font:600 1rem var(--sys);min-height:44px;cursor:pointer}
+.play-hub .ip-icon{width:19px;height:19px;flex:none}
+.play-hub .ip-audio .ip-round{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;cursor:pointer;background:var(--leaf);color:var(--bg);border:1px solid transparent}
+.play-hub .ip-audio .ip-round[aria-pressed=false]{background:var(--paper);color:var(--leaf);border-color:var(--rule);box-shadow:none}
+.play-hub .ip-audio [data-act=music][aria-pressed=false]::after{box-shadow:0 1px var(--paper);width:51%}
+.play-hub .wing-row{margin:18px 0 12px}
+.game-card{display:block;transition:transform .18s}
+.game-view{isolation:isolate;position:relative;display:block;aspect-ratio:1.78;overflow:hidden}
+.game-view:before{content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:102%;aspect-ratio:1.5;background:url(games.webp) var(--tile,0 0)/200% 300%}
+.view-grove{--tile:100% 0}.view-works{--tile:0 50%}.view-school{--tile:100% 50%}
+.view-library{--tile:0 100%}.view-backpack{--tile:100% 100%}
+.game-view small{position:absolute;left:9px;top:9px;display:flex;align-items:center;gap:5px;border-radius:20px;padding:4px 9px;background:#0c263ce8;color:white;font:600 .86rem var(--sys)}
+.game-view small .ip-icon{color:#ffd263;width:14px;height:14px}
+.game-name{display:block;padding:15px}
+.game-name strong{display:block;font:700 1.35rem/1.25 var(--story);letter-spacing:-.02em}
+.game-name>span{color:var(--mute);font-size:.96rem}
+.level-trail{display:flex;gap:4px;margin-top:12px}
+.level-trail i{height:5px;border-radius:5px;background:var(--rule);flex:1}
+.level-trail .earned{background:var(--leaf)}
+.play-hub .study-links{margin-top:22px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.game-card:hover{transform:translateY(-3px)}}
+@media(max-width:800px){
+ .game-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .personal-tools{grid-template-columns:1fr;gap:10px}
+ .personal-stats{gap:9px}
+ .personal-stats a{padding:13px}
+ .personal-stats strong{font-size:1.6rem}
+ .personal-stats small,.personal-stats a>span{font-size:.88rem}
+ .personal-tools a{gap:12px;padding:13px;grid-template-columns:44px 1fr auto}
+ .personal-tools small{font-size:.88rem}
+ .game-name{padding:11px}
+ .game-name strong{font-size:1.09rem}
+ .game-name>span{font-size:.84rem;line-height:1.22}
+ .game-view small{font-size:.74rem;top:6px;left:6px;padding:3px 7px}
+ :is(.wing-den,.wing-games):before{background-size:100% 100%,auto 200%}
+}
+@media(max-width:600px){
+ :is(.wing-den,.wing-games):before{background-size:100% 100%,max(100%,540px) 200%}
+ .play-hub .wing-row{margin:12px 0 8px}
+ .game-card{display:flex;flex-direction:column}
+ .game-name{display:flex;flex-direction:column;gap:4px;flex:1}
+ .game-name .level-trail{margin:auto 0 1px;padding-top:7px}
+}
+@media(max-width:365px){
+ .personal-stats a{padding:11px 8px}
+ .personal-stats strong{font-size:1.4rem}
+ .game-shelf{gap:9px}
+ .game-name{padding:9px}
+ .game-name strong{font-size:1rem}
 }
