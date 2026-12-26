@@ -27,12 +27,15 @@ def script(match):
 
 def story_spreads(chapter, index, stories, lesson):
     sections = re.split(r'(?=<h2>(?!Look closer))', chapter)[1:]
-    assert len(sections) == len(stories)
+    assert len(sections) == len(stories), (lesson["place"], len(sections), len(stories))
     output = []
     for n, (section, (intro, prompt, answer)) in enumerate(zip(sections, stories)):
         heading, content = section.split('</h2>', 1)
         art = ''
-        if index >= 5:
+        if 'tile' in lesson:
+            tile = lesson['tile']
+            art = f'<span class="st-stamp st-voyage" style="--cx:{tile%4*100/3}%;--cy:{tile//4*25}%"></span>'
+        elif index >= 5:
             x, y = (index - 5) % 2 * 100, (index - 5) // 2 * 100/3
             art = f'<span class="st-stamp" style="--cx:{x}%;--cy:{y}%"></span>'
         elif n in (0, len(stories)-1):
@@ -47,7 +50,8 @@ def story_spreads(chapter, index, stories, lesson):
         _, task, a, good, b, bad = lesson['pages'][n]
         content += '<p><strong>'+html.escape(task)+'</strong></p>'
         for label, result in [(a,good),(b,bad)][::1 if n%2 else -1]:
-            content += '<details><summary>'+html.escape(label)+'</summary><p>'+html.escape(result.replace('~',' · '))+'</p></details>'
+            verdict = 'That works. ' if label == a else 'Try again. '
+            content += '<details><summary>'+html.escape(label)+'</summary><p>'+verdict+html.escape(result.split('~', 1)[1])+'</p></details>'
         output.append(heading+'</h2>'+art+'<p class="fallback-intro">'+html.escape(intro)+'</p>'+content+
                       '<details class="bk-notes"><summary>'+html.escape(prompt)+'</summary><p>'+html.escape(answer)+'</p></details>')
     return ''.join(output)
@@ -66,6 +70,7 @@ def bundle():
     page = page.replace('window.LESSON_PAGES=1', "window.LESSON_PAGES=0;if(!location.hash)location.replace('#learn')")
     page = page.replace('href="lesson/">All lessons as plain text', 'href="https://adeeb111.github.io/TinyHops/lesson/">Plain text lessons online')
     quest = (ROOT / 'quest/quest.css').read_text(encoding='utf-8')
+    quest = quest.replace('url(voyage.webp)', 'url(' + data('quest/voyage.webp','image/webp') + ')')
     quest = quest.replace('url(city.webp)', 'url(' + data('quest/city.webp','image/webp') + ')')
     quest = quest.replace('url(worlds.webp)', 'url(' + data('quest/worlds.webp','image/webp') + ')')
     quest = quest.replace('url(spots.webp)', 'url(' + data('quest/spots.webp','image/webp') + ')')

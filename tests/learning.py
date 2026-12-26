@@ -95,11 +95,12 @@ async def main():
         }""")
         ck('neither longest nor shortest answers pass any lesson',not cheats)
         if cheats: print(cheats)
-        await go('learn-mcpwire-6')
+        await go('learn-mcpwire-6-read')
         ck('MCP distinguishes optional HTTP sessions from the old handshake',
            'optional' in await g.inner_text('#view') and 'removed that handshake' in await g.inner_text('#view'))
         # The A2A exercise redraws all its buttons after each correct answer.
-        await go('learn-a2a-3')
+        await go('learn-a2a-3-read')
+        await open_task()
         await g.click('[data-o1="done"]')
         ck('a2a mistake recorded','p.a2a.2' in await miss())
         async def finish_job():
@@ -108,7 +109,7 @@ async def main():
         await finish_job()
         ck('a correction still needs a clean replay','p.a2a.2' in await miss())
         await go('again')
-        await g.locator('a[href="#learn-a2a-3"]').click()
+        await g.locator('a[href="#learn-a2a-3-practice"]').click()
         await finish_job()
         ck('a clean replay clears the mistake','p.a2a.2' not in await miss())
         # Backups include positions. Private project drafts are opt-in.
@@ -150,7 +151,7 @@ async def main():
         tab=await h.context.new_page()
         await tab.add_init_script("addEventListener('storage',e=>e.stopImmediatePropagation(),true)")
         await tab.goto(B+'#learn-whatai-1')
-        await h.goto(B+'#learn-a2a-5')
+        await h.goto(B+'#learn-a2a-5-read')
         await h.click('[data-fin="a2a"]')
         await tab.goto(B+'#learn-whatai-2')
         await tab.wait_for_selector('.segs [aria-current][href="#learn-whatai-2"]')
@@ -174,7 +175,7 @@ async def main():
         ck('every Storybook scene supports mistakes, retry, and both modes',not failures)
         if failures: print(failures[:10])
         await a.reload()
-        ck('all 102 choices saved independently of reading completion',await a.evaluate("""()=>{const data=JSON.parse(localStorage.getItem('claude-study-lab-v1'));return Object.keys(Chapters).every(id=>!data.part[id+'.fin']&&PARTS[id].every((_,n)=>data.game['story.'+id+'.'+n]===1))}"""))
+        ck('all 566 choices saved independently of reading completion',await a.evaluate("""()=>{const data=JSON.parse(localStorage.getItem('claude-study-lab-v1'));return Object.keys(Chapters).every(id=>!data.part[id+'.fin']&&PARTS[id].every((_,n)=>data.game['story.'+id+'.'+n]===1))}"""))
         await a.close()
         ck('no page errors',not E); print(*E[:4]); await b.close()
 asyncio.run(main()); sys.exit(any(not x for _,x in OUT))

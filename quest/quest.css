@@ -300,3 +300,19 @@ body:has(.bk-open) #bar,body:has(.bk-open) .pnav{background:var(--paper)}
 .pb-board.st-board .pb-bot{width:100%}
 .st-board .pb-tap.st-option{min-height:23%}
 @media(max-width:350px){.st-task{font-size:.98em}.st-board .pb-tap.st-option{font-size:1em}.st-result{font-size:.9em}}
+
+.st-stamp.st-voyage:before,.pb-board.st-voyage:before{inset:-5.8%;background:url(voyage.webp) var(--cx) var(--cy)/400% 500%}
+@media(max-width:380px){#bar .bk-bar>a{max-width:43%;font-size:12px}}
+.st-art{filter:drop-shadow(0 3px 2px #09203177)}
+.st-voyage .st-task{font-size:1.06em}
+.st-voyage .st-option.st-key{border-radius:20px!important}
+.st-voyage .st-option.st-book{border-left-width:5px!important}
+.st-voyage .st-option.st-file:before{left:3%}
+.st-voyage .pb-tap.st-option{padding:.35em .4em}
+.bk-story .bk-film .mv1{margin:14px 0}
+@media(prefers-reduced-motion:no-preference){
+ .pb[data-outcome=pass] .st-art>g{animation:st-pop .48s ease-out}
+ .pb[data-outcome=retry] .st-art>g{animation:st-rattle .45s ease-out}
+}
+@keyframes st-pop{0%{transform:scale(.7)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes st-rattle{20%,60%{transform:rotate(-9deg)}40%,80%{transform:rotate(9deg)}}

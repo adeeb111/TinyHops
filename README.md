@@ -31,7 +31,7 @@ Then open http://localhost:8000. Your progress stays in your own browser. Open *
 
 ## Play the curriculum
 
-Choose **Learn** to explore six illustrated worlds. The basics, Living with AI and Smart City have 102 Storybook scenes in 13 lessons. The other lessons keep their original exercises. Choose **Lessons** for search and exam preparation.
+Choose **Learn** to explore six illustrated worlds. All 82 lessons have Storybook scenes on every page, 566 in total. Read includes the original writing, illustrations and exercises. Choose **Lessons** for search and exam preparation.
 
 Start at `#learn-whatai-1`, `#learn-delegate-1` or `#learn-rag-1`. Append `-read` to open a page directly in Read. Switch between Play and Read without losing your decision. Choose either outcome, see what happens and try again. **Next** always works. The last page of each Storybook lesson shows three takeaways.
 

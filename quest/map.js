@@ -12,7 +12,7 @@ const Quest=(()=>{
  const visited=(s,id)=>PARTS[id].filter((_,n)=>s.game['story.'+id+'.'+n]).length;
  function hub(s){
    const done=ORDER.filter(k=>FIN(k,s)).length;
-   let id=PictureBook.lessons.find(k=>!FIN(k,s))||'whatai';
+   let id=ORDER.find(k=>!FIN(k,s))||'whatai';
    try{const last=localStorage.getItem('picture-last');if(PictureBook.lessons.includes(last)&&!FIN(last,s))id=last}catch{}
    return `<div class="qm qm-hub">
      <div class="qm-heading"><div><small>YOUR JOURNEY · ${done} / ${ORDER.length}</small><h1 tabindex="-1">Learn by playing</h1></div><a href="#library">${IC('library')} Lessons</a></div>
@@ -34,5 +34,5 @@ const Quest=(()=>{
        return `<a class="qm-level" href="#learn-${id}-${partAt(id)}"><b>${FIN(id,s)?'✓':ORDER.indexOf(id)+1}</b><span><strong>${MODS.find(m=>m.id===id).t}</strong>${idx>=0?`<span>${PictureBook.places[idx]} · ${seen?seen+' / ':''}${PARTS[id].length} scenes</span>`:''}</span><small>${FIN(id,s)?'Review':partAt(id)>1?'Resume':idx>=0?'Play':'Read'} ›</small></a>`
     }).join('')}${unit===0?`<a class="qm-main" style="margin-top:16px" href="#play-${feature[i]}-1">${IC('play')} Play ${titles[i]}</a>`:''}`).join('')}</div>`
  }
- return {hub,world}
+ return {hub,world,worlds}
 })();

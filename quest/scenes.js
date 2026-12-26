@@ -17,6 +17,13 @@ const PictureBook=(()=>{
  
  const fixed=n=>Number(n.toFixed(2));
  const point=(e,el)=>{const r=el.getBoundingClientRect();return [(e.clientX-r.x)/r.width*100,(e.clientY-r.y)/r.height*100]};
+ // Each spread and its Read thumbnail use the same painted tile.
+ function paint(el,id){
+   const {tile}=Chapters[id], i=lessons.indexOf(id)-5;
+   if(tile!=null)el.classList.add('st-voyage');
+   el.style.setProperty('--cx',(tile!=null?tile%4*100/3:i%2*100)+'%');
+   el.style.setProperty('--cy',(tile!=null?Math.floor(tile/4)*25:Math.floor(i/2)*100/3)+'%');
+ }
  function attach(view,id,n,state,save){
    const index=lessons.indexOf(id);
    if(index<0)return;
@@ -40,10 +47,7 @@ const PictureBook=(()=>{
    box.innerHTML=`<div class="pb-board ${index>=5?'st-board st-'+id:'pb-bg'+scenery[index]}"><div class="pb-field"></div></div>
     <div class="pb-panel"></div><div class="pb-comment"><div aria-live="polite" class="pb-says"></div><button type="button" data-rewind aria-label="Reset scene">${IC('refresh-cw')}</button></div>`;
    const board=box.firstChild,field=board.firstChild,panel=box.querySelector('.pb-panel'),says=box.querySelector('.pb-says');
-   if(index>=5){
-     board.style.setProperty('--cx',((index-5)%2)*100+'%');
-     board.style.setProperty('--cy',Math.floor((index-5)/2)*100/3+'%');
-   }
+   if(index>=5)paint(board,id);
    const q=s=>box.querySelector(s);
    const clean=s=>s.replace(/\bPip\b/g,()=>name);
    function note(s){says.textContent=clean(s)}
@@ -87,7 +91,15 @@ const PictureBook=(()=>{
    const city=index>=5, game=document.createElement('div');
    let solved=false;
    const progressKey='story.'+id+'.'+n;
-   const order=(n*7+index*11+task.length)%2;
+   // Shuffle a balanced deck once per lesson, so neither side always wins.
+   const sides=chapter.pages.map((_,i)=>(i+index)%2);
+   let seed=id.split('').reduce((s,c)=>Math.imul(31,s)+c.charCodeAt(0),1);
+   for(let i=sides.length-1;i>0;i--){
+     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+     const j=Math.floor(seed/4294967296*(i+1));
+     [sides[i],sides[j]]=[sides[j],sides[i]];
+   }
+   const order=sides[n];
    const swap=order?[1,0]:[0,1];
    game.className='st-decision';
    if(!city)box.append(game);
@@ -146,22 +158,99 @@ const PictureBook=(()=>{
      }[id];
      return '<svg class="st-machine" aria-hidden="true" viewBox="0 0 96 72" fill="none" stroke="'+ink+'" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>'
    }
+// The same two endpoints are usable by touch, dragging Pip or a keyboard.
+   // Switch the mechanism in the illustration, not just the feedback colour.
+   function voyageArt(k){
+     const good=k===0,bad=k===1,lit=k!=null;
+     const gold='#ffd87a',paper='#fff5ce',ink='#143047',teal='#74e1db',red='#ff956e';
+     const light=lit?(bad?red:'#7dffc5'):gold;
+     const range=(count,draw)=>Array.from({length:count},(_,i)=>draw(i)).join('');
+     const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+     const path=(d,c,w=3,fill='none')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+fill+'"/>';
+     const box=(x,y,w,h,c,r=4)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+     const turn=(a,v,x=0,y=0)=>'<g transform="rotate('+a+' '+x+' '+y+')">'+v+'</g>';
+     const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'" font-weight="800" font-family="system-ui" text-anchor="middle" fill="'+ink+'" font-size="15" stroke="none">'+text(t)+'</text>';
+     const tick=()=>bad?path('M-8 -8L8 8M8 -8L-8 8',red,6):path('M-12 0l8 8 16-17',light,6);
+     const seal=()=>dot(0,0,18,ink)+(lit?tick():dot(0,0,8,gold));
+     let art='';
+     if(['breakin','banks','aisec','ap2','hire'].includes(id)){
+       // The vault catches on a single hinge if a check was missed.
+       art=box(-33,-33,66,66,'#7cbfc0',8)+box(-27,-27,54,54,ink)+
+         range(4,i=>box(-20,11-i*7,27,7,gold))+
+         turn(bad?36:good?0:-9,box(-29,-28,58,56,light,7)+dot(0,0,21,ink)+
+           range(6,i=>turn(i*60,path('M0 0V-16',light,4)))+dot(0,0,8,paper),27,25);
+     }else if(['values','belief','lifethrift','trust','mind'].includes(id)){
+       const angle=bad?23:good?0:-10;
+       const pan=x=>turn(-angle,path('M'+(x-16)+' 9l16-25 16 25Z',gold,2)+
+         dot(x,2,10,x<0?teal:light)+path('M'+(x-16)+' 9q16 23 32 0Z',ink,2,gold),x,-16);
+       art=path('M0 -22V29M-23 30H23',ink,10)+path('M0 -22V29M-23 30H23',gold,5)+
+         turn(angle,path('M-34 -16H34',ink,8)+path('M-34 -16H34',gold,4)+pan(-32)+pan(32),0,-16)+dot(0,-16,6,paper);
+     }else if(['gpt','paper','tinyown','gemini','interp','shrink','neurosym','gptsys','small','cogarch'].includes(id)){
+       const nodes=[-24,0,24];
+       art=nodes.map((y,i)=>nodes.map((z,j)=>{
+         const hit=lit&&(i===n%3||j===(n+k)%3);
+         return path('M-34 '+y+'L34 '+z,hit?light:ink,hit?5:2)
+       }).join('')).join('')+nodes.map((y,i)=>dot(-34,y,9,i===n%3?light:paper)+dot(34,y,9,lit&&i===(n+k)%3?light:teal)).join('');
+       if(id==='gpt'&&n===0)art+=box(-25,-11,50,22,light)+label(0,5,good?'sea':bad?'?':'port');
+     }else if(['serving','bigown','veraxfer','frames','a2a','agentic','protos'].includes(id)){
+       const count=good?5:bad?2:3;
+       art=path('M-46 25H46M-46 31H46',paper)+box(-41,-10,82,29,ink,8)+
+         box(-39,-21,78,35,light,5)+range(5,i=>box(i*14-33,-13,10,18,i<count?ink:paper,2))+
+         range(3,i=>dot(i*29-29,18,9,ink)+dot(i*29-29,18,4,gold));
+       if(bad)art=turn(-12,art);
+     }else if(['diffusion','scenebrick','clip','higgs','agui','fool','anatomy'].includes(id)){
+       art=box(-42,-30,84,60,paper)+box(-35,-23,70,45,teal)+dot(15,-9,9,gold)+
+         path('M-34 19L-13 -12 6 12 21 0 34 19Z',ink,2,'#377d75')+
+         range(good?0:bad?34:15,i=>box((i*23+n*11)%60-32,(i*17)%38-20,7,6,[red,ink,paper][i%3],1));
+       if(id==='scenebrick'&&n===3)art+=box(-34,-14,68,27,good?ink:paper)+(good?'':label(0,5,'12 Pine'));
+     }else if(['voice','adeebometer','stream','singular','agi','selfimp','cause'].includes(id)){
+       art=box(-43,-30,86,60,ink,8)+range(3,i=>path('M-36 '+(i*16-16)+'h72','#30566c',1))+
+        (id==='voice'?range(11,i=>{const h=bad?4:Math.abs(Math.sin(i+n))*22+2;return box(i*7-37,-h,4,2*h,light,2)}):
+          path('M-36 14l14 -9 13 3 9 -18 12 9 '+(bad?'9 20 15 0':good?'12 -3 12 -14':'12 9 12 -12'),light,4));
+     }else if(['rl','easy','worldm','search','evolve','swarm'].includes(id)){
+       const points=[[-36,16],[-12,-13],[12,7],[36,-18]];
+       art=path(bad?'M-36 16Q-20 -40 0 28':'M-36 16L-12 -13 12 7 36 -18',ink,7)+
+         path(bad?'M-36 16Q-20 -40 0 28':'M-36 16L-12 -13 12 7 36 -18',light,4)+
+         points.map(([x,y],i)=>dot(x,y,10,i===3?gold:paper)).join('')+
+         (bad?dot(0,28,8,red):dot(good?36:-36,good?-18:16,6,good?'#109564':ink));
+       if(id==='rl'&&!n){
+         const y=bad?-12:7;
+         art='<g transform="translate(0 '+y+')">'+path('M-18 7Q-45 0 -36 -11',ink,7)+box(-24,-10,40,29,gold,13)+
+           box(-19,12,11,bad?17:10,gold)+box(5,6,10,bad?23:16,gold)+dot(10,-14,17,gold)+dot(0,-17,10,'#9c5334')+dot(16,-18,3,ink)+dot(26,-10,5,ink)+'</g>'+
+           dot(37,lit?y-10:-29,6,light);
+       }
+     }else if(['topogram','onto','mcpwire','langs','api','agents','doors','tools','rules','studio','code','yours'].includes(id)){
+       art=path('M-34 20V-18H0V20H34V-18',ink,9)+path('M-34 20V-18H0V20H34V-18',light,4)+
+         range(3,i=>box(i*34-44,i===1?10:-28,20,20,i===1?teal:paper))+
+         (bad?box(9,12,16,16,red)+path('M13 16l8 8m0-8 -8 8',ink):dot(34,20,8,light));
+     }else if(['limits','reflect','memory','forget'].includes(id)){
+       art=dot(0,0,35,gold)+dot(0,0,29,ink)+range(12,i=>turn(i*30,path('M0 -24V-21',paper)))+
+         turn((n+1)*30,path('M0 0V-13',teal,5))+turn(bad?164:good?0:50,path('M0 0V-20',light,4))+dot(0,0,4,paper);
+     }else{
+       const page=box(-24,-29,48,58,paper)+range(4,i=>box(-15,i*9-18,i===3?17:30,4,i===0?'#b45f42':'#52868e',1));
+       art=turn(-18,page)+turn(bad?31:good?0:9,page)+'<g transform="translate(18 16)">'+seal()+'</g>';
+     }
+     return '<g stroke="'+ink+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">'+art+'</g>'
+   }
+
    function renderCity(k){
      const active=k!=null,x=active?(k===swap[0]?25:75):50;
-     const hardware=['ticket','clipping','key','project','book','type','file','meter'][index-5];
+     const voyage=chapter.tile!=null;
+     const hardware=voyage?['key','ticket','project','meter','book','meter','file','clipping','project','ticket','key','clipping','file','project','key','ticket','meter','book','file','clipping'][chapter.tile]:['ticket','clipping','key','project','book','type','file','meter'][index-5];
      const outcomeLabel=active?outcome(k).label:'';
      const obj=(v,i)=>tap(25+50*i,80,'pick'+v,
-       '<span>'+text(v?no:yes)+'</span>', 'st-option st-'+hardware+(v===k?' st-chosen':''))
+       '<span>'+text(clean(v?no:yes))+'</span>', 'st-option st-'+hardware+(v===k?' st-chosen':''))
        .replace('data-press=', 'data-decision="'+v+'" aria-pressed="'+(v===k)+'" data-press=');
      const wire=[0,1].map(i=>{
        const on=swap[i]===k;
        return '<path d="M180 130 Q180 177 '+(90+i*180)+' 210" fill="none" stroke="'+(on?k?'#ff8a62':'#7bf0bf':'#ffe2a4')+'" stroke-width="'+(on?7:3)+'" stroke-dasharray="'+(on?'11 5':'3 7')+'"/>'
      }).join('');
-     stage(svg(wire)+item(50,16,text(task),'st-task')+
-       item(active?50:15,46,machine(k),'st-facet')+
+     const art=voyage?'<g class="st-art" transform="translate('+(active?180:65)+' '+(active?151:139)+')">'+voyageArt(k)+'</g>':'';
+     stage(svg(wire+art)+item(50,16,text(clean(task)),'st-task')+
+       (voyage?'':item(active?50:15,46,machine(k),'st-facet'))+
        (active?place(x,48):drag(50,48,'Move '+text(name)+' to one of the two objects'))+
        swap.map(obj).join('')+
-       (active?item(50,32,(k?'↶ ':'✓ ')+text(outcomeLabel),'st-result'):''));
+       (active?item(50,32,(k?'↶ ':'✓ ')+text(clean(outcomeLabel)),'st-result'):''));
      board.querySelectorAll('[data-decision]').forEach(b=>{
        if(active&&+b.dataset.decision===k)b.classList.add('st-selected');
      });
@@ -536,6 +625,6 @@ const PictureBook=(()=>{
    }
    start()
  }
- return {attach,lessons,places,robot}
+ return {attach,lessons,places,robot,paint}
 })();
 

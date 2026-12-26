@@ -273,8 +273,7 @@ const StoryReader=(()=>{
      }
      if(city){
        const token=node('span','st-stamp');token.setAttribute('aria-hidden','true');
-       token.style.setProperty('--cx',((index-5)%2)*100+'%');
-       token.style.setProperty('--cy',Math.floor((index-5)/2)*100/3+'%');
+       PictureBook.paint(token,id);
        intro.prepend(token);
        intro.classList.add('bk-illustrated','st-lead')
      }
@@ -301,15 +300,26 @@ const StoryReader=(()=>{
      }
      // Keep the alternate exercise available without burying the next paragraph.
      const challenge=body.querySelector(':scope > .do');
+     const lab=challenge&&typeof parts[n].do?.k==='function'&&Chapters[id].tile!=null;
+     const fold=node('details','mr bk-extra');
      if(challenge){
-       const fold=node('details','mr bk-extra');
-       challenge.before(fold);fold.append(node('summary','','Another way to try it'),challenge)
+       challenge.before(fold);
+       fold.append(node('summary','',lab?'Try the simulation':'Another way to try it'),challenge)
+     }
+     // Keep the live controls, event listeners and current experiment across mode switches.
+     const movie=Chapters[id].tile!=null&&body.querySelector(':scope > .mv1');
+     const film=node('details','mr bk-film');
+     const slot=document.createComment('Original animation position');
+     if(movie){
+       film.append(node('summary','','Watch it happen'));
+       movie.before(slot)
      }
      const bottom=view.querySelector('#pn');
      // Keep the same live scene and companion across the two views.
      page.classList.add('bk-open');
      if(city)page.classList.add('st-city');
      const memo=page.querySelector('.st-memo');
+     const finish=reader.querySelector('.pb-finish, .fnd');
      if(memo)reader.before(memo);
 
      function sync(open,manual){
@@ -318,7 +328,20 @@ const StoryReader=(()=>{
        toggle.textContent=open?'Play':'Read';
        toggle.setAttribute('aria-label',open?'Go back to the scene':'Read the full explanation');
        if(open)anchor.append(scene);else reader.before(scene);
-       if(memo){if(open)anchor.before(memo);else scene.after(memo)}
+       if(memo){
+         if(open)anchor.before(memo);else scene.after(memo);
+         if(finish)memo.after(finish)
+       }
+       if(lab){
+         if(open)aside.after(fold);else scene.after(fold)
+       }
+       if(movie){
+         if(open){
+           slot.after(movie);film.remove();
+         }else{
+           scene.after(film);film.append(movie)
+         }
+       }
        const links=[...segs.querySelectorAll('a'),...view.querySelectorAll('.pnav a'),...list.querySelectorAll('a')];
        links.forEach(a=>{if(a.hash.startsWith('#learn-'))a.setAttribute('href',a.hash.replace(/-read$/,'')+(open?'-read':''))});
        if(!last&&bottom)bottom.textContent=open?'Next page':'Next';
@@ -331,8 +354,11 @@ const StoryReader=(()=>{
      const flip=()=>{reader.open=!reader.open;sync(reader.open,true)};
      reader.querySelector('summary').onclick=e=>{e.preventDefault();flip()};
      toggle.onclick=flip;
-     reader.open=location.hash.endsWith('-read')||/-x\d+$/.test(location.hash);
-     sync(reader.open,false)
+     const practice=location.hash.endsWith('-practice');
+     if(practice&&challenge)challenge.closest('details').open=true;
+     reader.open=practice||location.hash.endsWith('-read')||/-x\d+$/.test(location.hash);
+     sync(reader.open,false);
+     if(practice&&challenge)requestAnimationFrame(()=>challenge.scrollIntoView({block:'center'}))
    }else{
      page.classList.add('bk-open','bk-standard');
      if(back.textContent.length>15)back.lastChild.textContent='Back';

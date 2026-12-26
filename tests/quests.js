@@ -1,12 +1,13 @@
 // Use the rendered controls. Switch modes with a failed decision still in play.
 async () => {
- const failures=[], expected=TRACKS.slice(0,2).flatMap((track,i)=>track[4].filter(([name])=>i===1||['The basics','Living with AI'].includes(name)).flatMap(u=>u[2]));
+ const failures=[], expected=ORDER;
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const $=s=>document.querySelector(s);
- if(expected.length!==13||expected.some(id=>!Chapters[id]))failures.push('missing chapter');
+ if(expected.length!==82||Object.keys(Chapters).length!==expected.length||expected.some(id=>!Chapters[id]))failures.push('missing chapter');
  let count=0;
  for(const id of expected){
    if(Chapters[id]?.pages.length!==PARTS[id].length){failures.push(id+' length');continue}
+   let left=0;
    for(let n=0;n<PARTS[id].length;n++){
      const at=id+'-'+(n+1),hash='#learn-'+at;
      if(location.hash!==hash)await new Promise(resolve=>{
@@ -20,16 +21,28 @@ async () => {
        const checkMemo=()=>check(document.querySelectorAll('.st-memo li').length===(n===PARTS[id].length-1?3:0),'recap');
        const decide=val=>scene.querySelector('[data-decision="'+val+'"]').click();
        check(document.querySelectorAll('.pb [data-decision]').length===2,'two actions');
+       if(scene.querySelector('[data-decision]').dataset.decision==='0')left++;
+       if(n===PARTS[id].length-1)check($('.pb-finish')?.offsetWidth,'finish available in Play');
+       const spread=PARTS[id][n],voyage=Chapters[id].tile!=null;
+       if(voyage)check(scene.querySelector('.st-art g')?.childElementCount>0,'scene artwork');
+       const movie=voyage&&spread.mov&&$('.bk-film .mv1');
+       const lab=voyage&&typeof spread.do?.k==='function'&&$('.bk-extra .do');
+       if(voyage&&spread.mov)check(movie,'animation in Play');
+       if(voyage&&typeof spread.do?.k==='function')check(lab&&!lab.closest('.pb-reader'),'simulation in Play');
        checkMemo();
        check($('#pn').getAttribute('href'),'free navigation');
-       check($('#bar a').hash===(TRACKS[1][4].some(u=>u[2].includes(id))?'#world-2':'#world-1'),'back link');
+       check($('#bar a').hash==='#world-'+(TRACKS.findIndex(t=>t[4].some(u=>u[2].includes(id)))+1),'back link');
+       check([...scene.querySelectorAll('[data-decision]')].every(b=>b.scrollWidth<=b.clientWidth+1&&b.scrollHeight<=b.clientHeight+1),'choice fit');
        decide(1);
        check(scene.dataset.outcome==='retry'&&!JSON.parse(localStorage.getItem('claude-study-lab-v1')).game[k],'incorrect choice');
        check(scene.innerText.includes(Chapters[id].pages[n][5].split('~')[1]),'explanation');
        $('.bk-mode').click();
        checkMemo();
+       if(movie)check(movie===$('.pb-reader > .mv1'),'shared animation');
+       if(lab)check(lab===$('.pb-reader .bk-extra .do'),'shared simulation');
        check(scene===$('.bk-example .pb')&&scene.dataset.outcome==='retry'&&location.hash.endsWith('-read'),'shared state');
        check(scene.querySelector('.pb-bot .story-pip'),'same robot');
+       check(document.documentElement.scrollWidth<=innerWidth,'read fit');
        decide(0);
        check(scene.dataset.outcome==='pass'&&JSON.parse(localStorage.getItem('claude-study-lab-v1')).game[k]===1,'retry');
        check(scene.innerText.includes(Chapters[id].pages[n][3].split('~')[1]),'success message');
@@ -40,7 +53,8 @@ async () => {
        check(document.documentElement.scrollWidth<=innerWidth,'fit');
      }catch(e){failures.push(at+' '+e.message)}
    }
+   if(Math.abs(left*2-PARTS[id].length)>1)failures.push(id+' unbalanced sides');
  }
- if(count!==102)failures.push(count+' pages');
+ if(count!==566)failures.push(count+' pages');
  return failures;
 }
