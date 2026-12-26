@@ -12,7 +12,6 @@ const IslandPlay=(()=>{
   lock:'M5 11H19V21H5Z M8 11V7A4 4 0 0 1 16 7V11 M12 15V17',
   sound:'M3 9H7L12 5V19L7 15H3Z M16 9Q19 12 16 15 M19 6Q25 12 19 18',
   muted:'M3 9H7L12 5V19L7 15H3Z M16 9L22 15 M22 9L16 15',
-  music:'M8 17V5L20 3V15 M8 17A3 3 0 1 1 2 17A3 3 0 0 1 8 17 M20 15A3 3 0 1 1 14 15A3 3 0 0 1 20 15',
   check:'M4 12 10 18 21 6',arrow:'M12 21V3 M4 11 12 3 20 11',
   turn:'M20 20V16Q20 9 12 9H4 M10 3 4 9 10 15',
   grid:'M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z',
@@ -115,13 +114,9 @@ const IslandPlay=(()=>{
    [3,'Bolted belts','A belt with bolts can’t be turned. Build your line around it.']]
  };
  const get=k=>{try{return localStorage.getItem('hops-'+k)==='1'}catch{return false}};
- let ctx,music,fx=get('sound'),song=get('music'),dispose=()=>{};
+ let ctx,fx=get('sound'),dispose=()=>{};
  function unlock(){
   if(fx&&window.AudioContext)try{ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume().catch(()=>{})}catch{}
-  if(song&&!document.hidden){
-   music??=new Audio('islands/bay.mp3');music.loop=true;music.volume=.25;
-   if(music.paused)music.play().catch(()=>{});
-  }
  }
  function click(hz=620,end=320,length=.08){
   if(!fx||!ctx||ctx.state!=='running')return;
@@ -130,7 +125,7 @@ const IslandPlay=(()=>{
   g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+length);
   a.connect(g);g.connect(ctx.destination);a.start();a.stop(t+length);
  }
- function close(){dispose();dispose=()=>{};document.body.classList.remove('island-play');music?.pause()}
+ function close(){dispose();dispose=()=>{};document.body.classList.remove('island-play')}
  // A chapter for each game. Progress comes from the same save as the lessons.
  function progress(state){
   const score=(id,l)=>Math.min(3,state.game[R.key(id,l)]||0);
@@ -157,7 +152,7 @@ const IslandPlay=(()=>{
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const confetti=(amount=16)=>Array.from({length:amount},(_,i)=>`<i style="--k:${i};--x:${Math.random()*100}%;--d:${Math.random()*3}s"></i>`).join('');
   const config=R.games[game],map=!config,room=game==='robot',base='play';
-  const soundbar=()=>`<div class="ip-audio">${button('sound',fx?'sound':'muted','Sound effects',`aria-pressed="${fx}"`)}${button('music','music','Music',`aria-pressed="${song}"`)}</div>`;
+  const soundbar=()=>`<div class="ip-audio">${button('sound',fx?'sound':'muted','Sound effects',`aria-pressed="${fx}"`)}</div>`;
   const me=myRobot(),titleFor=(id,level)=>stories[id][level-1].replace('Pip',()=>me.n);
   const chapter=map?'':titleFor(game,n);
   const currentRule=config&&how[game].filter(([level,,,only])=>level<=n&&(!only||only.includes(n))).at(-1);
@@ -212,11 +207,11 @@ const IslandPlay=(()=>{
   enter();
   const modal=$('dialog');
   const audioToggle=k=>{
-   if(k==='sound')fx=!fx;else{song=!song;if(!song)music?.pause()}
-   const v=k==='sound'?fx:song;
+   fx=!fx;
+   const v=fx;
    try{localStorage.setItem('hops-'+k,v?'1':'0')}catch{}
    unlock();click();const b=$('[data-act='+k+']');b.setAttribute('aria-pressed',v);
-   if(k==='sound')b.innerHTML=icon(fx?'sound':'muted');
+   b.innerHTML=icon(fx?'sound':'muted');
   };
   function panel(content){
    if(!paused)focus=document.activeElement;
@@ -299,7 +294,7 @@ const IslandPlay=(()=>{
    last=performance.now();wake();teach(false);
   }
   const act=(k,b)=>{
-   if(k==='sound'||k==='music')return audioToggle(k);
+   if(k==='sound')return audioToggle(k);
    if(k==='edit'&&room)return meet();
    if(k==='shell'){
     modal.querySelectorAll('.ip-shells button').forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -327,7 +322,7 @@ const IslandPlay=(()=>{
   });
   on(modal,'cancel',e=>{e.preventDefault();if(ended)location.hash=base;else unpause()});
   on(document,'visibilitychange',()=>{
-   if(document.hidden){music?.pause();if(!paused&&!map)menu(false)}
+   if(document.hidden){if(!paused&&!map)menu(false)}
    else if(!paused)unlock();
   });
   on(window,'keydown',e=>{
@@ -343,7 +338,6 @@ const IslandPlay=(()=>{
    if(!paused&&!ended&&active.running())frame=requestAnimationFrame(tick);
   }
   if(!map)begin();
-  if(song)unlock();
   dispose=()=>{cancelAnimationFrame(frame);ctl.abort();if(modal.open)modal.close()};
  }
  function rail({field,n,$,finish,controls,info,count,calm}){

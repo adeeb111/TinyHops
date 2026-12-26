@@ -785,7 +785,6 @@ header,nav,#bar{background:var(--paper)}
 .play-hub .ip-icon{width:19px;height:19px;flex:none}
 .play-hub .ip-audio .ip-round{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;cursor:pointer;background:var(--leaf);color:var(--bg);border:1px solid transparent}
 .play-hub .ip-audio .ip-round[aria-pressed=false]{background:var(--paper);color:var(--leaf);border-color:var(--rule);box-shadow:none}
-.play-hub .ip-audio [data-act=music][aria-pressed=false]::after{box-shadow:0 1px var(--paper);width:51%}
 .play-hub .wing-row{margin:18px 0 12px}
 .game-card{display:block;transition:transform .18s}
 .game-view{isolation:isolate;position:relative;display:block;aspect-ratio:1.78;overflow:hidden}

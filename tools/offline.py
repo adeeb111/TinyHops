@@ -20,8 +20,6 @@ def script(match):
     if name == 'parts.js':
         for filename in ('py/skulpt.min.js', 'py/skulpt-stdlib.js'):
             code = code.replace(filename, data(filename, 'text/javascript'))
-    if name == 'islands/play.js':
-        code = code.replace('islands/bay.mp3', data('islands/bay.mp3', 'audio/mpeg'))
     return '<script>\n' + code.replace('</script', '<\\/script') + '\n</script>'
 
 

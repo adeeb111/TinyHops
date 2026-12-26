@@ -15,7 +15,6 @@ body.island-play>p.w{display:none}
 .ip-round small{position:absolute;right:-5px;bottom:-2px;background:#16334d;color:var(--cream);border-radius:50%;min-width:18px;font-size:13px;padding:2px}
 .ip-audio,.ip-controls,.ip-options,.ip-levels,.ip-recipe{display:flex;align-items:center;justify-content:center;gap:12px}
 .ip-audio{gap:6px}
-.ip-audio [data-act=music][aria-pressed=false]::after{content:"";position:absolute;width:60%;height:2px;background:currentColor;rotate:45deg;box-shadow:0 1px 0 #12324a}
 .ip-sky,.ip-field,.ip-rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .ip-field button{pointer-events:auto}
 .ip-sky i,.ip-rain i{position:absolute;left:var(--x);top:calc(9% + var(--k)*5%);width:5px;height:5px;opacity:0;background:#fff;border-radius:50%;box-shadow:0 0 8px 3px #fff9;animation:ipGlow 3s var(--d) infinite}
