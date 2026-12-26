@@ -53,3 +53,14 @@ for(const id in KEPT){
 }
 PARTS.rag[1].more=[['p','It also makes sure that a long page doesn\'t win just because it has more words. BM stands for "best matching", and 25 was the version that worked well.']];
 PARTS.rag[4].more=[['p','A place is worth 1 divided by 60 plus that place. The 60 keeps first place from being worth far more than second, so one enthusiastic search can\'t decide everything. The people who published it tried several values, and 60 worked well.']];
+
+// Texts that pointed at a picture which now stands above them.
+for(const [id,n,a,b] of [
+ ['prompts',5,'It looks like this:','That is what you see filled in above.'],
+ ['gptsys',4,'You can play with it below.','You can play with it above.'],
+ ['clip',1,'Press the button and look at a very small one. Then guess.',''],
+ ['paper',4,'Move the slider and see what you win and what you pay.','']
+])for(const k of ['b','b2']){
+ const p=PARTS[id][n-1];
+ if(p[k])p[k]=p[k].map(x=>x[0]==='p'?['p',x[1].replace(a,b).trim()]:x).filter(x=>x[0]!=='p'||x[1])
+}

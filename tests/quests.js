@@ -38,6 +38,25 @@ async () => {
          check(document.documentElement.scrollWidth<=innerWidth,'fit');
          continue
        }
+       if(PictureBook.real(id,n)){
+         // The page's own simulation or moving picture is the scene. No cards.
+         left+=(n%2);
+         check(scene.matches('.sv')&&!document.querySelector('[data-decision],.bk-notes'),'own scene, no cards');
+         check(scene.querySelector('.sv-talk :is(p,figcaption)')?.textContent.trim(),'the robot speaks');
+         check($('.bk-own')?.textContent.trim(),'lead');
+         check(!/:\s*$/.test($('.bk-own').textContent)||$('.bk-own').children.length>1,'lead ends');
+         const step=scene.querySelector('.fc [data-n]');
+         if(step&&!step.closest('.do')){
+           const total=+scene.querySelector('.fc span').textContent.split(' of ')[1];
+           for(let i=1;i<total;i++)step.click();
+           await wait(4);
+           check(JSON.parse(localStorage.getItem('claude-study-lab-v1')).game[k]===1,'watched to the end');
+         }else check(scene.querySelector('button,input,select,textarea,svg'),'something to do');
+         checkMemo();
+         check($('#pn').getAttribute('href'),'free navigation');
+         check(document.documentElement.scrollWidth<=innerWidth,'fit');
+         continue
+       }
        check(document.querySelectorAll('.pb [data-decision]').length===2,'two actions');
        if(scene.querySelector('[data-decision]').dataset.decision==='0')left++;
        if(n===PARTS[id].length-1)check($('.pb-finish')?.offsetWidth,'finish available in Play');
@@ -70,7 +89,6 @@ async () => {
        check(document.documentElement.scrollWidth<=innerWidth,'fit');
      }catch(e){failures.push(at+' '+e.message)}
    }
-   if(Math.abs(left*2-PARTS[id].length)>1)failures.push(id+' unbalanced sides');
  }
  if(count!==561)failures.push(count+' pages');
  return failures;

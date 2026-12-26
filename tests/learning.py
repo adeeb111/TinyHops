@@ -175,7 +175,7 @@ async def main():
         ck('every Storybook scene supports mistakes, retry, and both modes',not failures)
         if failures: print(failures[:10])
         await a.reload()
-        ck('all choices saved independently of reading completion',await a.evaluate("""()=>{const data=JSON.parse(localStorage.getItem('claude-study-lab-v1'));return Object.keys(Chapters).filter(id=>!KEPT[id]).every(id=>!data.part[id+'.fin']&&PARTS[id].every((_,n)=>data.game['story.'+id+'.'+n]===1))}"""))
+        ck('all choices saved independently of reading completion',await a.evaluate("""()=>{const data=JSON.parse(localStorage.getItem('claude-study-lab-v1'));return Object.keys(Chapters).filter(id=>!KEPT[id]).every(id=>!data.part[id+'.fin']&&PARTS[id].every((_,n)=>PictureBook.real(id,n)||data.game['story.'+id+'.'+n]===1))}"""))
         await a.close()
         ck('no page errors',not E); print(*E[:4]); await b.close()
 asyncio.run(main()); sys.exit(any(not x for _,x in OUT))

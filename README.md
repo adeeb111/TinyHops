@@ -31,7 +31,7 @@ Then open http://localhost:8000. Your progress stays in your own browser. Open *
 
 ## Play the curriculum
 
-Choose **Learn** to explore six illustrated worlds. All 82 lessons have Storybook scenes. RAG, Context, Agents and Learning from reward have working scenes that you play with; the other lessons let you choose between two actions. The explanation stands under the scene and can be closed. Choose **Lessons** for search and exam preparation.
+Choose **Learn** to explore six illustrated worlds. All 82 lessons have Storybook scenes. RAG, Context, Agents and Learning from reward have working scenes that you play with; in the other lessons a page's own simulation or moving picture is the scene, and only pages without one ask you to choose between two actions. The explanation stands under the scene and can be closed. Choose **Lessons** for search and exam preparation.
 
 Start at `#learn-whatai-1`, `#learn-delegate-1` or `#learn-rag-1`. Choose either outcome, see what happens and try again. **Next** always works. The last page of each Storybook lesson shows three takeaways.
 

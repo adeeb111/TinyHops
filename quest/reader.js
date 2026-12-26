@@ -189,6 +189,26 @@ const StoryReader=(()=>{
  try{size=[0,1,2].includes(Number(localStorage.getItem('book-size')??1))?Number(localStorage.getItem('book-size')??1):1}catch{}
 
 
+ // The first sentences of the page lead into its own picture. They move, so
+ // nothing is said twice.
+ function openWith(intro,reader){
+   const p=reader.querySelector(':scope > p:not([class])');
+   if(!p||p.previousElementSibling!==reader.firstElementChild)return;
+   intro.classList.add('bk-own');
+   const tail=p.nextElementSibling;
+   let cut=-1;
+   if(p.textContent.length>230)for(const m of p.innerHTML.matchAll(/[.?!]["”]? (?=[A-Z"“<])/g)){
+     const head=p.innerHTML.slice(0,m.index+m[0].length),t=document.createElement('p');t.innerHTML=head;
+     if(t.textContent.length>210)break;
+     if(t.innerHTML===head&&t.textContent.length>50)cut=head.length
+   }
+   const first=document.createElement('p');
+   if(cut<0){first.append(...p.childNodes);p.remove()}
+   else{first.innerHTML=p.innerHTML.slice(0,cut);p.innerHTML=p.innerHTML.slice(cut)}
+   intro.replaceChildren(first);
+   if(cut<0&&/:\s*$/.test(first.textContent)&&tail&&!tail.matches('details,figure,.do,.use,.mr'))intro.append(tail)
+ }
+
  function mount(view,id,n){
    const page=view.querySelector('.pt .crs'),bar=document.querySelector('#bar .w');
    if(!page||!bar)return;
@@ -258,7 +278,9 @@ const StoryReader=(()=>{
        memo.append(bullets);
        h.after(memo)
      }
-     const intro=node('div','bk-intro',clean(opening));
+     body.querySelector(':scope > svg')?.remove();
+     const intro=node('div','bk-intro',clean(opening)),own=scene.classList.contains('sv');
+     if(own)openWith(intro,reader);
      if(!city&&n>0&&!last){
        const tile=[0,5,9,13,17][index]+n-1;
        const spot=node('span','bk-spot');
@@ -268,7 +290,7 @@ const StoryReader=(()=>{
        intro.prepend(spot);
        intro.classList.add('bk-illustrated')
      }
-     if(city){
+     if(city&&!own){
        const token=node('span','st-stamp');token.setAttribute('aria-hidden','true');
        PictureBook.paint(token,id);
        intro.prepend(token);
@@ -290,15 +312,13 @@ const StoryReader=(()=>{
      aside.append(query,node('p','',clean(answer)));
      const extra=body.querySelector(':scope > .do,:scope > .use,:scope > .mr,:scope > .seh,:scope > .mrq');
      const insert=extra||body.querySelector(':scope > .pb-finish');
-     if(!Machines[id])body.insertBefore(aside,insert);
-     body.querySelector(':scope > svg')?.remove();
+     if(!Machines[id]&&!own)body.insertBefore(aside,insert);
      // Keep the alternate exercise available without burying the next paragraph.
      const challenge=body.querySelector(':scope > .do');
-     const lab=!Machines[id]&&challenge&&typeof parts[n].do?.k==='function'&&Chapters[id].tile!=null;
      const fold=node('details','mr bk-extra');
-     if(challenge&&!lab){
+     if(challenge){
        challenge.before(fold);
-       fold.append(node('summary','','Another way to try it'),challenge)
+       fold.append(node('summary','',own?'A quick question':'Another way to try it'),challenge)
      }
      page.classList.add('bk-open','st-playing');
      if(city)page.classList.add('st-city');
@@ -312,15 +332,19 @@ const StoryReader=(()=>{
        if(finish)memo.after(finish)
      }
      const heading=reader.querySelector('summary');
+     if(heading===reader.lastElementChild)reader.hidden=true;
+     // Only a tip or an extra left: no heading that promises an explanation.
+     const bare=own&&![...reader.children].some(e=>e!==heading&&!e.matches('details,.use,.mrq'));
+     reader.classList.toggle('bk-tips',bare);
      heading.onclick=e=>{
        e.preventDefault();reader.open=!reader.open;
        try{localStorage.setItem('book-text',reader.open?1:0)}catch{}
      };
      const practice=location.hash.endsWith('-practice');
-     if(practice&&challenge&&!lab)fold.open=true;
+     if(practice&&challenge)fold.open=true;
      let closed=false;
      try{closed=localStorage.getItem('book-text')==='0'}catch{}
-     reader.open=!closed||practice||/-(read|x\d+)$/.test(location.hash);
+     reader.open=bare||!closed||practice||/-(read|x\d+)$/.test(location.hash);
      if(practice&&challenge)requestAnimationFrame(()=>challenge.scrollIntoView({block:'center'}))
    }else{
      page.classList.add('bk-open','bk-standard');

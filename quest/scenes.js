@@ -24,6 +24,27 @@ const PictureBook=(()=>{
    el.style.setProperty('--cx',(tile!=null?tile%4*100/3:i%2*100)+'%');
    el.style.setProperty('--cy',(tile!=null?Math.floor(tile/4)*25:Math.floor(i/2)*100/3)+'%');
  }
+ // What the lesson already has is better than a choice between two cards. A page
+ // with a simulation or a moving picture uses that as its scene.
+ function real(id,n){
+   if(lessons.indexOf(id)<5||Machines[id])return null;
+   const p=PARTS[id][n];
+   return typeof p.do?.k==='function'?'.do':p.mov?'.mv1':p.b.some(x=>x[0]==='try')?'.ty':p.b.some(x=>x[0]==='fig')?'.fg':null
+ }
+ // The painting is the top of the frame. The robot says what the picture shows
+ // or what there is to do. The picture itself keeps its own controls.
+ function frame(box,part,id,done){
+   const scenery=document.createElement('div'),talk=document.createElement('div'),face=document.createElement('span');
+   box.className='pb sv';box.textContent='';
+   scenery.className='pb-board st-board sv-top';scenery.setAttribute('aria-hidden','true');paint(scenery,id);
+   talk.className='sv-talk';face.className='sv-face';face.innerHTML=robot();talk.append(face);
+   box.append(scenery,part);
+   const words=part.querySelector(':scope > .mc,:scope > figcaption')||part.querySelector(':scope > p');
+   if(words){words.before(talk);talk.append(words)}
+   const steps=part.querySelector('.fc span');
+   const seen=()=>{const m=steps?.textContent.match(/(\d+) of (\d+)/);if(!steps||m&&m[1]===m[2])done()};
+   part.addEventListener('click',()=>setTimeout(seen,0));part.addEventListener('input',seen)
+ }
  function attach(view,id,n,state,save){
    const index=lessons.indexOf(id);
    if(index<0)return;
@@ -42,6 +63,12 @@ const PictureBook=(()=>{
      const forward=document.createElement('a');forward.className='btn';forward.href=NEXTL(id);forward.textContent='Next lesson';
      next.removeAttribute('id');next.className='pb-finish';next.textContent='Mark as finished';
      reader.append(next);forward.id='pn';actions.querySelector('.w').append(forward);
+   }
+   const part=real(id,n)&&reader.querySelector(real(id,n));
+   if(part){
+     const key='story.'+id+'.'+n;
+     frame(box,part,id,()=>{if(!state.game[key]){state.game[key]=1;save()}});
+     return
    }
    const name=IslandPlay.myRobot().n;
    box.innerHTML=`<div class="pb-board ${index>=5?'st-board st-'+id:'pb-bg'+scenery[index]}"><div class="pb-field"></div></div>
@@ -639,6 +666,6 @@ const PictureBook=(()=>{
    }
    start()
  }
- return {attach,lessons,places,robot,paint}
+ return {attach,lessons,places,robot,paint,real}
 })();
 
