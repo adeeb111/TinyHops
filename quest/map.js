@@ -5,12 +5,11 @@ const Quest=(()=>{
  const ids=i=>TRACKS[i][4].flatMap(u=>u[2]);
  const art=i=>`<span class="qm-image qm-p${i}" aria-hidden="true"></span>`;
  const name=()=>IslandPlay.myRobot().n;
- const pip=()=>`<span class="ip-bot" style="--shell:${IslandPlay.myRobot().c}" aria-hidden="true"><i></i><b></b></span>`;
-
+ const pip=()=>PictureBook.robot();
  const progress=(n,m)=>`<span class="qm-progress"><i style="width:${n*100/m}%"></i></span>`;
  const feature=['school','library','backpack','works','grove','rail'];
  const titles=['Robot school','The library','Pack a backpack','Robot works','Rescue grove','Sorting railway'];
- const visited=(s,id)=>PARTS[id].filter((_,n)=>s.game['picture.'+id+'.'+n]).length;
+ const visited=(s,id)=>PARTS[id].filter((_,n)=>s.game['story.'+id+'.'+n]).length;
  function hub(s){
    const done=ORDER.filter(k=>FIN(k,s)).length;
    let id=PictureBook.lessons.find(k=>!FIN(k,s))||'whatai';
@@ -18,7 +17,7 @@ const Quest=(()=>{
    return `<div class="qm qm-hub">
      <div class="qm-heading"><div><small>YOUR JOURNEY · ${done} / ${ORDER.length}</small><h1 tabindex="-1">Learn by playing</h1></div><a href="#library">${IC('library')} Lessons</a></div>
      <div class="qm-resume"><a href="#play-robot" class="qm-pip">${pip()}<span>${name()}</span></a>
-      <div><a class="qm-main" href="#learn-${id}">${partAt(id)>1||visited(s,id)?'Continue':'Start'} the basics ${IC('arrow-right')}</a>
+      <div><a class="qm-main" href="#learn-${id}-${partAt(id)}">${partAt(id)>1||visited(s,id)?'Continue':'Start'} ${PictureBook.lessons.indexOf(id)<5?'the basics':PictureBook.places[PictureBook.lessons.indexOf(id)]} ${IC('arrow-right')}</a>
       <div class="bk-switch"><a class="qm-sub" href="#learn-${id}-${partAt(id)}-read">${IC('book-open-check')} Read with ${name()}</a><a class="qm-sub" href="#learn-models-4">Word trails ${IC('arrow-right')}</a></div></div></div>
      <div class="qm-worlds">${worlds.map((name,i)=>{
        const list=ids(i),n=list.filter(k=>FIN(k,s)).length;
@@ -30,9 +29,9 @@ const Quest=(()=>{
    const list=ids(i),n=list.filter(id=>FIN(id,s)).length;
    return `<div class="qm qm-world" style="--world:${paint[i]}">
     <div class="qm-banner">${art(i)}<div><small>WORLD ${i+1} · ${n} / ${list.length}</small><h1 tabindex="-1">${worlds[i]}</h1></div></div>
-    ${TRACKS[i][4].map(([name,,group],unit)=>`<h2>${name}</h2>${group.map(id=>{
+    ${TRACKS[i][4].map(([name,,group],unit)=>`<h2${name==='Living with AI'?' id="living-with-ai"':''}>${name}</h2>${group.map(id=>{
        const idx=PictureBook.lessons.indexOf(id),seen=idx>=0?visited(s,id):0;
-       return `<a class="qm-level" href="#learn-${id}"><b>${FIN(id,s)?'✓':ORDER.indexOf(id)+1}</b><span><strong>${MODS.find(m=>m.id===id).t}</strong>${idx>=0?`<span>${PictureBook.places[idx]} · ${seen?seen+' / ':''}${PARTS[id].length} scenes</span>`:''}</span><small>${FIN(id,s)?'Review':partAt(id)>1?'Resume':idx>=0?'Play':'Read'} ›</small></a>`
+       return `<a class="qm-level" href="#learn-${id}-${partAt(id)}"><b>${FIN(id,s)?'✓':ORDER.indexOf(id)+1}</b><span><strong>${MODS.find(m=>m.id===id).t}</strong>${idx>=0?`<span>${PictureBook.places[idx]} · ${seen?seen+' / ':''}${PARTS[id].length} scenes</span>`:''}</span><small>${FIN(id,s)?'Review':partAt(id)>1?'Resume':idx>=0?'Play':'Read'} ›</small></a>`
     }).join('')}${unit===0?`<a class="qm-main" style="margin-top:16px" href="#play-${feature[i]}-1">${IC('play')} Play ${titles[i]}</a>`:''}`).join('')}</div>`
  }
  return {hub,world}

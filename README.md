@@ -31,13 +31,11 @@ Then open http://localhost:8000. Your progress stays in your own browser. Open *
 
 ## Play the curriculum
 
-Choose **Learn** to explore six illustrated worlds. Every lesson has a mission, with 43 new activities and 39 drawn from the existing lesson simulations. **Lessons** opens the searchable reading edition. **Read lesson** returns to the original lesson and its saved reading position. In reading mode, **Step** advances a picture and **Next** moves to another part.
+Choose **Learn** to explore six illustrated worlds. The basics, Living with AI and Smart City have 102 Storybook scenes in 13 lessons. The other lessons keep their original exercises. Choose **Lessons** for search and exam preparation.
 
-Try **AI Origins → Mail mix-up**. Sort two messages by keyword, switch to phrases and test new wording. Then label four messages and watch a small word-count classifier handle three new ones. These are local learning exercises. No online AI service is required.
+Start at `#learn-whatai-1`, `#learn-delegate-1` or `#learn-rag-1`. Append `-read` to open a page directly in Read. Switch between Play and Read without losing your decision. Choose either outcome, see what happens and try again. **Next** always works. The last page of each Storybook lesson shows three takeaways.
 
-Each world awards one robot skill on its first mission win. The workshop uses small interactive examples. Your robot shares the name and colour you chose in Hop Islands. Mission status is stored separately from reading, quiz and island results and travels with progress backups. **Continue** reopens the mission from the beginning. Partially played boards, robot preferences and the last mission link stay outside the backup.
-
-Use `#learn`, `#world-1`, `#mission-whatai`, `#companion` and `#library` for direct navigation. The mission catalogue in `quest/missions.js` connects lesson IDs to the five introductory experiments, reusable mechanics and the course’s original activity functions. The browser suite plays each mission and reloads a completed profile.
+The shared robot uses the name and colour from Hop Islands. A successful choice saves a scene independently of reading, quiz scores and island stars. The authoring data lives in `quest/chapters.js`. Each page contains a story opening, a decision, and two pairs of actions and consequences. The two actions are displayed in varying order. The five original experiments keep their story openings in `quest/reader.js`.
 
 ## Hop Islands
 

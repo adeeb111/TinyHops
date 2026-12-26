@@ -1,12 +1,12 @@
 // Each Basics page starts with a single manipulable illustration.
 // All scene state belongs to that page. The lesson reader is mounted separately.
 const PictureBook=(()=>{
- const lessons=['whatai','learns','neural','words','models'];
- const places=['Post village','The hillside','Signal lab','Word garden','Word trails'];
+ const lessons=Object.keys(Chapters);
+ const places=lessons.map(id=>Chapters[id].place);
  const scenery=[0,1,2,3,1];
 
  const text=s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
- const robot=()=>`<span class="pb-bot" aria-hidden="true" style="--metal:${IslandPlay.myRobot().c}"><i></i><b></b><u></u><s></s></span>`;
+ const robot=()=>`<svg class="pb-bot" aria-hidden="true" viewBox="-28 -64 56 66" style="--metal:${IslandPlay.myRobot().c}">${pipArt()}</svg>`;
  const item=(x,y,v,c='')=>`<div class="pb-obj ${c}" style="left:${x}%;top:${y}%">${v}</div>`;
  const tap=(x,y,id,v,c='')=>`<button type="button" class="pb-obj pb-tap ${c}" style="left:${x}%;top:${y}%" data-press="${id}">${v}</button>`;
  const banner=v=>item(50,11,v,'pb-sign');
@@ -22,6 +22,7 @@ const PictureBook=(()=>{
    if(index<0)return;
    try{localStorage.setItem('picture-last',id)}catch{}
    const crs=view.querySelector('.pt .crs'),h=crs.querySelector('h1'),reader=document.createElement('details');
+   crs.style.setProperty('--metal',IslandPlay.myRobot().c);
    reader.className='pb-reader';
    reader.innerHTML=`<summary>${IC('book-open-check')} Read the full explanation</summary>`;
    while(h.nextSibling)reader.append(h.nextSibling);
@@ -36,9 +37,13 @@ const PictureBook=(()=>{
      reader.append(next);forward.id='pn';actions.querySelector('.w').append(forward);
    }
    const name=IslandPlay.myRobot().n;
-   box.innerHTML=`<div class="pb-board pb-bg${scenery[index]}"><div class="pb-field"></div></div>
+   box.innerHTML=`<div class="pb-board ${index>=5?'st-board st-'+id:'pb-bg'+scenery[index]}"><div class="pb-field"></div></div>
     <div class="pb-panel"></div><div class="pb-comment"><div aria-live="polite" class="pb-says"></div><button type="button" data-rewind aria-label="Reset scene">${IC('refresh-cw')}</button></div>`;
    const board=box.firstChild,field=board.firstChild,panel=box.querySelector('.pb-panel'),says=box.querySelector('.pb-says');
+   if(index>=5){
+     board.style.setProperty('--cx',((index-5)%2)*100+'%');
+     board.style.setProperty('--cy',Math.floor((index-5)/2)*100/3+'%');
+   }
    const q=s=>box.querySelector(s);
    const clean=s=>s.replace(/\bPip\b/g,()=>name);
    function note(s){says.textContent=clean(s)}
@@ -76,11 +81,92 @@ const PictureBook=(()=>{
    const button=(id,label,cls='')=>`<button class="pb-act ${cls}" type="button" data-press="${id}">${label}</button>`;
    const slider=(key,label,min,max,step,val,unit='')=>`<label class="pb-slider"><span>${label} <output>${val}${unit}</output></span><input aria-label="${label}" data-slide="${key}" type="range" value="${val}" min="${min}" max="${max}" step="${step}" data-unit="${unit}"></label>`;
    const register=(key,f)=>actionsMap[key]=f;
+   // One decision per spread, shared by Play and Read. Only a successful
+   // decision counts toward the map. Reading and navigation stay independent.
+   const chapter=Chapters[id], [,task,yes,positive,no,negative]=chapter.pages[n];
+   const city=index>=5, game=document.createElement('div');
+   let solved=false;
+   const progressKey='story.'+id+'.'+n;
+   const order=(n*7+index*11+task.length)%2;
+   const swap=order?[1,0]:[0,1];
+   game.className='st-decision';
+   if(!city)box.append(game);
    function record(){
-     const k='picture.'+id+'.'+n;
-     if(!state.game[k]){state.game[k]=1;save()}
+     if(!solved)return;
+     if(!state.game[progressKey]){state.game[progressKey]=1;save()}
    }
-   function doIt(key,val,el){if(!moving&&Object.hasOwn(actionsMap,key)){record();actionsMap[key](val,el)}}
+   function outcome(k){
+     const [label,why]=(k===0?positive:negative).split('~');
+     return {label,why}
+   }
+   function choose(k){
+     if(moving)return;
+     const {label,why}=outcome(k);
+     solved=k===0;
+     record();
+     box.dataset.outcome=solved?'pass':'retry';
+     if(city){
+       renderCity(k);
+       note(why);
+     }else{
+       actionsMap.demonstrate?.(k);
+       game.querySelectorAll('[data-decision]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.decision===k)));
+       game.querySelector('output').textContent=label+' · '+why;
+     }
+     react(solved?'yay':'oops');
+   }
+   function drawDecision(){
+     delete box.dataset.outcome;
+     solved=false;
+     if(city){
+       renderCity();
+       movable((x,y)=>{
+         if(x<=40||x>=60)choose(swap[Number(x>=50)]);
+         else renderCity()
+       });
+       note('Drag Pip to a choice or tap it. You can try both.');
+     }else{
+       game.innerHTML='<strong>'+text(task)+'</strong><div>'+swap.map(k=>'<button data-decision="'+k+'" type="button" aria-pressed="false">'+text(k?no:yes)+'</button>').join('')+'</div><output aria-live="polite"></output>';
+       game.querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.decision));
+     }
+   }
+   // Physical objects and signals on each of the eight desks.
+   function machine(k){
+     const lit=k!=null,good=k===0;
+     const ink=lit?good?'#80ffe3':'#ff9873':'#ffcf68';
+     const body={
+       delegate:'<circle cx="48" cy="36" r="26"/><path d="M48 18V36 L'+(good?66:lit?30:55)+' '+(lit?41:21)+'"/><path d="M42 4h12"/>',
+       verify:'<path d="M15 8h46v52H15z M24 20h24M24 29h16"/><circle cx="58" cy="36" r="17" fill="#142f40"/><path d="M71 50l14 14"/>',
+       safety:'<rect x="26" y="30" width="44" height="32" rx="7"/><path d="M34 30V20a14 14 0 1 1 28 0v'+(lit&&!good?0:10)+'M48 43v7"/>',
+       career:'<path d="M19 19h58v42H19z M37 18V9h22v9M19 35h58 M44 32v9h8v-9"/>',
+       rag:'<path d="M12 56h72 M19 53V13h14v40 M38 53V9h15v44 M70 54L57 17l12-4 13 37z M23 24h6M42 19h7"/>',
+       prompts:'<path d="M12 9h71v43H41L25 64V52H12z M23 22l9 8-9 8M43 38h22"/>',
+       context:'<path d="M11 22v-9h29l9 9h31v11M8 28h78l-9 32H18z M35 41h25"/>',
+       evals:'<path d="M11 59h75M22 50V35M39 50V21M56 50V29M73 50V'+(lit&&!good?45:9)+'" stroke-width="8"/>'
+     }[id];
+     return '<svg class="st-machine" aria-hidden="true" viewBox="0 0 96 72" fill="none" stroke="'+ink+'" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>'
+   }
+   function renderCity(k){
+     const active=k!=null,x=active?(k===swap[0]?25:75):50;
+     const hardware=['ticket','clipping','key','project','book','type','file','meter'][index-5];
+     const outcomeLabel=active?outcome(k).label:'';
+     const obj=(v,i)=>tap(25+50*i,80,'pick'+v,
+       '<span>'+text(v?no:yes)+'</span>', 'st-option st-'+hardware+(v===k?' st-chosen':''))
+       .replace('data-press=', 'data-decision="'+v+'" aria-pressed="'+(v===k)+'" data-press=');
+     const wire=[0,1].map(i=>{
+       const on=swap[i]===k;
+       return '<path d="M180 130 Q180 177 '+(90+i*180)+' 210" fill="none" stroke="'+(on?k?'#ff8a62':'#7bf0bf':'#ffe2a4')+'" stroke-width="'+(on?7:3)+'" stroke-dasharray="'+(on?'11 5':'3 7')+'"/>'
+     }).join('');
+     stage(svg(wire)+item(50,16,text(task),'st-task')+
+       item(active?50:15,46,machine(k),'st-facet')+
+       (active?place(x,48):drag(50,48,'Move '+text(name)+' to one of the two objects'))+
+       swap.map(obj).join('')+
+       (active?item(50,32,(k?'↶ ':'✓ ')+text(outcomeLabel),'st-result'):''));
+     board.querySelectorAll('[data-decision]').forEach(b=>{
+       if(active&&+b.dataset.decision===k)b.classList.add('st-selected');
+     });
+   }
+   function doIt(key,val,el){if(!moving&&Object.hasOwn(actionsMap,key)){actionsMap[key](val,el)}}
    box.onclick=e=>{const b=e.target.closest('[data-press]');if(b)doIt(b.dataset.press,null,b)};
    box.oninput=e=>{const r=e.target;if(r.dataset.slide){r.previousElementSibling.querySelector('output').value=r.value+r.dataset.unit;doIt(r.dataset.slide,+r.value,r)}};
    function movable(done){
@@ -91,20 +177,22 @@ const PictureBook=(()=>{
        e.preventDefault();active=target;board.setPointerCapture(e.pointerId)
      };
      board.onpointermove=e=>{if(!active)return;const [x,y]=point(e,board);active.style.left=Math.min(93,Math.max(7,x))+'%';active.style.top=Math.min(91,Math.max(9,y))+'%'};
-     board.onpointerup=e=>{if(!active)return;active=null;record();done(...point(e,board))};
+     board.onpointerup=e=>{if(!active)return;active=null;done(...point(e,board))};
      board.onpointercancel=()=>{active=null;start()};
      board.onkeydown=e=>{
        if(!e.target.closest('.pb-drag'))return;
        if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
          e.preventDefault();const {left,top}=e.target.style;
          const dx=e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0,dy=e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0;
-         record();done(parseFloat(left)+dx,parseFloat(top)+dy);q('.pb-drag')?.focus({preventScroll:true})
+         done(parseFloat(left)+dx,parseFloat(top)+dy);q('.pb-drag')?.focus({preventScroll:true})
        }
      };
    }
    function start(){
      board.dataset.mood='';actionsMap={};bars();note('');stage('');moving=false;
-     [post,hill,signals,garden,trails][index]();
+     if(!city)[post,hill,signals,garden,trails][index]();
+     else swap.forEach(k=>register('pick'+k,()=>choose(k)));
+     drawDecision();
    }
    q('[data-rewind]').onclick=()=>{if(!moving)start()};
    function post(){
@@ -114,6 +202,7 @@ const PictureBook=(()=>{
      if(n===4){
        const sets=['Artificial intelligence','Machine learning','Deep learning','Modern LLMs'];
        function draw(){stage(sets.slice(0,j+1).map((v,i)=>`<button type="button" class="pb-nest" data-press="zoom" style="inset:${5+i*11}% ${4+i*6}% ${4+i*4}%;background:${['#005362','#147f76','#1662a0','#5a44ac'][i]}">${v}</button>`).join('')+place(50,68))}
+       register('demonstrate',k=>{j=k?0:1;draw()});
        draw();note('Tap a box to look inside. Where does a modern chatbot fit?');
        bars(button('zoom','Open the next box'));
        register('zoom',()=>{j=(j+1)%4;draw();q('.pb-panel button').textContent=j===3?'Close the boxes':'Open the next box';note(['A rule-based chess engine can count as AI.','Machine learning uses examples to find patterns.','Deep learning uses many layers of neurons.','Modern large language models use deep learning to predict tokens.'][j])});return
@@ -122,10 +211,12 @@ const PictureBook=(()=>{
        const list=['Examples','Training','Model','Prediction'];
        const draw=()=>stage(banner(['Labelled emails','Count the words','Keep the counts','Sort new mail'][j])+svg(line(60,180,300,180,16,'#503625')+line(60,180,300,180,9,'#edba64'))+
          list.map((v,i)=>tap(17+22*i,60,i,IC(['mail','settings','brain','send'][i].replace('mail','notebook-text').replace('settings','cpu')),i===j?'pb-lit':'')).join('')+place(17+j*22,39)+item(50,85,list[j],'pb-sign'));
+       register('demonstrate',k=>{j=k?0:2;draw()});
        draw();note('Tap a station on the belt to follow one message.');list.forEach((v,i)=>register(i,()=>{j=i;draw();note(['The old emails and their labels are the training data.','Training counts which words appear in each team’s mail.','The stored counts are our tiny model.','The model uses those counts to choose a team for a new message.'][i])}));return
      }
      if(n===5){
        const draw=()=>stage(banner('Mail from Montreal')+place(50,39)+desk(24,0,'Moving',counts[0]+3)+desk(76,1,'Faults',counts[1])+item(50,55,counts[1]>3+counts[0]?'Predicts Faults':counts[1]===3+counts[0]?'Tie':'Predicts Moving','pb-sign'));
+       register('demonstrate',k=>actionsMap[k?0:1]());
        draw();note('Every Montreal example says “Moving”. Add real fault reports from the same city.');
        register(0,()=>{counts[0]++;draw();note('More examples of the same kind make the shortcut stronger.')});
        register(1,()=>{counts[1]++;draw();note('City alone cannot tell us what broke. The predictions reflect the examples we chose.')});
@@ -136,12 +227,17 @@ const PictureBook=(()=>{
        function draw(){const t=second?'Please bring my bill down.':'My bill arrived. Internet down.';
          stage(banner(priority?'“down” wins':'“bill” wins')+item(50,32,t.replace(priority?'down':'bill',v=>'<mark>'+v+'</mark>'),'pb-letter')+desk(24,0,'Billing',priority?'':'1 letter')+desk(76,1,'Faults',priority?'1 letter':'')+place(priority?76:24,50))}
        draw();bars(button('flip','Swap the rule'),button('other','Change email','soft'));note('Tap a desk to give its word priority. Can one rule handle both messages?');
+       register('demonstrate',k=>{second=true;priority=k;judge()});
        function judge(){draw();react(priority===Number(!second)?'yay':'oops');note(priority===Number(!second)?'Right desk this time. Try the other email with the same rule.':second?'“Down” means a lower price here. The rule missed the meaning.':'The bill is fine. The customer is reporting a fault.')}
        register(0,()=>{priority=0;judge()});register(1,()=>{priority=1;judge()});register('flip',()=>{priority=1-priority;judge()});register('other',()=>{second=!second;judge()});return
      }
      const train=n===2,summary=n===6;
      const rows=summary?[['Internet offline',1],['Refund my bill',0],['Bill paid twice',0]]:train?[['Modem offline',1],['High bill',0],['Internet offline',1],['Bill refund',0]]:letters;
      const learned=[{},{}];
+     register('demonstrate',k=>{if(n===6){fly(k,!!k);return}
+       const to=train?1-k:k;
+       fly(to,!!k)
+     });
      function draw(){
        if(j===rows.length){
          const t='Modem offline again',score=learned.map(c=>t.toLowerCase().split(' ').reduce((s,w)=>s+(c[w]||0),0));
@@ -195,17 +291,28 @@ const PictureBook=(()=>{
         'Pip was '+fixed(Math.abs(err))+' hours '+(err<0?'early':'late')+'. The next step depends on the new gap.')
      }
      function setKnob(v){
-       knob=Math.round(Math.max(0,Math.min(5,v))*10)/10;showHill();
+       knob=Math.round(Math.max(0,Math.min(6,v))*10)/10;showHill();
        const el=q('[data-slide="hours"]');if(el){el.value=knob;el.previousElementSibling.querySelector('output').value=knob+' h'}
        react(knob===3?'yay':'think');
        note(knob===3?'Right on the flag. Three hours per room predicts this job exactly.':'One more hour per room moves the guess by '+rooms+' hours.')
      }
+     register('demonstrate',k=>{
+       if(n===0||n===5){setKnob(k?(n===0?6:1.6):3);return}
+       if(n===2){
+         rate=k ? .6 : .1;knob=1;round=0;
+         const el=q('[data-slide="rate"]');el.value=rate;el.previousElementSibling.querySelector('output').value=rate;
+         train();return
+       }
+       knob=n===1?(k ? .6 : 1.8):(k?5:1.8);
+       showHill()
+     });
      if(n===0||n===5){
-       bars(slider('hours','Per room',0,5,.1,knob,' h'));
+       bars(slider('hours','Per room',0,6,.1,knob,' h'));
        movable(x=>setKnob((x-12)*Math.max(12,rooms*4)/76/rooms));register('hours',setKnob);
        note(n?'A new customer has five rooms. Drag Pip to the finishing time.':'Two rooms took six hours. Turn the knob or drag Pip along the path.')
      }else if(n===4){
        knob=3;let memory=true;
+       register('demonstrate',k=>{rooms=3;memory=!!k;q('[data-press="switch"]').textContent=memory?'Use the pattern':'Memorize instead';test()});
        function test(){knob=memory?6/rooms:3;showHill();note(memory?'Pip memorized “six hours”. That only works for two rooms.':'Pip learned three hours per room. Try another house.')}
        bars(button('more','New house'),button('switch','Use the pattern','soft'));
        register('more',()=>{rooms=rooms%5+1;test()});register('switch',(_,el)=>{memory=!memory;el.textContent=memory?'Memorize instead':'Use the pattern';test()});
@@ -240,6 +347,13 @@ const PictureBook=(()=>{
           a===b?'Both sources agree. Neither detector needs to fire.':(a?'The customer':'The monitor')+' is the only one reporting trouble.'):
          weight===1?'A positive monitor weight adds the reports. Try turning both on.':result?'Only the customer sees an outage. Pip can start with the home connection.':'The monitor subtracts one when it sees trouble. The neuron fires only above zero.')
      }
+     register('demonstrate',k=>{
+       if(n===0){a=1;b=0}
+       if(n===1||n===4){a=b=1;weight=k?1:-1}
+       if(n===2||n===3){a=0;b=1;link=!k}
+       if(n===5){a=b=1;weight=-1}
+       draw()
+     });
      if(n===2||n===4){a=n===4?1:0;b=1}
      register('a',()=>{a=1-a;check()});register('b',()=>{b=1-b;check()});
      register('sign',()=>{if(n===1){weight*=-1;check()}else{a=1-a;check()}});
@@ -270,6 +384,7 @@ const PictureBook=(()=>{
          else{j=j===5?0:j+1;note(j?'These numbers encode letters. They tell Pip how to spell “modem”, but what does it do?':'Try encoding the letters again.')}
          row()
        }
+       register('demonstrate',k=>{if(n===0)j=k?0:5;else tokens=k?['banana','modem','router']:['router','banana','modem'];row()});
        for(let i=0;i<5;i++)register(i,()=>move(i));
        row();bars(button('action',n?'Shuffle the IDs':'Encode a letter'));register('action',()=>move(0));
        note(n?'Tap a word to trade its number with a neighbour.':'Tap the letters to turn the word into numbers.');return
@@ -280,6 +395,7 @@ const PictureBook=(()=>{
          stage(banner('reconnecting')+place(50,38)+item(50,61,cuts[j].map(w=>'<b>'+w+'</b>').join(''),'pb-chunks')+
            tap(50,83,'cut',cuts[j].length+' '+(j===0?'piece':'pieces')+' · Cut again','pb-lit'))
        }
+       register('demonstrate',k=>{j=k?3:2;cut()});
        register('cut',()=>{j=(j+1)%4;cut();note(['A whole word can use one token if the vocabulary contains it.','The same prefix can be reused in “rewrite”.','Now “connect” can also help spell “connected”. These splits depend on the tokenizer.','Letters work too, but twelve pieces take up more space.'][j])});
        cut();note('Cut the word into reusable pieces. How many fit in one message?');return
      }
@@ -314,6 +430,7 @@ const PictureBook=(()=>{
        movable((u,v)=>position((u-14)/7.1,(80-v)/5));
        note('Drag Pip with “'+word+'” toward similar words. Up means more food, right means more device.')
      }
+     register('demonstrate',k=>{const [,d,f]=seeds[n===5?k:1-k];position(d,f)});
      seeds.forEach(([,d,f],i)=>register(i,()=>n===3?actionsMap.read():position(d,f)));map()
    }
    function trails(){
@@ -359,6 +476,18 @@ const PictureBook=(()=>{
          }
          requestAnimationFrame(walk)
        }
+       register('demonstrate',k=>{
+         if(n===8)return;
+         sentence=prompt;step=0;opts=first;
+         if(n===0){const nextWord=first[k?2:0];sentence+=' '+nextWord;step=1;opts=next[nextWord]}
+         else{
+           temp=k ? .3 : 2.5;top=1;
+           for(const [key,v] of [['heat',temp],['top',1]]){
+             const slider=q('[data-slide="'+key+'"]');slider.value=v;slider.previousElementSibling.querySelector('output').value=v
+           }
+         }
+         roads();q('[data-press="go"]').textContent=n===0?'Walk again':clean('Let Pip walk')
+       });
        [0,1,2].forEach(i=>register(i,()=>hop(i)));
        register('go',()=>{
          if(!opts){sentence=prompt;opts=first;step=0;roads();q('[data-press="go"]').textContent=clean('Let Pip walk');note('Try the same start with a different setting.');return}
@@ -377,12 +506,14 @@ const PictureBook=(()=>{
          stage(banner('The modem lost its …')+place(50,39)+item(50,55,j?data[j-1]:'?','pb-sign')+
           ['signal','power'].map((word,i)=>tap(25+50*i,77,'reveal',word+'<small>'+counts[i]+' / '+j+'</small>','pb-desk')).join(''))
        }
+       register('demonstrate',k=>{j=k?1:6;counts[0]=k?1:4;counts[1]=k?0:2;draw();q('.pb-panel button').textContent=k?'Uncover a word':'Start over'});
        draw();bars(button('reveal','Uncover a word'));note('Pip has six repair notes. Reveal the last word in each one.');
        register('reveal',()=>{if(j===6){start();return}counts[+(data[j++]==='power')]++;draw();note('“Signal” ended '+counts[0]+' of '+j+' notes. A real model adjusts weights to predict hidden words.');if(j===6)q('.pb-panel button').textContent='Start over'});return
      }
      if(n===6){
        const log=['My name is Ada','I live in Ottawa','I have a modem','It is blue','My name?'];
        function draw(){stage(banner('Window · 3 messages')+place(17,51)+log.slice(Math.max(j-2,0),j+1).map((v,i)=>item(62,31+i*20,v,'pb-letter')).join('')+item(50,89,j>2?'Name unknown':'I see Ada','pb-sign'))}
+       register('demonstrate',k=>{j=k?4:0;draw()});
        draw();bars(button('roll','Send a message'));note('Add a line and watch the oldest message slide out.');
        register('roll',()=>{j=(j+1)%5;draw();note(j>2?'“Ada” fell outside this window. Pip can only use the messages still in view.':'Pip can still see your name. A real context window is measured in tokens.')});return
      }
@@ -390,6 +521,7 @@ const PictureBook=(()=>{
        const steps=['good morning','good | morning','[0.3, 0.8] · [0.7, 0.1]','Hello 70% · Good 30%','Hello there!'];
        function draw(){stage(banner(['Phone','Tokens','Example vectors','Next word','Reply'][j])+svg(line(42,204,315,204,15,'#8f5931')+line(42,204,315,204,9,'#ffe6ae'))+place(12+j*19,54)+item(50,30,steps[j],'pb-letter')+steps.map((_,i)=>tap(12+i*19,75,i,i+1,i===j?'pb-lit':'')).join(''))}
        function go(k){j=k;draw();note(['Start with the message on your phone.','The tokenizer splits the greeting into pieces.','Each piece becomes a list of numbers. These are tiny examples.','The network gives each possible next piece a chance.','Pip chose Hello and repeated the process to finish the reply.'][j])}
+       register('demonstrate',k=>go(k?3:4));
        steps.forEach((_,i)=>register(i,()=>go(i)));bars(button('send','Follow the message'));register('send',()=>go((j+1)%5));go(0);return
      }
      const [title,choices,replies,tip,after]={
@@ -398,11 +530,12 @@ const PictureBook=(()=>{
       5:['What does ERR-4471 mean?',['Guess from the code','Open the repair log'],['The modem overheated.','Provider log · Lost signal'], 'Check the confident guess against the provider’s own repair log.','The first answer sounded plausible and was wrong. That invented detail is a hallucination.']
      }[n];
      function showPair(){stage(banner(title)+place(50,48)+item(50,27,choices[mode],'pb-sign')+tap(50,77,'swap',replies[mode],'pb-letter'))}
+     register('demonstrate',k=>{mode=n===2?k:1-k;showPair();q('.pb-panel button').textContent=choices[1-mode]});
      showPair();bars(button('swap',choices[1]));note(tip);
      register('swap',()=>{mode=1-mode;showPair();q('.pb-panel button').textContent=choices[1-mode];note(mode?after:tip)})
    }
    start()
  }
- return {attach,lessons,places}
+ return {attach,lessons,places,robot}
 })();
 

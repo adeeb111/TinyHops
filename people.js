@@ -1,3 +1,17 @@
+// One companion drawing for the stage, the illustrated reader and lesson diagrams.
+const pipArt=(look=0,mood='ok')=>`<g class="story-pip" fill="var(--metal,#abe8eb)" stroke="#21394a" stroke-width="1.6" stroke-linejoin="round">
+ <ellipse cx="0" cy="-2" rx="20" ry="2.5" fill="#091e35" opacity=".25" stroke="none"/>
+ <rect x="-14" y="-12" width="11" height="11" rx="5"/><rect x="3" y="-12" width="11" height="11" rx="5"/>
+ <rect x="-14" y="-27" width="28" height="21" rx="10" fill="#fff1cf"/>
+ <ellipse cx="-14" cy="-14" rx="4" ry="6"/><ellipse cx="14" cy="-14" rx="4" ry="6"/>
+ <g class="pip-helmet"><path d="M0 -49l-2 -11" stroke-width="2.4"/><circle cx="-2" cy="-60" r="3.4" fill="#ffc13e"/>
+ <rect x="-21" y="-53" width="42" height="31" rx="15" fill="#fff3d8"/>
+ <path d="M-20 -39Q-21 -22 0 -22Q20 -22 20 -39Q17 -34 0 -34Q-17 -34 -20 -39" stroke="none"/>
+ <g transform="translate(${look*.65} 0)"><rect x="-17" y="-48" width="34" height="22" rx="11" fill="#09283d"/>
+ <g class="pip-eyes" fill="${mood==='sad'?'#ffb669':'#6bfaff'}" stroke="none"><ellipse cx="-7" cy="-37" rx="3.2" ry="5"/><ellipse cx="7" cy="-37" rx="3.2" ry="5"/></g>
+ <path class="pip-smile" d="M-11 -36q4 -7 8 0m6 0q4 -7 8 0" stroke="#6bfaff" fill="none" stroke-linecap="round" stroke-width="2.8"/></g></g>
+ <path d="M-10 -22Q-24 -28 -28 -20Q-16 -21 -12 -17L-23 -13Q-14 -10 -9 -18Q9 -16 14 -23L13 -26Q3 -21 -10 -22Z" fill="#ffc134" stroke="#a96216" stroke-width="1.1"/>
+ <circle cx="0" cy="-13" r="2.3" fill="#008e8a" stroke="none"/></g>`;
 // The cast: small drawn people for the stories. x is the middle, y the bottom, look -3..3 turns the head.
 const CH=(x,y,who,mood='ok',look=0,z=1)=>{const l=look,eye=`<circle cx="${l-4.5}" cy="-41" r="1.7" class="ey"/><circle cx="${l+4.5}" cy="-41" r="1.7" class="ey"/>`,mo=`<path class="l" d="${{ok:`M${l-4} -36Q${l} -32 ${l+4} -36`,sad:`M${l-4} -33Q${l} -37 ${l+4} -33`,hm:`M${l-3} -34.5H${l+3}`}[mood]}"/>`,
  body=c=>`<path class="${c}" d="M-20 0V-13C-20 -25 -11 -29 0 -29S20 -25 20 -13V0Z"/>`,head='<circle cx="0" cy="-42" r="13" class="f"/>',top=c=>`<path class="${c}" d="M-13 -41C-15 -60 15 -60 13 -41C${9+l} -50 ${-3+l} -51 -13 -41Z"/>`;
@@ -7,7 +21,7 @@ const CH=(x,y,who,mood='ok',look=0,z=1)=>{const l=look,eye=`<circle cx="${l-4.5}
  sam:`${body('f')}<path class="l" d="M-7 -28L0 -20L7 -28"/>${head}${top('g')}${eye}${mo}<path class="l" d="M-14 -42A14 15 0 0 1 14 -42M-13 -35Q-11 -29 ${l-4} -30"/><rect x="-17" y="-46" width="6" height="11" rx="3" class="k"/><rect x="11" y="-46" width="6" height="11" rx="3" class="k"/>`,
  ines:`${body('k')}<circle cx="0" cy="-59" r="6" class="g"/>${head}${top('g')}${eye}${mo}<circle cx="${l-5}" cy="-41" r="4.6" class="l"/><circle cx="${l+5}" cy="-41" r="4.6" class="l"/>`,
  tom:`${body('g')}<path class="f" d="M-9 0V-16H9V0M-9 -16L-12 -26M9 -16L12 -26"/>${head}<path class="k" d="M-14 -44C-14 -61 14 -61 14 -44Z"/><rect x="${l>=0?-8:-20}" y="-47" width="28" height="4.5" rx="2" class="k"/>${eye}${mo}`,
- bot:`<rect x="-15" y="-27" width="30" height="27" rx="6" class="f"/><path class="l" d="M-7 -17H7M-7 -10H3"/><rect x="-5" y="-33" width="10" height="7" class="g"/><rect x="-20" y="-50" width="5" height="10" rx="2" class="k"/><rect x="15" y="-50" width="5" height="10" rx="2" class="k"/><rect x="-16" y="-60" width="32" height="28" rx="8" class="f"/><rect x="${l-12}" y="-54" width="24" height="16" rx="5" class="ey"/><circle cx="${l-5}" cy="-47" r="2" class="e"/><circle cx="${l+5}" cy="-47" r="2" class="e"/><path class="le" d="${{ok:`M${l-4} -43Q${l} -40 ${l+4} -43`,sad:`M${l-4} -41Q${l} -44 ${l+4} -41`,hm:`M${l-3} -42H${l+3}`}[mood]}"/>`};
+ bot:who==='bot'?pipArt(l,mood):''};
  return `<g class="ch p-${who}" transform="translate(${x} ${y}) scale(${z})">${D[who]}</g>`};
 const SH=(x,y,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="5" class="shd"/>`,
 // a desk stands in front of whoever is behind it

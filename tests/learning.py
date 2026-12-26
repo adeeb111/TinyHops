@@ -46,6 +46,13 @@ async def main():
         # mistakes: a quiz with all wrong, an exercise, a case
         d=await g.evaluate("(()=>{for(const k in PARTS)for(let i=0;i<PARTS[k].length;i++){const d=PARTS[k][i].do;if(d&&!LATE(k,i)&&JSON.stringify(d).includes('\"pick\"'))return [k,i+1,Object.keys(d)]}})()")
         await go(f'learn-{d[0]}-{d[1]}'); n=await g.locator('.do [data-o1]').count()
+        async def open_task():
+            if await g.locator('.bk-mode').count():
+                if not await g.locator('.pb-reader[open]').count():
+                    await g.click('.bk-mode')
+                if await g.locator('.bk-extra:not([open])').count():
+                    await g.click('.bk-extra>summary')
+        await open_task()
         for i in range(n):
             x=g.locator('.do [data-o1]').nth(i)
             if not await x.is_disabled(): await x.click()
@@ -54,9 +61,10 @@ async def main():
         ck('exercise mistake kept',any(k.startswith('p.') for k in m)); 
         await go('again'); await ov('again full'); ck('exercise listed',await g.get_by_text('Do the exercise again').count())
         await go(f'learn-{d[0]}-{d[1]}'); 
+        await open_task()
         good=await g.evaluate(f"(()=>{{const f=o=>{{if(o&&typeof o=='object'){{if(Array.isArray(o.o)&&Array.isArray(o.o[0]))return o.o.findIndex(x=>x[1]);for(const k in o){{const r=f(o[k]);if(r>=0)return r}}}}return -1}};return f(PARTS['{d[0]}'][{d[1]-1}].do)}})()")
         await g.click(f'.do [data-o1="{good}"]'); ck('exercise off the list',not await miss())
-        await go('learn-'+d[0]); await g.goto(B+f'#learn-{d[0]}-{await g.evaluate("PARTS["+repr(d[0])+"].length")}'); await g.wait_for_timeout(200); await g.click('[data-quiz]')
+        await go('learn-'+d[0]); await g.goto(B+f'#learn-{d[0]}-{await g.evaluate("PARTS["+repr(d[0])+"].length")}'); await g.wait_for_timeout(200); await open_task(); await g.click('[data-quiz]')
         async def quiz(wrong):
             for _ in range(12):
                 if not await g.locator('[data-o]').count(): return
@@ -162,20 +170,11 @@ async def main():
         a=await b.new_page(viewport={'width':360,'height':780},reduced_motion='reduce')
         a.on('pageerror',lambda e:E.append(str(e)))
         await a.goto(B+'#learn')
-        ck('one mission per lesson',await a.evaluate('ORDER.length===Object.keys(Missions).length && ORDER.every(id=>Missions[id]?.goal)'))
-        await a.click('.qm-resume .qm-main')
-        await a.click('[data-choice="1"]')
-        ck('wrong rule gives feedback without clearing',await a.locator('.qm-tip').count() and not await a.locator('.qm-win').count())
-        await a.click('[data-again]')
-        await a.goto(B+'#learn')
         failures=await a.evaluate(Path(__file__).with_name('quests.js').read_text())
-        ck('all missions playable',not failures)
-        if failures: print(failures)
+        ck('every Storybook scene supports mistakes, retry, and both modes',not failures)
+        if failures: print(failures[:10])
         await a.reload()
-        await a.goto(B+'#companion')
-        await a.wait_for_selector('.qm-world')
-        ck('skills persisted',await a.locator('.qm-world details').count()==6)
-        ck('all missions saved without marking reading done',await a.evaluate('''()=>{const data=JSON.parse(localStorage.getItem("claude-study-lab-v1"));return ORDER.every(id=>data.game['quest.'+id]===2&&!data.part[id+'.fin'])}'''))
+        ck('all 102 choices saved independently of reading completion',await a.evaluate("""()=>{const data=JSON.parse(localStorage.getItem('claude-study-lab-v1'));return Object.keys(Chapters).every(id=>!data.part[id+'.fin']&&PARTS[id].every((_,n)=>data.game['story.'+id+'.'+n]===1))}"""))
         await a.close()
         ck('no page errors',not E); print(*E[:4]); await b.close()
 asyncio.run(main()); sys.exit(any(not x for _,x in OUT))

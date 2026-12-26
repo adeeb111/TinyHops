@@ -14,7 +14,7 @@ async def main():
         E=[]; at=['']; g.on('pageerror',lambda e:E.append(at[0]+': '+str(e))); g.on('response',lambda r:E.append(f'{r.status} {r.url}') if r.status>=400 else None)
         await g.goto(B)
         R=await g.evaluate("""['home','home-rag','learn','you','words','play','exam','survive','cards','cards-due','progress','again','path','fix',
-          'library','companion',...TRACKS.map((_,i)=>'world-'+(i+1)),...ORDER.map(id=>'mission-'+id),...TRACKS.map((_,i)=>'track-'+(i+1)),...MODS.map(m=>'learn-'+m.id),...Object.keys(PARTS).flatMap(k=>PARTS[k].map((_,i)=>'learn-'+k+'-'+(i+1))),...MODS.map(m=>'cards-'+m.id),
+          'library','play-robot',...TRACKS.map((_,i)=>'world-'+(i+1)),...Object.keys(Chapters).map(id=>'learn-'+id+'-1-read'),...TRACKS.map((_,i)=>'track-'+(i+1)),...MODS.map(m=>'learn-'+m.id),...Object.keys(PARTS).flatMap(k=>PARTS[k].map((_,i)=>'learn-'+k+'-'+(i+1))),...MODS.map(m=>'cards-'+m.id),
           ...CASES.map(c=>'fix-'+c.id),...PATHS.map((_,i)=>'path-'+(i+1)),...Object.keys(WAYS).map(k=>'way-'+k),...Object.keys(LABX).map(k=>'way-'+k),...EXAMS.map((_,i)=>'exam-'+i)]""")
         wide=[]; empty=[]
         for w in (360,1280):
@@ -30,7 +30,9 @@ async def main():
         ck('exam topics add up to 100',await g.evaluate("EXAMS.every(e=>e[5].reduce((a,x)=>a+x[1],0)==100)"))
         fail=[]
         for m in await g.evaluate("MODS.map(m=>[m.id,PARTS[m.id]?.length||0])"):
-            at[0]=m[0]; await g.evaluate(f"location.hash='learn-{m[0]}{'-'+str(m[1]) if m[1] else ''}'"); await g.wait_for_timeout(35); await g.click('[data-quiz]')
+            at[0]=m[0]; await g.evaluate(f"location.hash='learn-{m[0]}{'-'+str(m[1]) if m[1] else ''}'"); await g.wait_for_timeout(35)
+            if await g.locator('.bk-mode').count(): await g.click('.bk-mode')
+            await g.click('[data-quiz]')
             while await g.locator('#qt').count():
                 await g.click('[data-o="0"]')
                 if await g.locator('#ch').count(): await g.click('[data-o="1"]'); await g.click('#ch')
@@ -41,18 +43,25 @@ async def main():
         # the way in: four menu items, one main button, and never an invitation to leave
         ck('four menu items',await g.locator('nav a').count()==4)
         await g.evaluate("localStorage.clear()"); await g.set_viewport_size({'width':360,'height':780}); await g.goto(B+'?new'); await g.wait_for_timeout(300)
-        ck('welcome page has one main button',await g.locator('#v-home .btn').count()==1 and await g.get_by_text('Come see how it works').count())
-        await g.click('#v-home .btn'); await g.wait_for_timeout(200)
-        ck('home opens the first mission',await g.locator('.qm-mission').count() and g.url.endswith('#mission-whatai'))
-        await g.click('.qm-options a'); await g.wait_for_selector('.segs')
+        ck('all six worlds and one main start',await g.locator('.qm-worlds>a').count()==6 and await g.locator('.qm-resume .qm-main').count()==1)
+        await g.click('.qm-resume .qm-main')
+        await g.wait_for_selector('.pb-board')
+        ck('home opens the first scene',g.url.endswith('#learn-whatai-1'))
         ck('it opens the first lesson, without the menu',await g.locator('.segs').count() and not await g.locator('nav').is_visible())
         ck('no Skip',not await g.get_by_text('Skip',exact=True).count()); await g.click('#pn'); await g.wait_for_timeout(150)
-        ck('Next goes on, Back goes back','-2' in g.url and await g.inner_text('#pn')=='Next'); ck('separate animation and page controls',await g.locator('.fc [data-n]').inner_text()=='Step' and await g.get_by_text('Next',exact=True).count()==1); await g.click('.pnav .alt'); await g.wait_for_timeout(150); ck('back on part 1',g.url.endswith('-1'))
+        ck('Next goes on, Back goes back','-2' in g.url and await g.inner_text('#pn')=='Next')
+        ck('one Next action',await g.get_by_text('Next',exact=True).count()==1)
+        await g.click('.bk-mode')
+        ck('separate animation and page controls',await g.locator('.fc [data-n]').inner_text()=='Step' and await g.inner_text('#pn')=='Next page')
+        await g.click('.fc [data-n]')
+        ck('stepping stays on page two',g.url.endswith('-2-read'))
+        await g.click('.bk-mode')
+        await g.click('.pnav .alt'); await g.wait_for_timeout(150); ck('back on part 1',g.url.endswith('-1'))
         await g.goto(B+'?path#home-studio'); await g.wait_for_timeout(300); ck('every stop is there',await g.locator('[data-hop]').count()==await g.evaluate('ORDER.length') and await g.evaluate("ORDER.every(x=>HOOK[x]&&MINS[x])"))
         await g.locator('.tk').nth(3).locator('[data-hop="mcpwire"]').click(); await g.click('#hop-mcpwire .btn'); await g.wait_for_timeout(200); ck('a late stop opens at once',"#learn-mcpwire" in g.url)
-        await g.goto(B+'?x#learn'); await g.get_by_text('Claude exam prep').click(); await g.locator('.tk[open] a[href="#exam-0"]').click(); await g.wait_for_timeout(200)
+        await g.goto(B+'?x#library'); await g.get_by_text('Claude exam prep').click(); await g.locator('.tk[open] a[href="#exam-0"]').click(); await g.wait_for_timeout(200)
         ck('exam prep is the last step in Learn',g.url.endswith('#exam-0') and await g.locator('#mk').count()==1 and 'Learn' in await g.inner_text('#bar'))
-        await g.goto(B+'?s#learn'); await g.fill('#lf','bank'); ck('search finds a lesson',await g.locator('.fds li[data-f]:visible').count()>=1)
+        await g.goto(B+'?s#library'); await g.fill('#lf','bank'); ck('search finds a lesson',await g.locator('.fds li[data-f]:visible').count()>=1)
         # with motion on: the square of the logo stays in the logo, and no two animations share a name
         m=await b.new_page(viewport={'width':390,'height':800}); await m.goto(B); await m.wait_for_timeout(2500)
         ck('the logo stays whole',await m.evaluate("(()=>{const a=document.querySelector('.brand svg').getBoundingClientRect(),h=document.querySelector('.brand .hop').getBoundingClientRect();return h.right<=a.right+3&&h.bottom<=a.bottom+3&&h.left>=a.left})()"))

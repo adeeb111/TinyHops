@@ -236,9 +236,10 @@ const StoryReader=(()=>{
    applySize();
    const details=node('div','bk-heading');
    const plate=last?5:index;
+   const city=index>=5;
    const world=Math.max(0,TRACKS.findIndex(t=>t[4].some(u=>u[2].includes(id))));
    page.style.setProperty('--tintInk',palettes[plate]||palettes[world]);
-   if(n===0||last&&index>=0){
+   if(!city&&(n===0||last&&index>=0)){
      const art=node('div','bk-art '+(index>=0?'bk-a'+plate:'bk-atlas qm-p'+world));
      art.setAttribute('role','img');
      art.setAttribute('aria-label',index>=0?artLabels[plate]:TRACKS[world][0]);
@@ -249,9 +250,19 @@ const StoryReader=(()=>{
    h.before(details);
    if(reader){
      tools.append(toggle);
-     const [opening,question,answer]=stories[id][n];
+     const [lead,task,yes,right,no,wrong]=Chapters[id].pages[n];
+     const [opening,question,answer]=city?[lead,'What if I choose “'+no+'”?',wrong.split('~')[1]]:stories[id][n];
+     page.classList.add('bk-story');
+     if(last){
+       const memo=node('section','st-memo');
+       memo.append(node('h2','','3 points to remember'));
+       const bullets=node('ol','');
+       Chapters[id].remember.forEach(t=>bullets.append(node('li','',t)));
+       memo.append(bullets);
+       h.after(memo)
+     }
      const intro=node('div','bk-intro',clean(opening));
-     if(n>0&&!last){
+     if(!city&&n>0&&!last){
        const tile=[0,5,9,13,17][index]+n-1;
        const spot=node('span','bk-spot');
        spot.setAttribute('aria-hidden','true');
@@ -260,11 +271,18 @@ const StoryReader=(()=>{
        intro.prepend(spot);
        intro.classList.add('bk-illustrated')
      }
+     if(city){
+       const token=node('span','st-stamp');token.setAttribute('aria-hidden','true');
+       token.style.setProperty('--cx',((index-5)%2)*100+'%');
+       token.style.setProperty('--cy',Math.floor((index-5)/2)*100/3+'%');
+       intro.prepend(token);
+       intro.classList.add('bk-illustrated','st-lead')
+     }
      h.after(intro);
      // Use the existing controls so switching between the two views never resets a simulation.
      const aside=node('details','bk-notes');
      const query=node('summary','');
-     const portrait=node('span','bk-portrait');
+     const portrait=node('span','st-portrait');portrait.innerHTML=PictureBook.robot();
      portrait.setAttribute('aria-hidden','true');
      const ask=node('span','');
      ask.append(node('b','',me.n+' wonders'),node('span','',clean(question)));
@@ -288,14 +306,21 @@ const StoryReader=(()=>{
        challenge.before(fold);fold.append(node('summary','','Another way to try it'),challenge)
      }
      const bottom=view.querySelector('#pn');
+     // Keep the same live scene and companion across the two views.
+     page.classList.add('bk-open');
+     if(city)page.classList.add('st-city');
+     const memo=page.querySelector('.st-memo');
+     if(memo)reader.before(memo);
+
      function sync(open,manual){
-       page.classList.toggle('bk-open',open);
+       page.classList.toggle('st-playing',!open);
        label.hidden=!open;
        toggle.textContent=open?'Play':'Read';
        toggle.setAttribute('aria-label',open?'Go back to the scene':'Read the full explanation');
        if(open)anchor.append(scene);else reader.before(scene);
+       if(memo){if(open)anchor.before(memo);else scene.after(memo)}
        const links=[...segs.querySelectorAll('a'),...view.querySelectorAll('.pnav a'),...list.querySelectorAll('a')];
-       links.forEach(a=>{if(a.hash.startsWith('#learn-'))a.hash=a.hash.replace(/-read$/,'')+(open?'-read':'')});
+       links.forEach(a=>{if(a.hash.startsWith('#learn-'))a.setAttribute('href',a.hash.replace(/-read$/,'')+(open?'-read':''))});
        if(!last&&bottom)bottom.textContent=open?'Next page':'Next';
        if(manual){
          try{history.replaceState(history.state,'',href(n)+(open?'-read':''))}catch{}
