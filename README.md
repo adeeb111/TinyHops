@@ -6,7 +6,7 @@ Learn AI one small hop at a time, from "what is AI?" to building your own model.
 
 **Open the site: https://adeeb111.github.io/TinyHops/**
 
-- Your Path opens at your current world. Play or read any of the 82 lessons, with one shared bookmark.
+- Your Path opens at your current world. Play or read any of the 88 lessons, with one shared bookmark.
 - Exam Prep tracks the concepts you have checked separately from each topic’s exam weight.
 - Labs groups 26 activities into experiments, walkthroughs, repairs and projects.
 - Memory cards and quizzes, and the concepts and practice exams for the five Claude exams.
@@ -33,7 +33,7 @@ Then open http://localhost:8000. Your progress stays in your own browser. Open *
 
 ## Play the curriculum
 
-Home opens the current story where you left it. Choose **Learn** to browse six illustrated worlds, or **Your path** for the full sequence. All 82 lessons have Storybook scenes. RAG, Context, Agents and Learning from reward have working scenes that you play with; in the other lessons the scene is the page's own simulation, moving picture or exercise. Exercises with groups are cards that you drag to a tray (`quest/desk.js`). The explanation stands under the scene and can be closed. Choose **All lessons** for search and exam preparation.
+Home opens the current story where you left it. Choose **Learn** to browse six illustrated worlds, or **Your path** for the full sequence. All 88 lessons have Storybook scenes. RAG, Context, Agents and Learning from reward have working scenes that you play with; in the other lessons the scene is the page's own simulation, moving picture or exercise. Exercises with groups are cards that you drag to a tray (`quest/desk.js`). The explanation stands under the scene and can be closed. Choose **All lessons** for search and exam preparation.
 
 Start at `#learn-whatai-1`, `#learn-delegate-1` or `#learn-rag-1`. **Next** always works. The last page of each Storybook lesson shows what to remember.
 

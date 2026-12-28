@@ -2,7 +2,7 @@
 const TRACKS=[
 ['Understand AI','For everyone','lightbulb','What it is, how it learns, how to live with it, and the old questions behind it.',[
  ['The basics','No background needed. Start here even if you have used AI for years.',['whatai','learns','neural','words','models'],'sprout'],
- ['Living with AI','What to hand over, how to check it, and how to stay safe.',['delegate','verify','safety','career'],'shield-check'],
+ ['Living with AI','What to hand over, how to check it, and how to stay safe.',['delegate','verify','real','feeds','safety','career'],'shield-check'],
  ['Security: how attacks really happen','How people get in, how banks are robbed today, and why an AI refuses to help you build an attack tool.',['breakin','banks','aisec'],'shield-alert'],
  ['Big questions','Can a machine think, and what should it want? Philosophy, without a beard.',['mind','values'],'scale']]],
 ['Use it well','For everyone','target','Better answers, from your own documents, and how to know that they are better.',[
@@ -10,10 +10,11 @@ const TRACKS=[
 ['Look inside','For curious people','cpu','What happens between your question and the answer. And build a small model yourself.',[
  ['Inside the big models','From one word looking at another to a data centre full of cards.',['gpt','gptsys','gemini','serving','open','small','paper'],'cpu'],
  ['Build your own model','First a tiny one that you understand completely. Then the big ones, and how to fit one to your own job.',['tinyown','bigown','yours'],'hammer'],
+ ['Not every model writes word by word','Two that work differently, and what each of them is good for.',['allatonce','decide'],'split'],
  ['Pictures and voice','The same ideas, for the eye and the ear.',['diffusion','voice'],'image']]],
 ['Build with it','For builders','blocks','From one call to a model to a whole system.',[
  ['Code and the first call','You don\'t have to write code to understand it.',['langs','api'],'code-xml'],
- ['Models that do things','Tools, memory, and what keeps them on the road.',['agentic','tools','agents','skills','memory','code','frames'],'bot'],
+ ['Models that do things','Tools, memory, and what keeps them on the road.',['agentic','tools','agents','screen','skills','memory','code','loops','frames'],'bot'],
  ['How agents talk','MCP, A2A, AP2 and the others: who speaks which language with whom.',['mcpwire','higgs','a2a','ap2','agui','protos'],'waypoints'],
  ['Think like an architect','Design a whole system, and defend it.',['studio'],'building-2'],
  ['How do they do that?','Cool apps, opened up. One trick at a time.',['clip'],'lightbulb']]],

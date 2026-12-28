@@ -626,5 +626,7 @@ const Machines=(()=>{
   ];
   S[n]()
  }
+ // More scenes are in newer.js. They draw with the same parts.
+ window.MXKIT={esc,at,hit,ink,beam,goal,says,meter,clamp};
  return {rag,context,agents,rl,nv,gc,ex}
 })();

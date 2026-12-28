@@ -3,7 +3,7 @@ async () => {
  const failures=[], expected=ORDER;
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const $=s=>document.querySelector(s);
- if(expected.length!==82||Object.keys(Chapters).length!==expected.length||expected.some(id=>!Chapters[id]))failures.push('missing chapter');
+ if(expected.length!==88||Object.keys(Chapters).length!==expected.length||expected.some(id=>!Chapters[id]))failures.push('missing chapter');
  const spreadTask=(id,n)=>PictureBook.real(id,n)==='.do'&&PARTS[id][n].do.k==='sort'?PARTS[id][n].do:null;
  let count=0;
  for(const id of expected){
@@ -21,7 +21,7 @@ async () => {
        const check=(v,t)=>{if(!v)failures.push(at+' '+t)};
        const checkMemo=()=>{const c=document.querySelectorAll('.st-memo li').length;check(n===PARTS[id].length-1?c>0&&c<5:!c,'recap')};
        const decide=val=>scene.querySelector('[data-decision="'+val+'"]').click();
-       if(KEPT[id]){
+       if(Machines[id]){
          // A working scene: it has something to press, and Read holds only the text.
          left+=(n%2);
          check(scene.querySelector('.mx .pb-board')||scene.classList.contains('mx')||document.querySelector('.mx'),'working scene');
@@ -102,6 +102,6 @@ async () => {
      }catch(e){failures.push(at+' '+e.message)}
    }
  }
- if(count!==489)failures.push(count+' pages');
+ if(count!==513)failures.push(count+' pages');
  return failures;
 }

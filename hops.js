@@ -37,7 +37,7 @@ const restoreExtras=({reading,projects})=>{
 const HOPS=({st,save,merge,head,ic,bar,shuf,done,qk,slip,start,pick})=>{
  const S=st,q=s=>document.querySelector(s),num=id=>ORDER.indexOf(id)+1,T=id=>COURSE[id]?.t||MODS.find(m=>m.id==id).t,
  // Three levels: you finished it (you say so, or the quiz), you can use it (every exercise), you can fix it (its broken system).
- lv=id=>{const c=CASEOF(id),D=(PARTS[id]||[]).map((p,i)=>p.do?i:-1).filter(i=>i>=0),scenes=KEPT[id]?.every((_,i)=>S().game?.['story.'+id+'.'+i]);return[done(id)?1:0,scenes||D.length&&D.every(i=>S().part[XKEY(id,i)])?1:0,...(c?[S().fix[c.id]==2?1:0]:[])]},
+ lv=id=>{const c=CASEOF(id),D=(PARTS[id]||[]).map((p,i)=>p.do?i:-1).filter(i=>i>=0),scenes=Machines[id]&&PARTS[id]?.every((_,i)=>S().game?.['story.'+id+'.'+i]);return[done(id)?1:0,scenes||D.length&&D.every(i=>S().part[XKEY(id,i)])?1:0,...(c?[S().fix[c.id]==2?1:0]:[])]},
  LV=['Finished','Use it','Fix it'],pips=id=>{const l=lv(id);return `<span class="lvs" role="img" aria-label="${LV.slice(0,l.length).map((t,i)=>t+': '+(l[i]?'yes':'not yet')).join(', ')}">${l.map(x=>`<i class="${x?'on':''}"></i>`).join('')}</span>`},
  sec=(h,x='')=>`<section><div class="w${x}">${h}</div></section>`,
  row=(h,i,t,s,e='')=>`<li><a href="${h}">${i}<span><strong>${t}</strong><span class="sm mute" style="display:block">${s}</span></span>${e||ic('next')}</a></li>`,
