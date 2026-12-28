@@ -93,7 +93,7 @@ const Machines=(()=>{
     const L=[['Restart when it is slow.',24,34],['Then test the speed.',24,40],['Hold Reset for ten seconds.',58,22],['Never do that during an update!',62,30],['Moving? Tell us early.',25,78],['Give the new address.',30,74]],q={x:58,y:24};let cut=new Set;
     const chunks=()=>{const o=[[]];L.forEach((_,i)=>{o.at(-1).push(i);if(cut.has(i))o.push([])});return o.filter(c=>c.length)};
     const draw=()=>{const cs=chunks(),mid=c=>({x:c.reduce((s,i)=>s+L[i][1],0)/c.length,y:c.reduce((s,i)=>s+L[i][2],0)/c.length}),best=cs.slice().sort((a,b)=>far(mid(a),q)-far(mid(b),q))[0];
-     stage(goal('“How do I reset it?” Tap to cut.')+L.map((l,i)=>at(50,21+i*8.6,esc(l[0]),'mx-line '+(best.includes(i)?'lit':'')+(cut.has(i)?' last':'')+(i&&cut.has(i-1)?' first':''))+(i<5?hit(90,25.300+i*8.6,'c'+i,IC('scissors'),'mx-cut '+(cut.has(i)?'lit':''),'Cut after line '+(i+1)):'')).join('')+
+     stage(goal('“How do I reset it?” Tap to cut.')+L.map((l,i)=>at(50,21+i*8.6,esc(l[0]),'mx-line '+(best.includes(i)?'lit':'')+(cut.has(i)?' last':'')+(i&&cut.has(i-1)?' first':''))+(i<5?hit(i%2?79:91.500,25.300+i*8.6,'c'+i,IC('scissors'),'mx-cut '+(cut.has(i)?'lit':''),'Cut after line '+(i+1)):'')).join('')+
       says(api,best.length>3?'So much text… something about resetting?':best.includes(2)&&best.includes(3)?'Hold Reset for ten seconds, but never during an update.':best.includes(2)?'Hold Reset for ten seconds!':'Restart, or move?',best.length<=3&&best.includes(2)&&best.includes(3)?'ok':'no'));
      return best};
     L.slice(0,5).forEach((_,i)=>on('c'+i,()=>{cut.has(i)?cut.delete(i):cut.add(i);const b=draw(),good=b.length<=3&&b.includes(2)&&b.includes(3);if(good){win();api.react('yay')}
@@ -343,7 +343,7 @@ const Machines=(()=>{
      bars(seg('m',['CPU','GPU'],mode)+seg('j',['Same sum','One after another'],job)+button('go','Start'))};
     const set=f=>v=>{if(busy)return;f(v);done=0;draw();note('Press Start and count the ticks.')};
     on('m',set(v=>mode=v));on('j',set(v=>job=v));
-    on('go',()=>{if(busy)return;busy=true;done=0;const step=job?(mode?2:8):(mode?64:4),T=Math.ceil(64/step);go(T,mode&&!job?500:90,()=>{done+=step;draw('Working…')},()=>{busy=false;seen.add(''+mode+job);const good=mode?!job:job;draw(T+(T===1?' tick. All at the same moment!':' ticks.'),good?'ok':'no');api.react(good?'yay':'oops');
+    on('go',()=>{if(busy)return;busy=true;done=0;const step=job?(mode?1:2):(mode?64:8),T=Math.ceil(64/step);go(T,mode&&!job?500:job?mode?45:80:160,()=>{done+=step;draw('Working…')},()=>{busy=false;seen.add(''+mode+job);const good=mode?!job:job;draw(T+(T===1?' tick. All at the same moment!':' ticks.'),good?'ok':'no');api.react(good?'yay':'oops');
       note(job?mode?'The small cores wait for each other. Most of them have nothing to do.':'For steps in a row, a few strong cores are better.':mode?'A neural network is made of sums like these. That is why it runs on a GPU.':'It does a few at a time. Now give it to the GPU.');if(seen.has('10')&&seen.has('11'))win()})});
     draw();note('Try the CPU first, then the GPU. Then change the job.')
    },
@@ -370,7 +370,7 @@ const Machines=(()=>{
     on('m',v=>{mode=v;tell()});on('go',()=>{shake=(shake+1)%3;tell()});draw();note('Deal again a few times. Is it ever even? Then let the switch look first.')
    },
    ()=>{ // a buffer that fills up
-    let ecn=0,pfc=0,busy=false,q=0,rate=3,lost=0,stop=0;const mark=45,halt=80;const seen=new Set;
+    let ecn=0,pfc=0,busy=false,q=0,rate=3,lost=0,stop=0;const mark=45,halt=85;const seen=new Set;
     const draw=(t,m)=>{const full=q>=100;stage(goal('Three senders, one way out.')+[24,42,60].map((y,i)=>at(11,y,IC('server'),'mx-end small')+(busy&&rate>i&&!stop?at(27,y,'<span class="mx-cars"><i></i><i style="--d:.3s"></i></span>','mx-lane tiny'):'')).join('')+
       at(56,42,`<b style="height:${Math.min(100,q)}%" class="${q>halt?'hot':q>mark?'warm':''}"></b>${ecn?`<u style="bottom:${mark}%">ECN</u>`:''}${pfc?`<u style="bottom:${halt}%">PFC</u>`:''}`,'mx-tank')+at(85,42,IC('server'),'mx-end')+at(50,69,(lost?lost+' packets lost':stop?'Stopped by PFC':ecn&&q>mark?'Packets are being marked':'Nothing lost'),'mx-tag '+(lost?'':'') )+
       says(api,t||'The box in the middle is the switch.',m));bars(seg('e',['No ECN','ECN'],ecn)+seg('p',['No PFC','PFC'],pfc)+button('go','Send'))};
@@ -519,5 +519,112 @@ const Machines=(()=>{
   ];
   S[n]()
  }
- return {rag,context,agents,rl,nv,gc}
+ // ------------------------------------------------------------------ Amazon, PyTorch, Cloudflare and Huawei exam prep
+ function ex(api){
+  const {n,stage,bars,button,seg,on,note,win,slider,later,calm}=api;
+  const lane=(x1,y1,x2,y2,c='')=>beam([x1,y1],[x2,y2],'rail '+c);
+  const S=[
+   ()=>{ // four ways to ask a model: the cost of one day
+    const T=[['A few now and then',[0,0,0,0,0,0,0,0,1,0,1,0,2,0,1,0,1,0,0,1,0,0,0,0]],['Busy all day',[6,5,4,4,5,6,7,8,9,9,9,9,9,9,9,9,9,8,8,8,8,7,7,6]],['A pile at night',[0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]];let t=0,w=0;const seen=new Set;
+    const cost=()=>{const s=T[t][1].reduce((a,b)=>a+b);return Math.round(w===0?48:w===1?s*.7:s*.25+3)};
+    const draw=()=>{const L=T[t][1],mx=Math.max(...L),c=[0,1,2].map(i=>{const k=w;w=i;const v=cost();w=k;return v}),wait=w===2&&t<2,best=wait?false:c[w]===Math.min(c[0],c[1],t===2?c[2]:999);
+     stage(goal('One day: '+T[t][0].toLowerCase())+at(50,37,`<div class="mx-day">${L.map((v,i)=>`<i style="height:${v?Math.max(8,v/mx*100):2}%" class="${v?'on':w===0?'idle':''}"></i>`).join('')}</div>`)+at(50,65,meter('Cost of the day',c[w],140,'$'+c[w],best?'':'low'),'mx-wide')+says(api,wait?'The people are waiting until tomorrow!':best?'That fits.':w===0?'I stand here all night for nothing.':'This gets expensive.',best?'ok':'no'));
+     bars(seg('w',['Always ready','Serverless','Batch'],w)+button('t','Another day','soft'));return best};
+    const tell=()=>{const b=draw();if(b){seen.add(t);api.react('yay')}note(b?['Between the questions it costs nothing. Only the first one waits a moment.','With steady work, a machine that stands ready is the cheapest.','Nobody is waiting, so do it all in one go.'][t]:w===2?'Batch is cheap, but the answer comes much later.':w===0?'The red hours cost as much as the busy ones.':'You pay for each question, and there are many.');if(seen.size===3)win()};
+    on('w',v=>{w=v;tell()});on('t',()=>{t=(t+1)%3;draw();note('What fits this day?')});draw();note('Find the best way for each of the three days. The prices are examples.')
+   },
+   ()=>{ // retry storm: ten programs, three places per second
+    let mode=0,busy=false,t=0,P=[];let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,res={};
+    const reset=()=>{seed=11;t=0;P=Array.from({length:10},()=>({at:0,k:0,ok:0,now:0}))};
+    const draw=(s,m)=>{const now=P.filter(p=>p.now).length;stage(goal('Ten programs. The service takes three at a time.')+P.map((p,i)=>at(12+(i%5)*11,30+Math.floor(i/5)*15,IC(p.ok?'check':'cpu'),'mx-lampx '+(p.ok?'ok':p.now?'lit':''))).join('')+at(82,37,IC('server'),'mx-end '+(now>3?'over':''))+at(70,37,now?`<b class="mx-big-n ${now>3?'hot':''}">${now}</b>`:'','')+at(50,66,'Second '+t+' · Done: '+P.filter(p=>p.ok).length+' of 10','mx-tag')+says(api,s||(mode?'I wait longer each time, plus a bit of chance.':'Full? Then I try again right away.'),m));bars(seg('m',['All again at once','Wait longer, with chance'],mode)+button('go','Start'))};
+    on('m',v=>{if(busy)return;mode=v;reset();draw()});
+    on('go',()=>{if(busy)return;reset();busy=true;const step=()=>{P.forEach(p=>p.now=!p.ok&&p.at<=t?1:0);const now=P.filter(p=>p.now);
+      if(now.length>5)now.forEach(p=>{p.k++;p.at=t+1});else now.forEach((p,i)=>{if(i<3){p.ok=1}else{p.k++;p.at=t+1}});
+      if(mode)now.forEach(p=>{if(!p.ok)p.at=t+1+Math.floor(rnd()*2**p.k*1.6)});
+      draw(now.length>5?'Too many! Nobody gets through.':'');t++;
+      if(P.every(p=>p.ok)||t>14){busy=false;P.forEach(p=>p.now=0);const all=P.every(p=>p.ok);res[mode]=1;draw(all?'All done.':'Still all in front of the door.',all?'ok':'no');api.react(all?'yay':'oops');note(all?'The chance spreads them out, so each one finds a gap.':'More than five at once, and the service only says no. They all come back in the same second.');if(res[0]&&res[1])win();return}later(calm()?0:380,step)};step()});
+    reset();draw();note('Start, and watch how many come at once.')
+   },
+   ()=>{ // shapes: does a multiplication fit?
+    let r=2,k=3,c=2,k2=2;
+    const grid=(R,C,col)=>`<span class="mx-tab" style="--c:${col};grid-template-columns:repeat(${C},1fr)">${'<i></i>'.repeat(R*C)}</span>`;
+    const draw=()=>{const ok=k===k2;stage(goal('Can these two tables be multiplied?')+at(20,37,grid(r,k,'#7fc4ff')+`<b>${r} × <u class="${ok?'ok':'no'}">${k}</u></b>`,'mx-shape')+at(38,37,'×','mx-op')+at(54,37,grid(k2,c,'#ffcf56')+`<b><u class="${ok?'ok':'no'}">${k2}</u> × ${c}</b>`,'mx-shape')+at(70,37,'=','mx-op')+at(85,37,ok?grid(r,c,'#74e1c8')+`<b>${r} × ${c}</b>`:'<span class="mx-lamp no">'+IC('x')+'</span>','mx-shape')+at(50,65,ok?r*c+' numbers, each made of '+k+' products':'mat1 and mat2 shapes cannot be multiplied','mx-tag')+says(api,ok?'It fits! '+r+' by '+c+' comes out.':'The inner numbers are '+k+' and '+k2+'.',ok?'ok':'no'));bars(slider('k','Columns on the left',1,5,1,k)+slider('q','Rows on the right',1,5,1,k2)+slider('r','Rows on the left',1,5,1,r)+slider('c','Columns on the right',1,5,1,c));return ok};
+    const tell=()=>{const ok=draw();if(ok)win();note(ok?'The inner numbers are equal and disappear. The outer ones are left.':'The two inner numbers have to be the same. Change one of them.')};
+    on('k',v=>{k=v;tell()});on('q',v=>{k2=v;tell()});on('r',v=>{r=v;tell()});on('c',v=>{c=v;tell()});draw();note('Move the sliders until it fits. What decides the size of the result?')
+   },
+   ()=>{ // a real training loop with one number, with and without zero_grad
+    let z=1,w=0,g=0,H=[],busy=false;const D=[[1,3],[2,6],[3,9]],loss=()=>D.reduce((s,[x,y])=>s+(w*x-y)**2,0)/3,seen=new Set;const reset=()=>{w=0;g=0;H=[loss()]};
+    const one=()=>{if(z)g=0;g+=D.reduce((s,[x,y])=>s+2*(w*x-y)*x,0)/3;w-=.05*g;H.push(loss())};
+    const L=['guess = model(x)','loss = how wrong?','zero_grad()','loss.backward()','step()'];
+    const draw=(t,m,hot=-1)=>{const X=i=>54+i*1.95,Y=v=>58-Math.min(36,v/42*36);stage(goal('It should learn: times 3. Now it says: times '+w.toFixed(2))+L.map((l,i)=>at(26,23+i*8.4,i===2&&!z?`<s>${l}</s>`:l,'mx-code '+(i===hot?'lit':i===2&&!z?'off':''))).join('')+ink(`<path class="mx-axis" d="M54 20V58H95"/><path class="mx-curve ${z?'a':'v'}" d="M${H.slice(0,21).map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L')}"/>`)+at(75,63,'loss: '+(H.at(-1)>999?'huge':H.at(-1).toFixed(2)),'mx-side')+says(api,t||'I know nothing yet.',m));bars(seg('z',['Forget zero_grad','With zero_grad'],z)+button('go','One round')+button('ten','Twenty rounds','soft'))};
+    const end=()=>{const l=loss();const bad=!z&&H.length>4;draw(l<.05&&z?'Times 3. I’ve got it!':bad?'I keep running past it!':'A little better.',l<.05&&z?'ok':bad?'no':'');if(H.length>15){seen.add(z);api.react(z?'yay':'oops');note(z?'Each round turns the number a little less, because the mistake gets smaller.':'The old slopes pile up, so it runs past the goal, back, and past it again.');if(seen.size===2)win()}};
+    on('z',v=>{if(busy)return;z=v;reset();draw()});
+    on('go',()=>{if(busy)return;if(H.length>20)reset();busy=true;let i=0;const s=()=>{if(i<5){if(i===2&&!z)i++;draw(['I guess…','How far off was I?','Clear the old slopes.','Which way is better?','One small step.'][i],null,i++);later(calm()?0:330,s)}else{one();busy=false;end()}};s()});
+    on('ten',()=>{if(busy)return;reset();busy=true;let i=0;const s=()=>{if(i++<20){one();draw(z?'Closer…':'Whoa…');later(calm()?0:90,s)}else{busy=false;end()}};s()});
+    z=1;reset();draw();note('Go through one round, then twenty. Then forget zero_grad.')
+   },
+   ()=>{ // the GPU waits for data
+    let h=0;const load=8,gpu=3;const run=()=>{const every=h?Math.max(gpu,load/h):load+gpu;return Math.min(1,gpu/every)};
+    const draw=()=>{const u=run(),N=Math.max(1,h),span=h?Math.max(gpu,load/h):load+gpu;const blocks=[];for(let t=0;t<44;t+=span)blocks.push(`<i style="left:${(t+(h?Math.max(0,span-gpu):load))/44*100}%;width:${gpu/44*100}%"></i>`);
+     stage(goal('Fetching a batch takes 8, the sum takes 3.')+Array.from({length:Math.max(1,h)},(_,i)=>at(14+i*(h>4?10:14),25,IC(h?'package':'cpu'),'mx-lampx '+(h?'lit':''))).join('')+at(50,42,blocks.join(''),'mx-time')+at(50,49,'GPU: gold means it works, dark means it waits','mx-small')+at(50,62,meter('GPU busy',u,1,Math.round(u*100)+'%',u<.7?'low':''),'mx-wide')+says(api,u<.5?'I’m waiting. And waiting.':u<.95?'Better. Small breaks are left.':'No breaks! Each batch is ready in time.',u<.5?'no':u>.95?'ok':''));bars(slider('h','num_workers',0,6,1,h));return u};
+    on('h',v=>{h=v;const u=draw();note(!h?'0 means that the main program fetches the data itself, and the GPU stands still meanwhile.':u>.95?h>3?'More helpers bring nothing now, they only need memory.':'Enough. The next batch is always ready.':'The helpers fetch at the same time, but still not fast enough.');if(u>.95)win()});draw();note('Give it helpers until the GPU has no more breaks.')
+   },
+   ()=>{ // proxy and anycast against a flood
+    let prox=0,att=0;const C=[[20,26],[50,22],[80,26],[24,44],[76,44]];
+    const draw=()=>{const load=att?prox?.12:1:.15,down=load>=1;stage(goal(prox?'Your address leads to the nearest city.':'Your address leads straight to your server.')+(prox?ink(C.map(c=>lane(c[0],c[1],50,60,'used')).join('')):ink(C.map(c=>lane(c[0],c[1],50,60,att?'shut':'')).join('')))+C.map((c,i)=>at(c[0],c[1],IC(prox?'waypoints':'smartphone')+(att&&!prox?'<small>attack</small>':''),'mx-end small named '+(att?prox?'good':'over':''))).join('')+at(50,60,IC('server'),'mx-end small '+(down?'over':''))+at(50,71,meter('Your server',load,1,down?'down':Math.round(load*100)+'%',down?'low':''),'mx-wide half')+says(api,down?'I can’t breathe!':att?'An attack? I hardly notice.':'A quiet day.',down?'no':'ok'));bars(seg('p',['Grey: DNS only','Orange: proxied'],prox)+button('a',att?'Stop the attack':'Start an attack','soft'))};
+    const tell=()=>{draw();api.react(att&&!prox?'oops':'yay');note(att?prox?'Each city swallows the part that lands there. Only real visitors reach your server.':'All of it arrives on your one line.':'Now start an attack.');if(att&&prox)win()};
+    on('p',v=>{prox=v;tell()});on('a',()=>{att=1-att;tell()});draw();note('Start an attack. Then switch the cloud to orange.')
+   },
+   ()=>{ // rate limit: where to draw the line, with real counts
+    let lim=60;const V=[['Ana',4,0],['Omar',7,0],['An office of 30',38,0],['Password robot',240,1],['Slow robot',52,1]];
+    const draw=()=>{const cut=V.map(v=>v[1]>lim),bad=V.filter((v,i)=>cut[i]&&!v[2]).length,miss=V.filter((v,i)=>!cut[i]&&v[2]).length;stage(goal('Logins per minute. Block above '+lim+'.')+V.map((v,i)=>at(50,21+i*8.6,`<span>${v[0]}</span><i><b style="width:${Math.min(100,Math.sqrt(v[1]/240)*100)}%"></b><u style="left:${Math.sqrt(lim/240)*100}%"></u></i><em>${cut[i]?'blocked':'may pass'}</em>`,'mx-lim '+(cut[i]?v[2]?'good':'bad':v[2]?'miss':''))).join('')+at(50,67,'Real people blocked: '+bad+' · Robots let through: '+miss,'mx-tag')+says(api,bad?'Real people are shut out!':miss===0?'All robots out.':miss===1?'The loud robot is out. The slow one looks like an office.':'Everybody gets in, robots too.',bad?'no':miss<2?'ok':'no'));bars(slider('l','Limit per minute',5,240,5,lim));return [bad,miss]};
+    on('l',v=>{lim=v;const [b,m]=draw();note(b?'Too strict. Look at a normal day before you choose.':m===1?'A limit alone doesn’t catch the slow one. For that you count by login, or check for robots.':m?'Too loose. The robot tries 240 passwords a minute.':'It works here because the office stays just below the robot. That is luck, and not a plan.');if(!b&&m<2)win()});draw();note('Move the limit. Whom does it hit?')
+   },
+   ()=>{ // VPN or zero trust: how far does a stolen login reach?
+    let mode=0,in1=0,busy=false,got=[];const A=[['Mail',30,24],['Wiki',70,24],['Salaries',30,42],['Backups',70,42],['Cameras',50,58]],seen=new Set;
+    const draw=(t,m)=>{stage(goal(mode?'Each app has its own doorman.':'Behind the VPN is one big room.')+(mode?'':at(50,41,'','mx-room'))+A.map((a,i)=>at(a[1],a[2],`${IC(got.includes(i)?'x':mode?'lock':'check')}<b>${a[0]}</b>`,'mx-card app '+(got.includes(i)?'bad':''))).join('')+says(api,t||(mode?'Who are you, and for which app?':'Got a VPN login? Come in!'),m));bars(seg('m',['VPN','Zero trust'],mode)+button('go','A login is stolen'))};
+    on('m',v=>{if(busy)return;mode=v;got=[];draw()});
+    on('go',()=>{if(busy)return;busy=true;got=[];const T=mode?[1]:[1,0,2,3,4];let i=0;const s=()=>{if(i<T.length){got.push(T[i++]);draw(mode?'The thief is in the wiki…':'The thief looks around…');later(calm()?0:430,s)}else{busy=false;seen.add(mode);draw(mode?'And no further. Each door asks again.':'He has seen everything.',mode?'ok':'no');api.react(mode?'yay':'oops');note(mode?'The stolen login was only allowed into the wiki. For the others he needs other rights and a known device.':'One login was enough for all five, because nobody asks inside.');if(seen.size===2)win()}};s()});
+    draw();note('Steal a login, once with each way.')
+   },
+   ()=>{ // mixture of experts
+    let k=2,w=0;const N=16,W=['Paris','x = 5','heart','7 × 8','sonnet'],pick=()=>Array.from({length:N},(_,i)=>[((i*7+w*5+3)*(w+3))%31,i]).sort((a,b)=>b[0]-a[0]).slice(0,k).map(x=>x[1]);
+    const draw=()=>{const P=pick();stage(goal('The word is “'+W[w]+'”. Who works on it?')+at(50,38,`<div class="mx-experts">${Array.from({length:N},(_,i)=>`<i class="${P.includes(i)?'on':''}">${IC('brain')}</i>`).join('')}</div>`)+at(50,65,meter('In memory',1,1,'all 16')+meter('Computing',k,N,k+' of 16',k>6?'low':''),'mx-wide')+says(api,k===N?'Everybody works on every word. Slow!':k===1?'One alone. A bit narrow.':'The router picked these '+k+'. The others rest.',k===N?'no':k>1&&k<6?'ok':''));bars(slider('k','Experts per word',1,16,1,k)+button('w','Next word'))};const seen=new Set([0]);
+    on('k',v=>{k=v;draw();note(v>6?'More of them work, so each word takes longer.':'A small part works, but all of them have to fit into memory.')});on('w',()=>{w=(w+1)%W.length;seen.add(w);draw();api.react('yay');note('Another word, other experts. They aren’t specialists for a subject, as a doctor is. What each one is good at came out of the training.');if(seen.size>2)win()});draw();note('Go through a few words. Then let everybody work.')
+   },
+   ()=>{ // a tensor: shape, type, place
+    let n1=2,ty=0,pl=0;const seen=new Set;const T=['32 bits','16 bits'],B=[4,2];
+    const draw=(t,m)=>{const N=n1*3*4;stage(goal('One tensor, and its three labels')+at(26,38,Array.from({length:n1},(_,i)=>`<span class="mx-sheet" style="--i:${i}">${'<i></i>'.repeat(12)}</span>`).join(''),'mx-stack')+[['Shape',n1+', 3, 4'],['Type',T[ty]],['Place',pl?'GPU':'CPU']].map(([a,b],i)=>at(70,24+i*12,`<small>${a}</small><b>${b}</b>`,'mx-label')).join('')+at(50,65,N+' numbers, '+N*B[ty]+' bytes, on the '+(pl?'GPU':'CPU'),'mx-tag')+says(api,t||'Whose number is this? Look at the labels.',m));bars(slider('n','How many tables',1,5,1,n1)+seg('t',T,ty)+seg('p',['CPU','GPU'],pl)+button('go','Add another tensor from the CPU','soft'))};
+    on('n',v=>{n1=v;seen.add(1);draw();note('The shape is read from outside to inside: '+n1+' tables, each with 3 rows and 4 columns.')});on('t',v=>{ty=v;seen.add(2);draw();note(v?'Half the bytes, and a little less exact.':'More exact, and twice the memory.')});on('p',v=>{pl=v;draw();note(v?'Now the GPU can calculate with it. But only with others that are there too.':'Back in the normal memory.')});
+    on('go',()=>{seen.add(3);draw(pl?'Error: one is on the CPU, one on the GPU!':'Added. Both were in the same place.',pl?'no':'ok');api.react(pl?'oops':'yay');note(pl?'This is the error that everybody meets first. Move one of them.':'Now put this one on the GPU, and try again.');if(seen.size>2)win()});draw();note('Change each label and see what becomes of it.')
+   },
+   ()=>{ // three ways to learn, with the same dots
+    let m=0,k=0;const P=[[18,28],[24,34],[15,38],[27,26],[21,44],[70,26],[76,33],[66,36],[79,41],[72,46],[44,52],[50,57],[40,59],[55,52],[47,63]],G=i=>i<5?0:i<10?1:2,C=['#7fc4ff','#ffcf56','#74e1c8'];
+    const draw=()=>{const col=i=>m===0?C[G(i)]:m===1?(k?C[G(i)]:'#d5dde2'):'#d5dde2';stage(goal(['Each dot has its answer: a colour.','Dots without any answer','Only points: warmer or colder'][m])+(m<2?P.map((p,i)=>at(p[0],p[1],'','mx-pt" data-c="'+i)).join('').replace(/data-c="(\d+)"/g,(_,i)=>`data-c="${i}"`).replace(/class="mx-at mx-pt" data-c="(\d+)" style="/g,(_,i)=>`class="mx-at mx-pt" style="background:${col(+i)};`):Array.from({length:7},(_,i)=>at(14+i*12,40,i===6?IC('flag'):'','mx-stop '+(i===6?'end':''))).join('')+at(14+Math.min(6,k)*12,33,api.robot(),'mx-pip small'))+(m===0&&k?at(47,40,'','mx-star')+at(47,47,'new: blue, yellow or green?','mx-tag'):'')+at(50,70,['Goal: give new dots the right colour','Goal: find the groups','Goal: collect points · Points: '+Math.min(6,k)][m],'mx-tag')+says(api,m===0?k?'Nearest to green, so I say green.':'I copy what I am shown.':m===1?k?'Three groups. I don’t know their names.':'I look for what is alike.':k>5?'The flag! That was worth it.':'Was that step good? One point!',k?'ok':''));bars(seg('m',['With answers','Without','With points'],m)+button('go',['Ask about a new dot','Find the groups','Take a step'][m]))};const seen=new Set;
+    on('m',v=>{m=v;k=0;draw();note(['Supervised: somebody has marked all the examples.','Unsupervised: nobody has marked anything.','Reinforcement: nobody shows the way, but each step is marked.'][v])});on('go',()=>{k++;seen.add(m);draw();note(['It learned from the marked ones, and passes that on.','It can say what belongs together, but not what it is.',k>5?'It found out by trying which steps pay off.':'It tries, and does more of what gave a point.'][m]);if(seen.size===3)win()});draw();note('Try all three ways to learn.')
+   },
+   ()=>{ // precision and recall: a net for spam, counted for real
+    let t=50;const M=[[92,1],[86,1],[81,1],[74,0],[70,1],[63,1],[58,0],[52,1],[45,0],[41,1],[36,0],[30,0],[24,0],[18,0],[9,0]];
+    const draw=()=>{const got=M.filter(m=>m[0]>=t),ok=got.filter(m=>m[1]).length,all=M.filter(m=>m[1]).length,p=got.length?ok/got.length:1,r=ok/all;stage(goal('The filter gives each email a suspicion.')+M.map((m,i)=>at(10+(i%8)*11.5,25+Math.floor(i/8)*15,`${IC('send')}<small>${m[0]}</small>`,'mx-mail '+(m[1]?'spam ':'')+(m[0]>=t?'in':''))).join('')+at(50,60,meter('Precision',p,1,ok+' of '+got.length,p<.7?'low':'')+meter('Recall',r,1,ok+' of '+all,r<.7?'low':''),'mx-wide')+says(api,p<.7?'Real mail lands in spam!':r<.7?'Lots of spam gets through.':'A fair middle.',p<.7||r<.7?'no':'ok'));bars(slider('t','Report from suspicion',5,95,5,t));return [p,r]};let lo=0,hi=0;
+    on('t',v=>{t=v;const [p,r]=draw();if(p===1)hi=1;if(r===1)lo=1;note(p===1?'What it reports is always right. But look at what it misses.':r===1?'It misses nothing. But look at what it reports wrongly.':'Orange is real spam. A frame means reported.');if(lo&&hi)win()});draw();note('Orange is real spam. Move the limit, and watch both numbers.')
+   },
+   ()=>{ // boxes in boxes
+    const B=[['AI','does something clever',46,'A chess program with rules that people wrote'],['Machine learning','finds the rules in examples',36,'A spam filter that learned from old mail'],['Deep learning','with many layers',26,'A camera that recognises faces'],['Generative AI','makes something new',15,'A chatbot that writes a letter']];let k=0;const seen=new Set([0]);
+    const draw=()=>{stage(goal('Tap a box. What is only in there?')+B.map((b,i)=>`<button type="button" class="mx-nest ${i===k?'lit':''}" data-press="b${i}" style="--i:${i}"><b>${b[0]}</b></button>`).join('')+at(50,71.500,esc(B[k][3]),'mx-tag')+says(api,B[k][0]+': '+B[k][1]+'.','ok'))};
+    B.forEach((_,i)=>on('b'+i,()=>{k=i;seen.add(i);draw();note(['Everything else is inside this one. But rules by hand count too.','Smaller: now nobody writes the rules.','Smaller still: one certain way of learning.','Chatbots and picture makers are here.'][i]);if(seen.size===4)win()}));draw();note('Each box lies inside the one before.')
+   },
+   ()=>{ // prompt, search or training
+    const Q=[['It answers too long.',0,'A sentence in the prompt is enough.'],['It doesn’t know this week’s prices.',1,'It lacks knowledge that changes. Let it look it up.'],['Ten strict fields each time, and the prompt didn’t help.',2,'It lacks the manner. Show it a few hundred good examples.'],['It doesn’t know your holiday rules.',1,'They stand in a document. Let it look there.']],A=['Better prompt','Let it search','Train it'];let i=0,k=null;const ok=new Set;
+    const draw=()=>{const q=Q[i];stage(goal('What does this bot need?')+at(50,24,'“'+q[0]+'”','mx-slip lit')+ink(A.map((_,j)=>beam([50,31],[19+j*31,46],'rail '+(k===j?j===q[1]?'used':'shut':''))).join(''))+A.map((a,j)=>hit(19+j*31,50,'a'+j,`${IC(['pencil','search','graduation-cap'][j])}<b>${a}</b><small>${['a minute','a day','weeks'][j]}</small>`,'mx-card third '+(k===j?j===q[1]?'lit':'bad':''))).join('')+says(api,k==null?'Which road?':k===q[1]?'Thank you, that helps!':k>q[1]?'That works too, but it’s far too much work.':'I still can’t do it.',k==null?'':k===q[1]?'ok':'no'));bars(button('n','Next bot','soft'))};
+    A.forEach((_,j)=>on('a'+j,()=>{k=j;draw();const g=j===Q[i][1];api.react(g?'yay':'oops');note(g?Q[i][2]:'Try another road.');if(g){ok.add(i);if(ok.size===4)win()}}));on('n',()=>{i=(i+1)%4;k=null;draw();note('Try the short road first.')});draw();note('Tap one of the three roads.')
+   },
+   ()=>{ // credits: a ticket for each free place
+    let mode=1,free=4,busy=false,sent=0,lost=0,q=0,tk=0;const seen=new Set;
+    const draw=(t,m)=>{stage(goal(mode?'A ticket for each free place':'Just send, and hope')+at(16,36,IC('server')+'<small>sender</small>','mx-end small named')+at(84,36,IC('server')+'<small>receiver</small>','mx-end small named')+at(50,36,Array.from({length:4},(_,i)=>`<i class="${i<q?'on':''}"></i>`).join(''),'mx-slots')+at(50,25,'Places at the receiver','mx-side')+(mode?at(50,49,'Tickets: '+Array.from({length:4},(_,i)=>`<i class="${i<4-q?'on':''}"></i>`).join(''),'mx-tickets'):'')+at(50,65,'Arrived: '+sent+' · Lost: '+lost,'mx-tag')+says(api,t||(mode?'No ticket, no packet.':'I send as fast as I can!'),m));bars(seg('m',['Without credits','With credits'],mode)+button('go','Send ten packets'))};
+    on('m',v=>{if(busy)return;mode=v;sent=lost=q=0;draw()});on('go',()=>{if(busy)return;busy=true;sent=lost=q=0;let left=10,t=0;const s=()=>{t++;for(let i=0;i<2&&left;i++){if(q<4){q++;left--;sent++}else if(!mode){lost++;left--}}if(t%2===0&&q)q--;draw(mode&&q===4?'Full. I wait for a ticket.':'');if(left&&t<40){later(calm()?0:330,s);return}busy=false;seen.add(mode);draw(lost?lost+' packets had no place.':'All ten arrived.',lost?'no':'ok');api.react(lost?'oops':'yay');note(lost?'The sender didn’t know that it was full. These have to be sent again.':'It took a little longer, but nothing was thrown away. This is how InfiniBand does it.');if(seen.size===2)win()};s()});draw();note('Send ten packets, once each way.')
+   }
+  ];
+  S[n]()
+ }
+ return {rag,context,agents,rl,nv,gc,ex}
 })();

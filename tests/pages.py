@@ -17,7 +17,7 @@ async def main():
           ...CMAP.flatMap((topics,e)=>topics.map((_,i)=>'exam-'+e+'-'+i)),'learn','you','progress-copy','words','play',
           ...Object.keys(IslandRules.games).flatMap(id=>[1,2,3,4,5].map(n=>'play-'+id+'-'+n)),'exam','survive','cards','cards-due','progress','again','path','fix',
           'library','play-robot',...TRACKS.map((_,i)=>'world-'+(i+1)),...Object.keys(Chapters).map(id=>'learn-'+id+'-1-read'),...TRACKS.map((_,i)=>'track-'+(i+1)),...MODS.map(m=>'learn-'+m.id),...Object.keys(PARTS).flatMap(k=>PARTS[k].map((_,i)=>'learn-'+k+'-'+(i+1))),...MODS.map(m=>'cards-'+m.id),
-          ...CASES.map(c=>'fix-'+c.id),...PATHS.map((_,i)=>'path-'+(i+1)),...Object.keys(WAYS).map(k=>'way-'+k),...Object.keys(LABX).map(k=>'way-'+k),...EXAMS.map((_,i)=>'exam-'+i),'exam-claude','exam-nvidia','exam-google','exam-terms-nvidia','exam-terms-google']""")
+          ...CASES.map(c=>'fix-'+c.id),...PATHS.map((_,i)=>'path-'+(i+1)),...Object.keys(WAYS).map(k=>'way-'+k),...Object.keys(LABX).map(k=>'way-'+k),...EXAMS.map((_,i)=>'exam-'+i),...Object.keys(COS).flatMap(k=>['exam-'+k,'exam-terms-'+k])]""")
         wide=[]; empty=[]
         for w in (360,1280):
             await g.set_viewport_size({'width':w,'height':780})
@@ -29,7 +29,7 @@ async def main():
         ck(f'{len(R)} pages, none wider than the screen',not wide); print(*wide[:9]) if wide else None
         ck('no empty page',not empty); print(*empty[:9]) if empty else None
         ck('every question has a lesson or an exam, and four answers',await g.evaluate("QS.every(q=>(q[0]=='cert'||MODS.some(m=>m.id==q[0]))&&q[2].length==4&&new Set(q[2]).size==4&&q[3])"))
-        ck('every NVIDIA and Google topic has concepts, and its scenes exist',await g.evaluate("EXAMS.length==13&&EXAMS.every((e,i)=>CMAP[i].length==e[5].length&&CMAP[i].flat().every(c=>CERT[c]&&CERT[c].length==5))&&Object.entries(CSCN).every(([c,s])=>CERT[c]&&Machines[s[0]])"))
+        ck('every NVIDIA and Google topic has concepts, and its scenes exist',await g.evaluate("EXAMS.length==22&&EXAMS.every((e,i)=>CMAP[i].length==e[5].length&&CMAP[i].flat().every(c=>CERT[c]&&CERT[c].length==5))&&Object.entries(CSCN).every(([c,s])=>CERT[c]&&Machines[s[0]])"))
         ck('exam topics add up to 100',await g.evaluate("EXAMS.every(e=>e[5].reduce((a,x)=>a+x[1],0)==(e[1]=='Professional Machine Learning Engineer'?101:100))"))
         fail=[]
         for m in await g.evaluate("MODS.map(m=>[m.id,PARTS[m.id]?.length||0])"):
@@ -42,8 +42,8 @@ async def main():
             t=await g.inner_text('h1:visible')
             if not t.endswith('done') or await g.locator('.aftb .btn').count()!=1: fail.append((m[0],t))
         ck('every quiz can be passed',not fail); print(*fail) if fail else None
-        # the way in: four menu items, one main button, and never an invitation to leave
-        ck('four menu items',await g.locator('nav a').count()==4)
+        # the way in: five menu items, one main button, and never an invitation to leave
+        ck('five menu items',await g.locator('nav a').count()==5)
         await g.evaluate("localStorage.clear()"); await g.set_viewport_size({'width':360,'height':780}); await g.goto(B+'?new'); await g.wait_for_selector('.qm-hero')
         ck('root opens Home with a playable first story',
            await g.locator('nav [aria-current="page"]').get_attribute('href')=='#home' and
@@ -93,9 +93,9 @@ async def main():
         await g.click('.pnav .alt'); await g.wait_for_timeout(150); ck('back on part 1',g.url.endswith('-1'))
         await g.goto(B+'?path#home-studio'); await g.wait_for_timeout(300); ck('every stop is there',await g.locator('[data-hop]').count()==await g.evaluate('ORDER.length') and await g.evaluate("ORDER.every(x=>HOOK[x]&&MINS[x])"))
         await g.locator('.tk').nth(3).locator('[data-hop="mcpwire"]').click(); await g.click('#hop-mcpwire .wing-primary'); await g.wait_for_timeout(200); ck('a late stop opens at once',"#learn-mcpwire" in g.url)
-        await g.goto(B+'?x#library'); await g.get_by_text('Claude exam prep').click(); await g.locator('.tk[open] a[href="#exam-0"]').click(); await g.wait_for_timeout(200)
-        ck('exam prep is the last step in Learn',g.url.endswith('#exam-0') and await g.locator('#mk').count()==1 and 'Claude exams' in await g.inner_text('#bar'))
-        await g.goto(B+'?co#exam'); ck('exam prep opens with one tile per company',await g.locator('.co-tile').count()==3)
+        await g.goto(B+'?x#library'); await g.locator('.lib .wing-foot[href="#exam"]').click(); await g.click('.co-tile.co-claude'); await g.click('.exam-card[href="#exam-0"]'); await g.wait_for_timeout(200)
+        ck('exam prep is the last step in Learn',g.url.endswith('#exam-0') and await g.locator('#mk').count()==1 and 'Claude' in await g.inner_text('#bar'))
+        await g.goto(B+'?co#exam'); ck('exam prep opens with one tile per company',await g.locator('.co-tile').count()==8)
         await g.click('.co-tile.co-claude'); await g.click('.exam-card[href="#exam-0"]')
         await g.select_option('#exam-choice','2')
         await g.click('.study-card[href="#exam-2-0"]')
@@ -103,11 +103,14 @@ async def main():
         await g.click('#bar [data-bk]')
         await g.wait_for_selector('#exam-choice')
         ck('topic returns to the chosen exam',await g.input_value('#exam-choice')=='2')
-        await g.click('#mk')
+        await g.click('#mk'); ck('practice has no clock unless you ask for one',await g.locator('#tl').count()==0); await g.click('#qt')
+        await g.check('#ck1'); await g.click('#mk')
         await g.click('#qt')
         await g.click('#rs')
         ck('timed practice resumes',await g.is_visible('#tl'))
         await g.click('#qt')
+        await g.goto(B+'?read#exam-7-1-n9'); await g.wait_for_selector('.cc[data-c="n9"][open]'); await g.locator('.cc[data-c="n9"] .rem').scroll_into_view_if_needed(); await g.wait_for_timeout(2600)
+        ck('a link opens one idea, and reading it counts',await g.evaluate("(()=>{const p=JSON.parse(localStorage.getItem('claude-study-lab-v1')).part;return p['r.n9']==1&&!p['r.n10']})()"))
         await g.goto(B+'#play-labs')
         for group,count in [('experiments',5),('follow',5),('repair',12),('projects',4)]:
             link=f'.lab-switch a[href="#play-labs-{group}"]'

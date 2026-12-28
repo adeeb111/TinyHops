@@ -113,7 +113,7 @@ TRAIL=({st,done,ic,bar,HP,goal})=>{
    return `<section class="route-unit"><h3>${u[0]}</h3><ol>${u[2].map(id=>stop(id,c,id===op)).join('')}</ol>
    ${task?`<a class="route-lab" href="${task[0]}">${IC(task[2]?'circle-check':task[0].startsWith('#fix')?XI.bug:XI.lab)}<span>${VE(task[1])}</span>${IC('arrow-right')}</a>`:''}</section>`
  },
- exams=()=>['Claude','NVIDIA','Google'].map((g,k)=>fold(ic('exam'),g+' exam prep','Study by topic or take a timed practice exam',`<ul class="mods">${EXAMS.map((e,i)=>(e[6]?e[6].co?2:1:0)!==k?'':row('#exam-'+i,ic(S().best['exam-'+e[1]]>=70?'ok':'exam'),e[0].replace(', ', ' '),'For '+e[4].replace(/^(\w)(?=[a-z])/,c=>c.toLowerCase()))).join('')}</ul>`)).join(''),
+ exams=()=>`<a class="wing-foot" href="#exam">${IC('graduation-cap')} Exam concepts for ${Object.keys(COS).length} companies ${IC('arrow-right')}</a>`,
  path=op=>{
    const c=cur(),open=op===undefined?c:op,active=trackOf(open||c||ORDER[0]),total=ORDER.filter(done).length;
    const {href,resume,review}=Quest.bookmark(S());
@@ -129,7 +129,7 @@ TRAIL=({st,done,ic,bar,HP,goal})=>{
         ${bar(k/list.length*100)}</span>${IC('arrow-right')}</summary>
        ${t[4].map(u=>unit(u,c,open)).join('')}</details>`
    }).join('')}</div>
-   <a class="wing-foot" href="#exam">${IC('graduation-cap')} Exam prep: Claude, NVIDIA, Google ${IC('arrow-right')}</a></div>`
+   <a class="wing-foot" href="#exam">${IC('graduation-cap')} Exam concepts ${IC('arrow-right')}</a></div>`
  },
  // under the welcome: what a lesson is like, what you get out of it, and how hard it is
  LEVEL=[['Easy',1],['Easy',1],['Some thinking',2],['The hardest part',3],['Deep, but playful',2],['Easy',1]],
@@ -153,7 +153,7 @@ TRAIL=({st,done,ic,bar,HP,goal})=>{
  rowL=id=>`<li data-f="${(T(id)+' '+HOOK[id][0]+' '+HOOK[id][1]).toLowerCase().replace(/"/g,'')}"><a href="#learn-${id}">${lic(id)}<span><strong>${HOOK[id][0]}</strong><span class="sm mute">${T(id)} · ${minOf(id)} min</span></span>${done(id)?ic('ok'):ic('next')}</a></li>`,
  row=(h,i,t,s)=>`<li><a href="${h}">${i}<span><strong>${t}</strong><span class="sm mute">${s}</span></span>${ic('next')}</a></li>`,
  fold=(i,t,s,b,o)=>`<details class="tk" ${o?'open':''}><summary>${i}<span><strong>${t}</strong><span class="sm mute">${s}</span></span></summary>${b}</details>`,
- learn=()=>`<section class="lib wing-library"><div class="w"><h1 tabindex="-1">All lessons</h1><div class="study-links"><a href="#home-path">${IC('route')} Your path</a><a href="#play-labs">${IC('flask-conical')} Labs</a><a href="#exam">${IC('graduation-cap')} Exam prep</a></div><input type="text" id="lf" placeholder="Try: agent, bank, picture" aria-label="Search the lessons" autocomplete="off"><p id="lm" class="mute" role="status" hidden></p><div class="fds">${TRACKS.map((t,i)=>fold(IC(t[2]),t[0],t[1]+', '+t[4].flatMap(u=>u[2]).length+' lessons',`<ul class="mods">${t[4].flatMap(u=>u[2]).map(rowL).join('')}</ul>`)).join('')}${exams()}</div><h2 class="lh">Or take a shortcut</h2><div class="fds">${fold(IC(XI.map||'compass'),'Only what you need','A short way for one goal',HP.pathList())}${fold(ic('find'),'Look something up','Words, papers and projects',`<ul class="mods">${row('#words',ic('find'),'Word list','Every term in one sentence')}${row('#way-papers',ic('book'),'Four papers that changed AI','As pictures')}${row('#learn-repos',ic('book'),'Projects to study','Open code on GitHub')}${row('#survive',ic('shield'),'Something feels wrong?','What to do when it may be a scam')}</ul>`)}</div></div></section>`,
+ learn=()=>`<section class="lib wing-library"><div class="w"><h1 tabindex="-1">All lessons</h1><div class="study-links"><a href="#home-path">${IC('route')} Your path</a><a href="#play-labs">${IC('flask-conical')} Labs</a><a href="#exam">${IC('graduation-cap')} Exam concepts</a></div><input type="text" id="lf" placeholder="Try: agent, bank, picture" aria-label="Search the lessons" autocomplete="off"><p id="lm" class="mute" role="status" hidden></p><div class="fds">${TRACKS.map((t,i)=>fold(IC(t[2]),t[0],t[1]+', '+t[4].flatMap(u=>u[2]).length+' lessons',`<ul class="mods">${t[4].flatMap(u=>u[2]).map(rowL).join('')}</ul>`)).join('')}${exams()}</div><h2 class="lh">Or take a shortcut</h2><div class="fds">${fold(IC(XI.map||'compass'),'Only what you need','A short way for one goal',HP.pathList())}${fold(ic('find'),'Look something up','Words, papers and projects',`<ul class="mods">${row('#words',ic('find'),'Word list','Every term in one sentence')}${row('#way-papers',ic('book'),'Four papers that changed AI','As pictures')}${row('#learn-repos',ic('book'),'Projects to study','Open code on GitHub')}${row('#survive',ic('shield'),'Something feels wrong?','What to do when it may be a scam')}</ul>`)}</div></div></section>`,
  learnRun=el=>{const i=el.querySelector('#lf'),m=el.querySelector('#lm');i.oninput=()=>{const q=i.value.toLowerCase().trim();let n=0;el.querySelectorAll('.fds>.tk').forEach(d=>{const L=[...d.querySelectorAll('li[data-f]')];let k=0;L.forEach(x=>{const y=!q||q.split(/\s+/).every(w=>x.dataset.f.includes(w));x.hidden=!y;k+=y});n+=q?k:0;d.hidden=!!q&&!k;d.open=!!q&&k>0});m.hidden=!q;m.innerHTML=q?n?`${n} lesson${n>1?'s':''}`:'No lesson has that word. <a href="#words">Look in the word list</a>':''}},
  // Personal progress is derived from the same lesson and island records as Play.
  you=(due,slips)=>{
@@ -161,7 +161,7 @@ TRAIL=({st,done,ic,bar,HP,goal})=>{
   const n=ORDER.filter(done).length,b=Quest.bookmark(s),world=trackOf(b.id);
   const next=due?['#cards-due',`${due} memory card${due===1?' is':'s are'} ready to review.`,'Review cards']:
     slips?['#again',`${slips} missed question${slips===1?'':'s'} to try again.`,'Try again']:
-    b.review?['#exam','All six worlds complete. Ready for a practice exam?','Exam prep']:
+    b.review?['#exam','All six worlds complete. Ready for the exam concepts?','Exam concepts']:
     [b.href,`${Quest.worlds[world]} · ${HOOK[b.id][0]}`,b.resume?'Continue':'Start lesson'];
   const actions=`<a class="wing-primary" href="${next[0]}">${next[2]} ${IC('arrow-right')}</a><a href="#play-robot">Your robot ${IC('arrow-right')}</a>`;
   const stat=(href,title,k,max)=>`<a href="${href}"><strong>${k}<small> / ${max}</small></strong><span>${title}</span>${bar(100*k/max)}</a>`;
@@ -177,7 +177,7 @@ TRAIL=({st,done,ic,bar,HP,goal})=>{
      ${link('#progress',IC(XI.level),'Your skill tree','See what you can use and fix')}
      ${link('#progress-copy',IC(XI.save),'Save your progress','Back up or restore a file')}
     </div>
-    <a class="wing-foot" href="#exam">${IC('graduation-cap')} Exam prep ${IC('arrow-right')}</a>
+    <a class="wing-foot" href="#exam">${IC('graduation-cap')} Exam concepts ${IC('arrow-right')}</a>
    </div>`
  },
  // the end of a hop

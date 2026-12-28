@@ -32,7 +32,7 @@ const Quest=(()=>{
  function shortcuts(){
    return `<div class="qm-links">
     <a href="#home-path">${IC('route')} Your path</a>
-    <a href="#exam">${IC('graduation-cap')} Exam prep</a>
+    <a href="#exam">${IC('graduation-cap')} Exam concepts</a>
     <a href="#play-labs">${IC('flask-conical')} Labs</a>
     <a href="#learn-models-4">${IC('play')} Word trails</a>
    </div>`

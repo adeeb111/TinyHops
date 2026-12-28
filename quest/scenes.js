@@ -678,7 +678,7 @@ const PictureBook=(()=>{
  // One working scene outside a lesson, for the exam topics. The same board, robot and buttons.
  function mount(box,id,n,place){
    box.className='pb mx';const name=IslandPlay.myRobot().n;
-   box.innerHTML=`<div class="pb-board st-board"><div class="pb-field"></div></div><div class="pb-panel"></div><div class="pb-comment"><div aria-live="polite" class="pb-says"></div><button type="button" data-rewind aria-label="Reset scene">${IC('refresh-cw')}</button></div>`;
+   box.innerHTML=`<div class="pb-board st-board"><div class="pb-field"></div></div><div class="pb-comment"><div aria-live="polite" class="pb-says"></div><button type="button" data-rewind aria-label="Reset scene">${IC('refresh-cw')}</button></div><div class="pb-panel"></div>`;
    box.style.setProperty('--metal',IslandPlay.myRobot().c);
    const board=box.firstChild,field=board.firstChild,panel=box.querySelector('.pb-panel'),says=box.querySelector('.pb-says');
    paint(board,place);
