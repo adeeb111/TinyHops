@@ -29,6 +29,7 @@ async def main():
         ck(f'{len(R)} pages, none wider than the screen',not wide); print(*wide[:9]) if wide else None
         ck('no empty page',not empty); print(*empty[:9]) if empty else None
         ck('every question has a lesson or an exam, and four answers',await g.evaluate("QS.every(q=>(q[0]=='cert'||MODS.some(m=>m.id==q[0]))&&q[2].length==4&&new Set(q[2]).size==4&&q[3])"))
+        ck('every NVIDIA topic has concepts, and its scenes exist',await g.evaluate("EXAMS.length==10&&EXAMS.every((e,i)=>CMAP[i].length==e[5].length&&CMAP[i].flat().every(c=>CERT[c]&&CERT[c].length==5))&&Object.entries(CSCN).every(([c,s])=>CERT[c]&&Machines[s[0]])"))
         ck('exam topics add up to 100',await g.evaluate("EXAMS.every(e=>e[5].reduce((a,x)=>a+x[1],0)==100)"))
         fail=[]
         for m in await g.evaluate("MODS.map(m=>[m.id,PARTS[m.id]?.length||0])"):

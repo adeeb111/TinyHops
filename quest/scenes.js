@@ -675,6 +675,36 @@ const PictureBook=(()=>{
    }
    start()
  }
- return {attach,lessons,places,robot,paint,real}
+ // One working scene outside a lesson, for the exam topics. The same board, robot and buttons.
+ function mount(box,id,n,place){
+   box.className='pb mx';const name=IslandPlay.myRobot().n;
+   box.innerHTML=`<div class="pb-board st-board"><div class="pb-field"></div></div><div class="pb-panel"></div><div class="pb-comment"><div aria-live="polite" class="pb-says"></div><button type="button" data-rewind aria-label="Reset scene">${IC('refresh-cw')}</button></div>`;
+   box.style.setProperty('--metal',IslandPlay.myRobot().c);
+   const board=box.firstChild,field=board.firstChild,panel=box.querySelector('.pb-panel'),says=box.querySelector('.pb-says');
+   paint(board,place);
+   const clean=s=>String(s).replace(/\bPip\b/g,()=>name),fit=s=>s.replace(/<small><\/small>/g,'');
+   let acts={},turn=0;
+   const slider=(key,label,min,max,step,val,unit='')=>`<label class="pb-slider"><span>${label} <output>${val}${unit}</output></span><input aria-label="${label}" data-slide="${key}" type="range" value="${val}" min="${min}" max="${max}" step="${step}" data-unit="${unit}"></label>`;
+   const put=(el,html)=>{ // keep a slider under the finger while it moves
+     const f=el.contains(document.activeElement)?document.activeElement:null,key=f?.dataset.press,val=f?.dataset.val,slide=f?.dataset.slide;
+     if(slide&&html.includes('data-slide="'+slide+'"')){
+       const t=document.createElement('div');t.innerHTML=html;
+       if(t.children.length===el.children.length){[...t.children].forEach((x,i)=>{const o=el.children[i];if(!o.contains(f)&&o.outerHTML!==x.outerHTML)o.replaceWith(x)});return}
+     }
+     el.innerHTML=html;
+     if(key!=null)el.querySelector('[data-press="'+key+'"]'+(val!=null?'[data-val="'+val+'"]':''))?.focus({preventScroll:true})
+   };
+   const run=()=>{const mine=++turn;acts={};board.dataset.mood='';panel.innerHTML='';
+     Machines[id]({n,calm,robot,
+       react:mood=>{board.dataset.mood=mood;if(!calm())box.querySelector('.pb-bot')?.animate(mood==='oops'?[{rotate:'0deg'},{rotate:'-13deg'},{rotate:'9deg'},{rotate:'0deg'}]:[{translate:'0 0'},{translate:'0 -8px'},{translate:'0 0'}],{duration:380})},
+       button:(k,l,c='')=>`<button class="pb-act ${c}" type="button" data-press="${k}">${l}</button>`,slider,
+       seg:(k,labels,cur)=>`<span class="mx-seg" role="group">${labels.map((t,i)=>`<button type="button" data-press="${k}" data-val="${i}" aria-pressed="${i===+cur}">${t}</button>`).join('')}</span>`,
+       on:(k,f)=>acts[k]=f,register:(k,f)=>acts[k]=f,note:s=>{says.textContent=clean(s)},bars:(...x)=>put(panel,x.join('')),stage:h=>put(field,fit(clean(h))),
+       unit:()=>board.clientHeight/100||3.4,later:(ms,f)=>setTimeout(()=>{if(mine===turn&&board.isConnected)f()},ms),win:()=>{}})};
+   box.onclick=e=>{const b=e.target.closest('[data-press]');if(b&&Object.hasOwn(acts,b.dataset.press))acts[b.dataset.press](b.dataset.val==null?null:+b.dataset.val,b)};
+   box.oninput=e=>{const r=e.target;if(r.dataset.slide){r.previousElementSibling.querySelector('output').value=r.value+r.dataset.unit;acts[r.dataset.slide]?.(+r.value,r)}};
+   box.querySelector('[data-rewind]').onclick=run;run()
+ }
+ return {attach,lessons,places,robot,paint,real,mount}
 })();
 

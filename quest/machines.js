@@ -330,5 +330,153 @@ const Machines=(()=>{
   ];
   S[n]()
  }
- return {rag,context,agents,rl}
+ // ------------------------------------------------------------------ NVIDIA exam prep: GPUs and the network between them
+ function nv(api){
+  const {n,stage,bars,button,seg,on,note,win,slider,later,calm}=api;
+  const chip=(x,y,t,c='')=>at(x,y,t,'mx-chip '+c);
+  const dot=(x,y,c='')=>at(x,y,'','mx-dot '+c);
+  const go=(steps,ms,f,end)=>{let i=0;const s=()=>{if(i>=steps){end();return}f(i++);later(calm()?0:ms,s)};s()};
+  const S=[
+   ()=>{ // one cook or sixty-four
+    let mode=0,job=0,done=0,busy=false;const seen=new Set;
+    const draw=(t,m)=>{stage(goal(job?'64 steps. Each one needs the one before.':'64 small sums, all alike.')+at(50,43,`<div class="mx-grid">${Array.from({length:64},(_,i)=>`<i class="${i<done?'on':''}"></i>`).join('')}</div>`)+says(api,t||(mode?'Thousands of small cores. Give me something!':'I have a few strong cores.'),m));
+     bars(seg('m',['CPU','GPU'],mode)+seg('j',['Same sum','One after another'],job)+button('go','Start'))};
+    const set=f=>v=>{if(busy)return;f(v);done=0;draw();note('Press Start and count the ticks.')};
+    on('m',set(v=>mode=v));on('j',set(v=>job=v));
+    on('go',()=>{if(busy)return;busy=true;done=0;const step=job?(mode?2:8):(mode?64:4),T=Math.ceil(64/step);go(T,mode&&!job?500:90,()=>{done+=step;draw('Working…')},()=>{busy=false;seen.add(''+mode+job);const good=mode?!job:job;draw(T+(T===1?' tick. All at the same moment!':' ticks.'),good?'ok':'no');api.react(good?'yay':'oops');
+      note(job?mode?'The small cores wait for each other. Most of them have nothing to do.':'For steps in a row, a few strong cores are better.':mode?'A neural network is made of sums like these. That is why it runs on a GPU.':'It does a few at a time. Now give it to the GPU.');if(seen.has('10')&&seen.has('11'))win()})});
+    draw();note('Try the CPU first, then the GPU. Then change the job.')
+   },
+   ()=>{ // rails
+    let to=2,pos=null,busy=false,cable=0;const X=[20,40,60,80],seen=new Set;
+    const road=()=>cable?[[X[2],70],[50,24],[X[to],70]]:null;
+    const srv=(y,t)=>at(50,y,'','mx-srv')+at(9,y,t,'mx-side');
+    const draw=(t,m)=>{const same=to===2;const W=[34,34];stage(at(50,8,'From GPU 3 up here to GPU '+(to+1)+' down there','mx-goal')+
+      ink((cable?X.map((x,i)=>beam([x,24],[X[(i+1)%4],41],'rail')+beam([x,58],[X[i],41],'rail')).join(''):X.map(x=>beam([x,24],[x,41],'rail')+beam([x,41],[x,58],'rail')).join('')))+
+      srv(20,'A')+srv(62,'B')+X.map((x,i)=>chip(x,20,'GPU '+(i+1),i===2?'lit':'')+chip(x,41,'Switch '+(i+1),'sw')+hit(x,62,'g'+i,'GPU '+(i+1),'mx-chip '+(i===to?'lit':''))).join('')+(pos?dot(pos[0],pos[1]):'')+says(api,t||'Where should it go?',m));bars(button('go','Send'))};
+    X.forEach((_,i)=>on('g'+i,()=>{if(busy)return;to=i;pos=null;draw();note(i===2?'The same number: one switch in between.':'Another number. How does it get there?')}));
+    on('go',()=>{if(busy)return;busy=true;const P=to===2?[[60,20],[60,41],[60,54]]:[[60,20],[X[to],20],[X[to],41],[X[to],54]];go(P.length,430,i=>{pos=P[i];draw(i===1&&to!==2?'First over NVLink to my neighbour…':'On my way…')},()=>{busy=false;seen.add(to===2);draw('Here! Only one switch.','ok');api.react('yay');note(to===2?'Same number, same switch. Now tap another GPU below.':'It changed the rail inside the server, over NVLink. The upper switches had nothing to do.');if(seen.size===2)win()})});
+    draw();note('Each switch belongs to one GPU number. Press Send.')
+   },
+   ()=>{ // eight big flows on four cables
+    let mode=0,shake=0;const H=[[0,2,2,0,2,1,2,0],[1,1,3,0,1,3,1,0],[3,0,3,3,1,0,3,2]],seen=new Set;
+    const load=()=>mode?[2,2,2,2]:[0,1,2,3].map(c=>H[shake].filter(x=>x===c).length);
+    const draw=(t,m)=>{const L=load(),mx=Math.max(...L);stage(goal('Eight big flows, four cables. Two fit on each.')+at(12,42,IC('server'),'mx-end')+at(88,42,IC('server'),'mx-end')+
+      ink([0,1,2,3].map(i=>`<path class="mx-beam rail ${L[i]>2?'hot':L[i]?'':'cold'}" d="M17 42 Q28 ${24+i*12} 38 ${24+i*12} L62 ${24+i*12} Q72 ${24+i*12} 83 42"/>`).join(''))+
+      L.map((l,i)=>at(50,24+i*12,`<span class="mx-cars">${Array.from({length:l},(_,k)=>`<i style="--d:${k*.22}s"></i>`).join('')}</span>`,'mx-lane '+(l>2?'hot':''))).join('')+
+      says(api,t||(mx>2?'Cable '+(L.indexOf(mx)+1)+' carries '+mx+'. Everybody waits for it.':'Two on each. Nobody waits.'),m||(mx>2?'no':'ok')));
+     bars(seg('m',['Fixed choice','By free space'],mode)+button('go','Deal again','soft'));return mx};
+    const tell=()=>{const mx=draw();seen.add(mode);api.react(mx>2?'oops':'yay');note(mode?'The switch looks at how full each cable is, and spreads the packets. The network card at the other end puts them in order.':'ECMP picks a cable for each flow with a sum. With eight big flows it is rarely even. The step takes '+(mx/2).toFixed(1)+' times as long as it could.');if(seen.size===2)win()};
+    on('m',v=>{mode=v;tell()});on('go',()=>{shake=(shake+1)%3;tell()});draw();note('Deal again a few times. Is it ever even? Then let the switch look first.')
+   },
+   ()=>{ // a buffer that fills up
+    let ecn=0,pfc=0,busy=false,q=0,rate=3,lost=0,stop=0;const mark=45,halt=80;const seen=new Set;
+    const draw=(t,m)=>{const full=q>=100;stage(goal('Three senders, one way out.')+[24,42,60].map((y,i)=>at(11,y,IC('server'),'mx-end small')+(busy&&rate>i&&!stop?at(27,y,'<span class="mx-cars"><i></i><i style="--d:.3s"></i></span>','mx-lane tiny'):'')).join('')+
+      at(56,42,`<b style="height:${Math.min(100,q)}%" class="${q>halt?'hot':q>mark?'warm':''}"></b>${ecn?`<u style="bottom:${mark}%">ECN</u>`:''}${pfc?`<u style="bottom:${halt}%">PFC</u>`:''}`,'mx-tank')+at(85,42,IC('server'),'mx-end')+at(50,69,(lost?lost+' packets lost':stop?'Stopped by PFC':ecn&&q>mark?'Packets are being marked':'Nothing lost'),'mx-tag '+(lost?'':'') )+
+      says(api,t||'The box in the middle is the switch.',m));bars(seg('e',['No ECN','ECN'],ecn)+seg('p',['No PFC','PFC'],pfc)+button('go','Send'))};
+    const reset=()=>{q=0;rate=3;lost=0;stop=0};
+    on('e',v=>{if(busy)return;ecn=v;reset();draw()});on('p',v=>{if(busy)return;pfc=v;reset();draw()});
+    on('go',()=>{if(busy)return;reset();busy=true;let stops=0;go(22,130,()=>{if(pfc&&q>=halt&&!stop){stop=1;stops++}else if(stop&&q<60)stop=0;const inn=stop?0:rate*8;q+=inn-9;if(ecn&&q>mark)rate=Math.max(1,rate-.5);else if(ecn&&q<25)rate=Math.min(3,rate+.12);if(q>100){lost+=Math.round((q-100)*4);q=100}if(q<0)q=0;draw(stop?'STOP! Nobody sends.':rate<2.4?'Marked. I slow down.':'Full speed!')},()=>{busy=false;seen.add(''+ecn+pfc);const ok=!lost&&!stops;stop=0;draw(lost?'It spilled over.':stops?'Nothing lost, but we stood still '+stops+(stops>1?' times.':' time.'):'Nothing lost, and nobody stopped.',ok?'ok':'no');api.react(ok?'yay':'oops');
+      note(lost?'Lost packets have to be sent again, and RDMA is slow at that. Which brake do you add?':stops?'The hard brake works. But a stop also holds up traffic that had nothing to do with it.':pfc?'ECN did the work. PFC is there in case it isn’t enough. That is how it should be.':'The gentle brake was enough this time. With a sudden rush you want PFC behind it.');if(ok&&pfc)win()})});
+    draw();note('Press Send without a brake. Then add ECN, PFC, or both.')
+   },
+   ()=>{ // partition keys
+    const M=[1,1,1],N=['Storage','Customer A','Customer B'],P=[[50,25],[22,56],[78,56]];let last=null;
+    const can=(a,b)=>M[a]||M[b],draw=()=>{const E=[[0,1],[0,2],[1,2]],r=E.map(([a,b])=>can(a,b)),good=r[0]&&r[1]&&!r[2];
+     stage(goal('Both customers need the storage. They must not see each other.')+ink(E.map(([a,b],i)=>beam(P[a],P[b],'rail '+(r[i]?i===2?'shut':'used':'cut'))).join(''))+P.map((p,i)=>hit(p[0],p[1],'k'+i,`${IC(i?'briefcase':'database')}<b>${N[i]}</b><small>${M[i]?'full member':'limited member'}</small>`,'mx-card '+(M[i]?'lit':''))).join('')+
+      says(api,good?'Each one reaches the storage, and only that.':r[2]?'Customer A can read what B sends!':'One of them can’t reach the storage.',good?'ok':'no'));return good};
+    M.forEach((_,i)=>on('k'+i,()=>{M[i]=1-M[i];const g=draw();api.react(g?'yay':'oops');note(g?'Limited to full works. Limited to limited doesn’t. The subnet manager keeps this list.':M.every(x=>!x)?'Three limited members: nobody hears anybody.':'A line is there as soon as one of the two is a full member.');if(g)win()}));
+    draw();note('Tap the boxes to change the kind of member.')
+   },
+   ()=>{ // sharing a model over GPUs
+    let size=16,how=0;const G=24;
+    const draw=()=>{const each=how?size/4:size,ok=each<=G;stage(goal('A model of '+size+' gigabytes. Four GPUs with 24 each.')+[0,1,2,3].map(i=>at(16+i*22.7,38.5,`<b style="height:${Math.min(100,each/G*100)}%" class="${ok?'':'hot'}"></b><small>${Math.round(each)} GB</small>`,'mx-tank gpu')).join('')+at(50,69.5,how?'Each one holds a quarter':'Each one holds the whole model','mx-tag')+
+      says(api,!ok?'It doesn’t fit!':how?'We work on each word together.':'Four of us learn from different examples.',ok?'ok':'no'));bars(seg('h',['Copy it','Cut it'],how)+slider('s','Model',8,88,8,size,' GB'));return ok};
+    const tell=()=>{const ok=draw();note(!ok?'One GPU has too little memory for a whole copy.':how?size<=G?'It works, but the GPUs have to talk all the time. Here a copy would be simpler.':'Now it fits. The GPUs swap results after each layer, so the links must be fast.':'Data parallel: the same model, other examples. The simplest way, as long as it fits.');if(ok&&how&&size>G){win();api.react('yay')}};
+    on('h',v=>{how=v;tell()});on('s',v=>{size=v;tell()});draw();note('Make the model larger. What do you do when it no longer fits?')
+   },
+   ()=>{ // rounding
+    const B=[16,8,4],V=[.7361,-.2148,.0893];let b=0,bil=13;
+    const rd=x=>{if(B[b]===16)return x.toFixed(4);const s=B[b]===8?127:7;return (Math.round(x*s)/s).toFixed(4)};
+    const draw=()=>{const gb=bil*B[b]/8,ok=gb<=16;stage(goal(bil+' billion numbers, '+B[b]+' bits each')+at(30,41,`<b style="height:${Math.min(100,gb/16*100)}%" class="${ok?'':'hot'}"></b><small>${gb.toFixed(gb%1?1:0)} of 16 GB</small>`,'mx-tank gpu wide')+at(69,40,V.map(x=>`<span><s>${x.toFixed(4)}</s> ${rd(x)}</span>`).join(''),'mx-nums')+
+      says(api,ok?B[b]===4?'Small and quick. My numbers are a bit rough.':'I fit, and I’m nearly as exact.':'I’m too big for this GPU!',ok?'ok':'no'));bars(seg('b',['16 bits','8 bits','4 bits'],b)+slider('s','Model',1,30,1,bil,' billion'));return ok};
+    const tell=()=>{const ok=draw();note(!ok?'Billions times bytes gives the gigabytes. '+bil+' × '+B[b]/8+' = '+bil*B[b]/8+'.':b===2?'A quarter of the memory. Look on the right how far the numbers moved.':b?'Half the memory, and the numbers hardly moved.':'It fits without rounding.');if(ok&&b){win();api.react('yay')}};
+    on('b',v=>{b=v;tell()});on('s',v=>{bil=v;tell()});draw();note('Left: the memory of the GPU. Right: three numbers from the model, before and after.')
+   },
+   ()=>{ // batching
+    let mode=0,busy=false,t=0,done=0,seat=[],queue=[];const L=[3,9,4,5,6,3,4,2],C=['#74e1c8','#ffcf56','#ff9169','#a99bf0','#7fc4ff','#f39ac0','#b7dd6c','#ffe9c0'];const res={};
+    const reset=()=>{t=done=0;seat=[null,null,null,null];queue=L.map((l,i)=>({l,g:0,i}))};
+    const draw=(s,m)=>{stage(goal('Eight people ask. The GPU has four seats.')+seat.map((p,i)=>at(50,22+i*11.5,`<span>${p?Array.from({length:p.l},(_,k)=>`<i style="background:${k<p.g?C[p.i]:'#ffffff26'}"></i>`).join('')+(p.g>=p.l?'<em>done, but waiting</em>':''):'<em>empty seat</em>'}</span>`,'mx-seat')).join('')+at(50,68,'Waiting: '+queue.length+' · Answered: '+done+' · Time: '+t,'mx-tag')+says(api,s||(mode?'Is somebody done? Next, please!':'We all leave together.'),m));bars(seg('m',['Leave together','Free seat, next one'],mode)+button('go','Start'))};
+    on('m',v=>{if(busy)return;mode=v;reset();draw()});
+    on('go',()=>{if(busy)return;busy=true;reset();const step=()=>{
+      if(mode)seat=seat.map(p=>{if(p&&p.g>=p.l){done++;p=null}return p||queue.shift()||null});
+      else if(seat.every(p=>!p||p.g>=p.l)){done+=seat.filter(Boolean).length;seat=seat.map(()=>queue.shift()||null)}
+      if(seat.every(p=>!p)){busy=false;res[mode]=t;draw('Everybody has an answer after '+t+'.',mode?'ok':'no');api.react(mode?'yay':'oops');note(mode?'The same GPU and the same answers'+(res[0]?', in '+t+' instead of '+res[0]:'')+'. No seat stays empty for long.':'One long answer kept three finished people in their seats.');if(res[0]&&res[1])win();return}
+      seat.forEach(p=>{if(p&&p.g<p.l)p.g++});t++;draw();later(calm()?0:260,step)};step()});
+    reset();draw();note('Start, and watch the finished ones wait. Then try the other way.')
+   },
+   ()=>{ // by heart or understood
+    let e=4;const a=x=>8+62*Math.exp(-x/5)-x*.22,v=x=>13+58*Math.exp(-x/4.4)+Math.max(0,x-9)**1.5*.62;const X=x=>10+x*2.67,Y=y=>66-y*.62;
+    const path=(f,c)=>`<path class="mx-curve ${c}" d="M${Array.from({length:e+1},(_,i)=>X(i).toFixed(1)+' '+Y(f(i)).toFixed(1)).join('L')}"/>`;
+    const draw=()=>{const over=v(e)>v(9)+3,early=e<7;stage(goal('Mistakes after '+e+' rounds of practice')+ink(`<path class="mx-axis" d="M10 18V66H92"/>`+path(a,'a')+path(v,'v'))+at(30,70.500,'<i class="a"></i>examples it knows <i class="v"></i>new ones','mx-key')+at(74,24,'New ones: '+Math.round(v(e))+'% wrong','mx-tag')+says(api,early?'I’m still getting better.':over?'I know every example by heart! New ones? Hm.':'Good at old ones and at new ones.',early?'':over?'no':'ok'));bars(slider('e','Rounds of practice',1,30,1,e));return !early&&!over};
+    on('e',x=>{e=x;const g=draw();note(g?'Stop here. The orange line is at its lowest.':e<7?'Both lines fall, so go on.':'The blue line still falls, but the orange one rises. It is learning by heart.');if(g)win()});draw();note('Move the slider. When would you stop?')
+   },
+   ()=>{ // MIG or taking turns
+    let mode=0,rush=0;
+    const draw=()=>{const own=mode||!rush,sp=mode?[90,90,90]:rush?[96,30,28]:[88,88,88];stage(goal('Three teams share one GPU.')+at(50,30,mode?['A','B','C'].map((t,i)=>`<span class="${i?'':rush?'hot':''}">${t}</span>`).join(''):`<span class="one ${rush?'hot':''}">${rush?'A A A A B A A A C A':'A B C A B C A B C'}</span>`,'mx-die '+(mode?'cut':''))+at(50,56,['A','B','C'].map((t,i)=>meter('Team '+t,sp[i],100,sp[i]<50?'waits':'fine',sp[i]<50?'low':'')).join(''),'mx-wide')+
+      says(api,own?mode&&rush?'Team A is busy. The others don’t notice.':'Everybody is happy.':'Team A takes nearly every turn!',own?'ok':'no'));bars(seg('m',['Take turns','MIG: real walls'],mode)+button('r',rush?'Team A calms down':'Team A has a rush','soft'))};
+    const tell=()=>{draw();api.react(!mode&&rush?'oops':'yay');note(mode?'Each part has its own cores and its own memory. The price: a part stays small, even if the others are asleep.':rush?'Taking turns has no walls. One busy team slows down the rest.':'Taking turns is fine, as long as nobody has a rush.');if(mode&&rush)win()};
+    on('m',v=>{mode=v;tell()});on('r',()=>{rush=1-rush;tell()});draw();note('Give team A a rush. Then change how they share.')
+   },
+   ()=>{ // LoRA
+    let r=8;const d=4096;
+    const draw=()=>{const f=d*d,l=2*d*r,p=l/f*100;stage(goal('One table of a large model, and what learns')+at(33,40,`<b>${(f/1e6).toFixed(1)} million</b><small>stay as they are</small>`,'mx-big-table')+at(70,40,`<i style="width:${3+r/64*24}cqw;height:30cqw"></i><i style="width:30cqw;height:${3+r/64*24}cqw"></i>`,'mx-lora')+at(50,68,'Learns: '+(l/1e6).toFixed(2)+' million, that is '+p.toFixed(1)+'%','mx-tag')+
+      says(api,r<4?'Very little room to learn something new.':r>32?'Plenty of room. Also to learn by heart.':'A thin layer, and I speak your style.',r<4||r>32?'':'ok'));bars(slider('r','Size of the addition (rank)',1,64,1,r))};
+    on('r',v=>{r=v;draw();note(v<4?'Good for a small change, such as a tone.':v>32?'More memory, and it needs more examples.':'People often start with 8 or 16.');if(v>=8&&v<=32)win()});draw();note('The gold strips are the only thing that learns. Change their size.')
+   },
+   ()=>{ // all-reduce, really adding
+    const V=[3,5,2,6],T=V.reduce((a,b)=>a+b);let mode=0,busy=false,k=0,H=V.map(v=>v),sent=0;const res={};const X=[17,39,61,83];
+    const reset=()=>{k=0;sent=0;H=V.map(v=>v)};
+    const draw=(t,m)=>{stage(goal('Each GPU has a number. All of them need the sum.')+ink(mode?X.map(x=>beam([50,28],[x,54],'rail '+(k?'used':''))).join(''):X.slice(1).map((x,i)=>beam([X[i],54],[x,54],'rail '+(k?'used':''))).join('')+`<path class="mx-beam rail ${k?'used':''}" d="M17 54Q50 22 83 54"/>`)+(mode?at(50,28,k?'Switch: '+T:'Switch','mx-chip sw'):'')+X.map((x,i)=>at(x,54,`<small>GPU ${i+1}</small><b>${H[i]}</b>`,'mx-num '+(H[i]===T?'lit':''))).join('')+at(50,69,'Rounds: '+k+' · Numbers sent: '+sent,'mx-tag')+says(api,t||(mode?'The switch adds up for us.':'We pass our numbers around.'),m));bars(seg('m',['Pass around','Switch adds (SHARP)'],mode)+button('go','Add up'))};
+    on('m',v=>{if(busy)return;mode=v;reset();draw()});
+    on('go',()=>{if(busy)return;reset();busy=true;let carry=V.map(v=>v);const end=()=>{busy=false;res[mode]=sent;draw('Everybody has '+T+'.','ok');api.react('yay');note(mode?'Up once, down once. In a large cluster this saves a lot of traffic.':'Three rounds for four GPUs. With a thousand GPUs there are many more.');if(res[0]&&res[1])win()};
+      if(mode)go(2,650,i=>{k++;sent+=4;if(i)H=V.map(()=>T);draw(i?'And down comes the sum.':'Up go the numbers.')},end);
+      else go(3,650,()=>{carry=carry.map((_,i)=>carry[(i+3)%4]);H=H.map((h,i)=>h+carry[i]);k++;sent+=4;draw('Pass it on, add it up.')},end)});
+    draw();note('This happens after each step of training.')
+   },
+   ()=>{ // RDMA: past the CPU
+    let mode=0,busy=false,pos=0;const X=[18,82];const A=[[18,24],[18,42],[18,60],[82,60],[82,42],[82,24]],B=[[18,24],[18,60],[82,60],[82,24]];const res={};
+    const draw=(t,m,c=0)=>{const R=mode?B:A,p=R[pos];stage(goal('From the memory of one server to the other')+ink(R.slice(1).map((q,i)=>beam(R[i],q,'rail '+(i<pos?'used':''))).join(''))+X.map(x=>at(x,24,'Memory','mx-chip')+at(mode?x+(x<50?17:-17):x,42,'CPU','mx-chip '+(mode?'':c?'lit':''))+at(x,60,'Network card','mx-chip sw')).join('')+dot(p[0],p[1])+at(50,24,'Copied by a CPU: '+c+'×','mx-tag')+says(api,t||(mode?'The card may write into memory by itself.':'The CPU has to touch everything.'),m));bars(seg('m',['The normal way','RDMA'],mode)+button('go','Send'))};
+    on('m',v=>{if(busy)return;mode=v;pos=0;draw()});
+    on('go',()=>{if(busy)return;busy=true;pos=0;const R=mode?B:A;let c=0;go(R.length,420,i=>{pos=i;if(!mode&&(i===1||i===4))c++;draw('On my way…','',c)},()=>{busy=false;res[mode]=1;draw(mode?'There! And both CPUs never noticed.':'There. Both CPUs had to stop and help.',mode?'ok':'no',c);api.react(mode?'yay':'oops');note(mode?'With GPUDirect, “memory” here is even the memory of the GPU. RoCE does this over Ethernet.':'With hundreds of gigabits per second, the CPU does nothing else any more.');if(res[0]&&res[1])win()})});
+    draw();note('Send a packet both ways, and count how often a CPU has to help.')
+   },
+   ()=>{ // the subnet manager
+    let on1=0,prim=0,back=0;const P=[[18,58],[40,58],[62,58],[84,58]];
+    const draw=()=>{const run=on1&&(prim||back),L=run?[1,2,3,4]:[];stage(goal('Four servers, one InfiniBand switch')+ink(P.map(p=>beam([50,40],p,'rail '+(run?'used':'cut'))).join(''))+at(50,40,'Switch'+(run?' · knows all paths':' · no paths'),'mx-chip sw')+
+      [['Manager',prim,28],['Second one',back,72]].map(([t,u,x],i)=>hit(x,24,'s'+i,`${IC('cpu')}<b>${t}</b><small>${u?i&&prim?'waiting':'in charge':'off'}</small>`,'mx-card wide '+(u?i&&prim?'':'lit':'dim'))).join('')+P.map((p,i)=>at(p[0],p[1],`${IC('server')}<small>${run?'LID '+L[i]:'no address'}</small>`,'mx-end small named')).join('')+
+      says(api,run?prim?'I know everybody. Ports: Active.':'I took over. Nobody noticed!':'The cables are in, but nobody gave us an address.',run?'ok':'no'));return run};
+    const tell=()=>{const r=draw();note(!r?'Every port stays at “Initializing”. The link is there, but nobody set it up.':prim&&back?'The one with the higher priority is in charge. Now switch it off.':prim?'It gives each port an address, the LID, and writes the paths into the switch. What if it fails?':'That is why you always keep a second one.');api.react(r?'yay':'oops');if(r&&!prim&&back)win()};
+    on1=1;on('s0',()=>{prim=1-prim;tell()});on('s1',()=>{back=1-back;tell()});draw();note('Tap the manager to switch it on.')
+   },
+   ()=>{ // find the slow one
+    const slow=6;let pick=[],log=[];const X=i=>17+(i%4)*22,Y=i=>28+Math.floor(i/4)*20;
+    const draw=(t,m)=>{const last=log.at(-1);stage(goal('One of eight is slow. Test them in pairs.')+Array.from({length:8},(_,i)=>{const ok=log.some(l=>l[2]>300&&(l[0]===i||l[1]===i)),bad=log.filter(l=>l[2]<300&&(l[0]===i||l[1]===i)),sure=bad.some(l=>{const o=l[0]===i?l[1]:l[0];return log.some(z=>z[2]>300&&(z[0]===o||z[1]===o))});return hit(X(i),Y(i),'s'+i,`${IC(ok?'check':sure?'x':'server')}<b>${i+1}</b>`,'mx-card node '+(pick.includes(i)?'lit':ok?'fine':sure?'bad':''))}).join('')+at(50,68,last?`${last[0]+1} and ${last[1]+1}: ${last[2]} gigabits`:'ib_write_bw, 400 expected','mx-tag '+(last&&last[2]<300?'':''))+says(api,t||(pick.length?'And the other one?':'Which two shall I test?'),m));bars(button('go','It’s this one!','soft'))};
+    Array.from({length:8},(_,i)=>on('s'+i,()=>{if(pick.includes(i)){pick=[];draw();return}pick.push(i);if(pick.length<2){draw();return}const v=pick.includes(slow)?182:393+(pick[0]+pick[1])%4;log.push([...pick,v]);const z=log.at(-1),known=log.some(l=>l[2]>300&&(z.slice(0,2).includes(l[0])||z.slice(0,2).includes(l[1])));pick=[];draw(v>300?'Both are fine.':known?'Slow! And one of them was fine before.':'Slow! But which of the two?',v>300?'ok':'no');note(v>300?'Two at once are cleared.':known?'So it must be the other one. Press the button.':'Test each of them with one that you know is fine.')}));
+    on('go',()=>{const bad=log.filter(l=>l[2]<300),k=bad.length&&[bad.at(-1)[0],bad.at(-1)[1]].filter(i=>!log.some(l=>l[2]>300&&(l[0]===i||l[1]===i)));if(k&&k.length===1){draw('Server '+(k[0]+1)+'. Change its cable first!','ok');api.react('yay');note('Found in '+log.length+' tests. The whole job was waiting for this one.');win()}else{draw(k?'I can’t tell yet which of the two it is.':'I haven’t found a slow pair yet.','no');api.react('oops');note('Test two servers together. A slow pair tells you that it is one of them.')}});
+    draw();note('Tap two servers to measure between them.')
+   },
+   ()=>{ // the next word, with a real softmax
+    const W=['paid','sent','late','lost','singing'],Z=[4,2.9,2.2,1.2,-.6];let T=10,seed=7,out=[];
+    const pr=()=>{if(!T)return Z.map((_,i)=>+(i===0));const e=Z.map(z=>Math.exp(z/(T/10))),s=e.reduce((a,b)=>a+b);return e.map(x=>x/s)};
+    const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+    const draw=()=>{const p=pr();stage(goal('“The invoice was …”')+at(50,38,W.map((w,i)=>meter(w,p[i],1,p[i]<.005?'0%':Math.round(p[i]*100)+'%',i?'':'lit')).join(''),'mx-wide')+at(50,66,out.length?out.join(' · '):'Nothing written yet','mx-tag')+says(api,T<4?'I always play it safe.':T>15?'Let’s try something wild!':'Mostly the likely word, sometimes another.',T>15?'no':''));bars(slider('t','Temperature',0,2,.1,T/10)+button('go','Write five times'))};
+    on('t',v=>{v=T=Math.round(v*10);out=[];draw();note(!v?'0: always the most likely word.':v<8?'The first word gets even stronger.':v>13?'The unlikely words catch up.':'Close to the chances the model learned.')});
+    on('go',()=>{const p=pr();out=Array.from({length:5},()=>{let r=rnd(),i=0;while(i<4&&(r-=p[i])>0)i++;return W[i]});draw();const n=new Set(out).size;note(n===1?'Five times the same word. Good for facts.':'Different words from the same model. The setting changes the choice, and not what it knows.');if(n>1)win()});
+    draw();note('Move the slider, then let it write.')
+   }
+  ];
+  S[n]()
+ }
+ return {rag,context,agents,rl,nv}
 })();

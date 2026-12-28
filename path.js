@@ -113,7 +113,7 @@ TRAIL=({st,done,ic,bar,HP,goal})=>{
    return `<section class="route-unit"><h3>${u[0]}</h3><ol>${u[2].map(id=>stop(id,c,id===op)).join('')}</ol>
    ${task?`<a class="route-lab" href="${task[0]}">${IC(task[2]?'circle-check':task[0].startsWith('#fix')?XI.bug:XI.lab)}<span>${VE(task[1])}</span>${IC('arrow-right')}</a>`:''}</section>`
  },
- exams=()=>fold(ic('exam'),'Claude exam prep','Study by topic or take a timed practice exam',`<ul class="mods">${EXAMS.map((e,i)=>row('#exam-'+i,ic(S().best['exam-'+e[1]]>=70?'ok':'exam'),e[0].replace(', ', ' '),'For '+e[4].toLowerCase())).join('')}</ul>`),
+ exams=()=>['Claude','NVIDIA'].map((g,k)=>fold(ic('exam'),g+' exam prep','Study by topic or take a timed practice exam',`<ul class="mods">${EXAMS.map((e,i)=>!!e[6]!==!!k?'':row('#exam-'+i,ic(S().best['exam-'+e[1]]>=70?'ok':'exam'),e[0].replace(', ', ' '),'For '+e[4].replace(/^(\w)(?=[a-z])/,c=>c.toLowerCase()))).join('')}</ul>`)).join(''),
  path=op=>{
    const c=cur(),open=op===undefined?c:op,active=trackOf(open||c||ORDER[0]),total=ORDER.filter(done).length;
    const {href,resume,review}=Quest.bookmark(S());
@@ -129,7 +129,7 @@ TRAIL=({st,done,ic,bar,HP,goal})=>{
         ${bar(k/list.length*100)}</span>${IC('arrow-right')}</summary>
        ${t[4].map(u=>unit(u,c,open)).join('')}</details>`
    }).join('')}</div>
-   <a class="wing-foot" href="#exam">${IC('graduation-cap')} Claude exam prep ${IC('arrow-right')}</a></div>`
+   <a class="wing-foot" href="#exam">${IC('graduation-cap')} Exam prep: Claude and NVIDIA ${IC('arrow-right')}</a></div>`
  },
  // under the welcome: what a lesson is like, what you get out of it, and how hard it is
  LEVEL=[['Easy',1],['Easy',1],['Some thinking',2],['The hardest part',3],['Deep, but playful',2],['Easy',1]],
