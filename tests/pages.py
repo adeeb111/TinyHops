@@ -29,7 +29,7 @@ async def main():
         ck(f'{len(R)} pages, none wider than the screen',not wide); print(*wide[:9]) if wide else None
         ck('no empty page',not empty); print(*empty[:9]) if empty else None
         ck('every question has a lesson or an exam, and four answers',await g.evaluate("QS.every(q=>(q[0]=='cert'||MODS.some(m=>m.id==q[0]))&&q[2].length==4&&new Set(q[2]).size==4&&q[3])"))
-        ck('every NVIDIA and Google topic has concepts, and its scenes exist',await g.evaluate("EXAMS.length==22&&EXAMS.every((e,i)=>CMAP[i].length==e[5].length&&CMAP[i].flat().every(c=>CERT[c]&&CERT[c].length==5))&&Object.entries(CSCN).every(([c,s])=>CERT[c]&&Machines[s[0]])"))
+        ck('every NVIDIA and Google topic has concepts, and its scenes exist',await g.evaluate("EXAMS.length==26&&EXAMS.every((e,i)=>CMAP[i].length==e[5].length&&CMAP[i].flat().every(c=>CERT[c]&&CERT[c].length==5))&&Object.entries(CSCN).every(([c,s])=>CERT[c]&&Machines[s[0]])"))
         ck('exam topics add up to 100',await g.evaluate("EXAMS.every(e=>e[5].reduce((a,x)=>a+x[1],0)==(e[1]=='Professional Machine Learning Engineer'?101:100))"))
         fail=[]
         for m in await g.evaluate("MODS.map(m=>[m.id,PARTS[m.id]?.length||0])"):
@@ -95,7 +95,7 @@ async def main():
         await g.locator('.tk').nth(3).locator('[data-hop="mcpwire"]').click(); await g.click('#hop-mcpwire .wing-primary'); await g.wait_for_timeout(200); ck('a late stop opens at once',"#learn-mcpwire" in g.url)
         await g.goto(B+'?x#library'); await g.locator('.lib .wing-foot[href="#exam"]').click(); await g.click('.co-tile.co-claude'); await g.click('.exam-card[href="#exam-0"]'); await g.wait_for_timeout(200)
         ck('exam prep is the last step in Learn',g.url.endswith('#exam-0') and await g.locator('#mk').count()==1 and 'Claude' in await g.inner_text('#bar'))
-        await g.goto(B+'?co#exam'); ck('exam prep opens with one tile per company',await g.locator('.co-tile').count()==8)
+        await g.goto(B+'?co#exam'); ck('exam prep opens with one tile per company',await g.locator('.co-tile').count()==9)
         await g.click('.co-tile.co-claude'); await g.click('.exam-card[href="#exam-0"]')
         await g.select_option('#exam-choice','2')
         await g.click('.study-card[href="#exam-2-0"]')

@@ -95,7 +95,8 @@ def bundle():
             chapter = story_spreads(chapter, list(lessons).index(key), stories[key], lessons[key])
         expanded = ' open' if index == 0 else ''
         chapters.append(f'<details{expanded}><summary>{index+1}. {title}</summary>{chapter}</details>')
-    assert len(chapters) == 82
+    # Every lesson page has to be in the catalogue. A forgotten one stops the build.
+    assert len(chapters) == len(list((ROOT / 'lesson').glob('*/index.html')))
     reader = ('<h1>Read with Pip</h1><p>Tap a lesson to read it here. Open the file in a browser to play.</p>' + ''.join(chapters))
     a = page.index('<div id="reading-start" class="w">') + len('<div id="reading-start" class="w">')
     page = page[:a] + reader + page[page.index('</div>', a):]
