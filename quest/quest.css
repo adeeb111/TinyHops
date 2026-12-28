@@ -865,3 +865,35 @@ button.mx-chip:after{content:"";position:absolute;inset:-2.4cqw -1cqw}
 @media(prefers-reduced-motion:reduce){.mx-cars i{animation:none}.mx-cars i:nth-child(2){left:6cqw}.mx-cars i:nth-child(3){left:12cqw}.mx-cars i:nth-child(4){left:18cqw}}
 .mx-card.wide{width:40cqw}.mx-card.dim{opacity:.6}.mx-end.named small{display:block;font-size:.76em;white-space:nowrap;margin-top:.8cqw}
 .mx-card.node{width:17cqw;height:15cqw;align-content:center}.mx-card.node.fine{background:#17594f!important}.mx-card.node.bad{background:#a8452e!important}
+
+/* Exam prep: one big tile per company. Its painting stays on all of its pages. */
+.co-lead{font:1.2rem/1.4 var(--story);margin:0 0 18px}
+.co-tiles{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.co-tile{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;border-radius:20px;color:#fff;background:var(--deep);box-shadow:0 6px 20px #0b344424;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.co-tile:active{transform:scale(.98)}
+.co-art{display:block;aspect-ratio:1.5;background:var(--art) var(--pos)/var(--size) no-repeat;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+.co-body{display:grid;gap:7px;padding:0 20px 20px;margin-top:-34px;position:relative}
+.co-body strong{font:700 2.3rem/1 var(--story);letter-spacing:-.03em;color:#fff9e9;text-shadow:0 2px 10px #000a}
+.co-body>span{font:1.1rem/1.4 var(--story)}
+.co-body small{display:flex;align-items:center;gap:7px;font:600 .95rem/1.3 var(--sys);color:#ffda8d}
+.co-body .bar{background:#ffffff33}.co-body .bar i{background:#ffda8d}
+.co-claude{--art:url(games.webp);--pos:0% 100%;--size:200% 300%;--deep:#3b1d17}
+.co-nvidia{--art:url(worlds.webp);--pos:100% 50%;--size:200% 300%;--deep:#12382c}
+.co-google{--art:url(adventures.webp);--pos:50% 100%;--size:100% 200%;--deep:#143a68}
+.wing-cover.co-claude,.wing-cover.co-nvidia,.wing-cover.co-google{background:var(--deep)}
+.wing-cover.co-claude:before,.wing-cover.co-nvidia:before,.wing-cover.co-google:before{inset:0;background:linear-gradient(90deg,var(--deep) 20%,transparent 78%),var(--art) var(--pos)/var(--size) no-repeat}
+.exam-card small{display:block}.exam-card small+small{margin-top:3px;font-weight:600}
+@media(max-width:800px){.co-tiles{grid-template-columns:1fr}.co-art{aspect-ratio:2.1}}
+@media(max-width:600px){.wing-cover.co-claude:before,.wing-cover.co-nvidia:before,.wing-cover.co-google:before{inset:0 0 auto;height:200px;background:linear-gradient(0deg,var(--deep) 0%,transparent 70%),var(--art) var(--pos)/var(--size) no-repeat}}
+/* pieces of the Google scenes */
+.mx-cell{display:grid;width:14.5cqw;height:11.5cqw;place-content:center;border-radius:2cqw;background:#20415cf2;box-shadow:inset 0 0 0 .4cqw #86a9bf;line-height:1.05}.mx-cell small{font-size:.74em;opacity:.8}.mx-cell b{font-size:1.15em}.mx-cell.lit{background:#ffcf56;color:#1c2d3a}
+.mx-feed{width:10cqw;height:10cqw;display:grid;place-items:center;border-radius:50%;background:#17594f;font-size:1.05em!important}.mx-feed:empty{opacity:0}
+.mx-out{white-space:nowrap;font:600 .95em var(--mono);padding:1.2cqw 1.6cqw!important;border-radius:1.8cqw;background:#0a1826c4}
+.mx-pt{width:3.2cqw;height:3.2cqw;border-radius:50%;background:#7fc4ff}.mx-pt.b{background:#ff9a5c}
+.mx-cutline{width:.9cqw;height:26cqw;border-radius:1cqw;background:#ffe27a}
+.mx-crowd{display:grid;grid-template-columns:repeat(20,1fr);gap:1.5cqw;width:82cqw}.mx-crowd i{aspect-ratio:1;border-radius:50% 50% 35% 35%;background:#86a9bf}.mx-crowd i.new{background:#ffcf56}.mx-crowd i.bad{background:#ff7a55}
+.mx-card.bad{background:#a8452e!important;color:#fff!important}
+.wing.co-home h1{color:var(--navy)}
+.wing-cover[class*=co-] .wing-meta{color:#fff;text-shadow:0 1px 3px #000,0 0 10px #000c}
+@media(max-width:600px){.wing-cover.co-claude:before,.wing-cover.co-nvidia:before,.wing-cover.co-google:before{background:linear-gradient(0deg,var(--deep) 0%,color-mix(in srgb,var(--deep) 72%,transparent) 40%,transparent 78%),var(--art) var(--pos)/var(--size) no-repeat}}
+.mx-card.third{width:28cqw;font-size:.92em}

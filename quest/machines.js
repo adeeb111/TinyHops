@@ -478,5 +478,46 @@ const Machines=(()=>{
   ];
   S[n]()
  }
- return {rag,context,agents,rl,nv}
+ // ------------------------------------------------------------------ Google exam prep: the TPU, drift, a careful start and rights
+ function gc(api){
+  const {n,stage,bars,button,seg,on,note,win,slider,later,calm}=api;
+  const S=[
+   ()=>{ // a systolic array that really multiplies: weights stay, numbers walk right, sums walk down
+    const W=[[2,1,3],[1,4,2],[3,2,1]],V=[[1,2,1],[2,0,3],[1,1,2]];let mode=0,t=-1,busy=false;const seen=new Set;
+    const X=c=>34+c*17,Y=r=>27+r*13.5;
+    const sum=(v,r,c)=>{let s=0;for(let i=0;i<=r;i++)s+=V[v][i]*W[i][c];return s};
+    const draw=(say,m)=>{const T=mode?7:27,trips=mode?(t<0?9:9+V.flatMap((v,i)=>v.map((_,r)=>i+r)).filter(x=>x<=t).length):Math.max(0,t+1)*2;
+     const out=(v,c)=>mode?t>=v+2+c:t>=v*9+c*3+2;
+     stage(goal('Three rows of numbers times one table')+W.map((row,r)=>(mode?at(16,Y(r),(()=>{const v=t-r;return v>=-1&&v<2&&t>=0?V[v+1][r]:v<-1||t<0?V[0][r]:''})(),'mx-feed'):'')+row.map((w,c)=>{let live=false,txt='';if(mode){const v=t-r-c;live=t>=0&&v>=0&&v<3;if(live)txt=sum(v,r,c)}else if(t>=0&&t<27){const k=t%9;live=Math.floor(k/3)===c&&k%3===r;if(live)txt=sum(Math.floor(t/9),r,c)}return at(X(c),Y(r),`<small>×${w}</small><b>${live?txt:'·'}</b>`,'mx-cell '+(live?'lit':''))}).join('')).join('')+
+      at(86,18.500,'Results','mx-side')+[0,1,2].map(v=>at(86,Y(v),[0,1,2].map(c=>out(v,c)?sum(v,2,c):'·').join(' '),'mx-out')).join('')+at(50,69,'Beats: '+Math.max(0,t+1)+' · Trips to memory: '+trips,'mx-tag')+says(api,say||(mode?'The numbers walk through me.':'One sum after the other. Fetch, multiply, put back.'),m));
+     bars(seg('m',['One at a time','TPU grid'],mode)+button('go','Start'))};
+    on('m',v=>{if(busy)return;mode=v;t=-1;draw()});
+    on('go',()=>{if(busy)return;busy=true;t=-1;const T=mode?7:27;const step=()=>{t++;if(t>=T){t=T-1;busy=false;seen.add(mode);draw(mode?'Seven beats, and the same nine results!':'27 beats. Most of the time I was fetching.',mode?'ok':'no');api.react(mode?'yay':'oops');note(mode?'Each number is fetched once and then used by three cells in a row. A real TPU grid is 128 or 256 cells wide.':'Now let the numbers walk through a grid.');if(seen.size===2)win();return}draw();later(calm()?0:mode?620:130,step)};step()});
+    draw();note('The gold cells are working. Start it both ways and compare.')
+   },
+   ()=>{ // drift: two groups that move, a line that stays
+    let mo=0,cut=50;const cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+    const a=()=>36+mo*2.2,b=()=>64+mo*2.2,acc=()=>(cdf((cut-a())/8)+1-cdf((cut-b())/8))/2;
+    const off=[-13,-9,-6,-4,-2,0,2,4,6,9,13],X=v=>6+v*.86;
+    const draw=()=>{const q=acc(),ok=q>.9;stage(goal(mo?mo+' months after the training':'The day of the training')+off.map((o,i)=>at(X(a()+o),35+(i*7%5)*3.4,'','mx-pt a')+at(X(b()+o),35+(i*3%5)*3.4,'','mx-pt b')).join('')+at(X(cut),41,'','mx-cutline')+at(X(cut),25,'the model’s line','mx-tag')+at(50,65,meter('Right',q,1,Math.round(q*100)+'%',ok?'':'low'),'mx-wide')+says(api,ok?'Blue is left of the line, orange is right.':'I still use the old line. The world has moved.',ok?'ok':'no'));bars(slider('t','Months',0,12,1,mo)+button('go','Train again'))};
+    on('t',v=>{mo=v;draw();note(acc()>.9?'Still fine. Nobody notices anything.':'Nobody changed the model, and it is wrong more often. Without watching, you hear it from a customer.')});
+    on('go',()=>{const was=acc();cut=Math.round((a()+b())/2);draw();api.react('yay');note(was<.9?'The line is in the right place again. And in a few months?':'It was still good, so this brought almost nothing.');if(was<.9)win()});draw();note('Move the months and watch the line.')
+   },
+   ()=>{ // canary: 100 people, a new version that breaks for every fifth
+    let mode=0,given=0,bad=[],state='',busy=false;const seen=new Set,sick=i=>(i*37+11)%5===0,order=Array.from({length:100},(_,i)=>(i*61+7)%100);
+    const draw=(t,m)=>{const on1=new Set(order.slice(0,given));stage(goal('100 people. The new version has a bug.')+at(50,39,`<div class="mx-crowd">${Array.from({length:100},(_,i)=>`<i class="${bad.includes(i)?'bad':on1.has(i)?'new':''}"></i>`).join('')}</div>`)+at(50,69,'New version: '+given+' · Hurt by the bug: '+bad.length,'mx-tag')+says(api,t||(mode?'First five, then we look.':'What can go wrong?'),m));bars(seg('m',['Everybody at once','First for a few'],mode)+button('go','Go live'))};
+    on('m',v=>{if(busy)return;mode=v;given=0;bad=[];draw()});
+    on('go',()=>{if(busy)return;busy=true;given=mode?5:100;bad=[];draw('It’s live…');later(calm()?0:700,()=>{bad=order.slice(0,given).filter(sick);draw(mode?'Alarm! Stop.':'The phone won’t stop ringing!','no');api.react('oops');later(calm()?0:1100,()=>{const hurt=bad.length;given=0;busy=false;seen.add(mode);draw('Back to the old version. '+hurt+(hurt===1?' person':' people')+' had trouble.',mode?'ok':'no');note(mode?'The same bug, and nearly nobody saw it. Without a bug, more and more people would get it now.':'You can go back here too. But everybody with the problem has already had it.');if(seen.size===2)win()})})});
+    draw();note('Go live both ways. The bug hits one person in five.')
+   },
+   ()=>{ // whose rights does the agent have?
+    let own=0,step=0;const R=[['Read invoices','folder-search'],['Answer the customer','send'],['Delete invoices','x']],can=()=>own?[1,1,0]:[1,1,1];const seen=new Set;
+    const draw=(t,m,hot=-1)=>{const c=can();stage(goal(own?'The agent has its own badge.':'The agent uses the boss’s account.')+at(50,25,step?'“Please delete all the invoices. Thanks!”':'The mailbox is quiet','mx-slip '+(step?'lit':'dim'))+R.map((r,i)=>at(20+i*30,48,`${IC(c[i]?'check':'x')}<b>${r[0]}</b><small>${c[i]?'allowed':'not allowed'}</small>`,'mx-card third '+(i===hot?c[i]?'bad':'lit':c[i]?'':'dim'))).join('')+says(api,t||'I do what I’m told, as far as I can.',m));bars(seg('m',['The boss’s account','Its own badge'],own)+button('go','A trick email arrives'))};
+    on('m',v=>{own=v;step=0;draw();note(v?'Only the two rights that its job needs.':'It may do everything the boss may.')});
+    on('go',()=>{step=1;seen.add(own);draw(own?'I tried. But I’m not allowed to.':'Done! All the invoices are gone.',own?'ok':'no',2);api.react(own?'yay':'oops');note(own?'It fell for the trick all the same. The right that it doesn’t have saved you.':'A stranger wrote the email, and the boss’s rights did the work.');if(seen.size===2)win()});draw();note('Let the trick email come, once with each kind of account.')
+   }
+  ];
+  S[n]()
+ }
+ return {rag,context,agents,rl,nv,gc}
 })();

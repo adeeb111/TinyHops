@@ -77,7 +77,7 @@ Plain HTML, CSS and JavaScript. Fonts: IBM Plex. Icons: Lucide. Python in the br
 - The lessons, questions and pictures: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see `LICENSE-CONTENT.txt`. You may share and change them, also for money, if you name "TinyHops by Adeeb Khan" and link to this page.
 - The name TinyHops, the logo, and the apps shown in the course are not covered by this. The apps have licences of their own. So do the fonts, the icons and Skulpt. The coastlines come from Natural Earth (public domain) by way of world-atlas (ISC licence).
 
-Unofficial. Not made or endorsed by Anthropic or NVIDIA. Every practice question is original, and none comes from a real exam.
+Unofficial. Not made or endorsed by Anthropic, NVIDIA or Google. Every practice question is original, and none comes from a real exam.
 
 ## Single-file edition
 
