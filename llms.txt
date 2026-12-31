@@ -1,0 +1,10 @@
+# TinyHops
+
+> Learn AI from the basics to building apps. Explore models, prompts and retrieval with illustrated lessons, hands-on labs and quizzes.
+
+- [Official website](https://adeeb111.github.io/TinyHops/)
+- [What is AI?](https://adeeb111.github.io/TinyHops/lesson/whatai/)
+- [Models](https://adeeb111.github.io/TinyHops/lesson/models/)
+- [Prompts](https://adeeb111.github.io/TinyHops/lesson/prompts/)
+- [Retrieval-augmented generation](https://adeeb111.github.io/TinyHops/lesson/rag/)
+- [Project repository](https://github.com/adeeb111/TinyHops)
