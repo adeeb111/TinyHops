@@ -31,6 +31,8 @@ Then open http://localhost:8000. Your progress stays in your own browser. Open *
 
 **Bring it back** accepts older progress files too. It combines scores and practice records while keeping existing bookmarks and project drafts on the destination device.
 
+The website counts its visits with Cloudflare Web Analytics, without cookies (`count.js`). A copy you run yourself, and the single-file edition, count nothing.
+
 ## Play the curriculum
 
 Home opens the current story where you left it. Choose **Learn** to browse six illustrated worlds, or **Your path** for the full sequence. All 88 lessons have Storybook scenes. RAG, Context, Agents and Learning from reward have working scenes that you play with; in the other lessons the scene is the page's own simulation, moving picture or exercise. Exercises with groups are cards that you drag to a tray (`quest/desk.js`). The explanation stands under the scene and can be closed. Choose **All lessons** for search and exam preparation.
